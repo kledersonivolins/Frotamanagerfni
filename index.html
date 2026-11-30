@@ -6887,6 +6887,8 @@ function _baseNormalizarVinculos(){
 
 function eqDesc(id){ const e = (Array.isArray(db?.equipamentos)?db.equipamentos:[]).find(x=>x.id==id); return e ? `${esc(e.placa||"")} — ${esc(e.modelo||"")}` : 'N/A'; }
 function empresaDescPorEquip(id){ const e=(Array.isArray(db?.equipamentos)?db.equipamentos:[]).find(x=>x.id==id); if(!e) return '—'; const emp=(db.empresas||[]).find(x=>String(x.id)===String(e.empresa_id)); return emp ? esc(emp.nome||'') : '—'; }
+// Centro de custo "sintético" é só grupo do plano (ex.: 311 ADMINISTRAÇÃO): aparece no cadastro, não recebe lançamento.
+function _ccLancavel(c){ return !!c && c.tipo !== 'sintetica'; }
 function ccDesc(id){ if(!id) return '—'; const c=(db.centros_custo||[]).find(x=>String(x.id)===String(id)); return c?esc(c.nome||''):'—'; }
 function obraDesc(id){ if(!id) return '—'; const o=(db.obras||[]).find(x=>String(x.id)===String(id)); return o?esc(o.nome||''):'—'; }
 function _osKmEntrada(o){ if(o.km_abertura>0) return fmt(o.km_abertura)+' km'; if(o.horimetro_abertura>0) return fmt(o.horimetro_abertura)+' h'; if(o.hodometro>0){ const eq=(db.equipamentos||[]).find(e=>e.id==o.equipamento_id); return fmt(o.hodometro)+(eq?.tipo_medida==='km'?' km':' h'); } return '—'; }
@@ -14247,7 +14249,7 @@ function openModalOS(tipo='OS', preenchido=null){
   const n=(db.ordens_servico.length+1).toString().padStart(4,'0');
   const itensIniciais = preenchido?.itens || [];
   window._osDiasTemp = Array.isArray(preenchido?.diario_execucao) ? preenchido.diario_execucao.slice() : [];
-  const optsCC = db.centros_custo.filter(c=>c.ativo!==false).map(c=>`<option value="${c.id}" ${preenchido?.centro_custo_id==c.id?'selected':''}>${esc(c.nome||"")}${c.codigo?' ('+c.codigo+')':''}</option>`).join('');
+  const optsCC = db.centros_custo.filter(c=>c.ativo!==false && _ccLancavel(c)).map(c=>`<option value="${c.id}" ${preenchido?.centro_custo_id==c.id?'selected':''}>${esc(c.nome||"")}${c.codigo?' ('+c.codigo+')':''}</option>`).join('');
   const optsObra = db.obras.filter(o=>o.status==='ativa').map(o=>`<option value="${o.id}" ${preenchido?.obra_id==o.id?'selected':''}>${esc(o.nome||"")}${o.codigo?' — '+o.codigo:''}</option>`).join('');
   const _tituloRetorno = preenchido?.retorno_de_os_id ? ` <span style="color:#e65100">(Retorno da OS #${esc(String(preenchido.retorno_de_os_numero||''))})</span>` : '';
   openModal(`<i class="fas fa-clipboard-list" style="color:var(--purple)"></i> ${tipo==='Pre-OS'?'Nova Pré-OS':'Nova OS'} #${n}${_tituloRetorno}`,`
@@ -15275,7 +15277,7 @@ function editarItensOS(i){
     </div>
     <div class="frow">
       <div class="fg"><label>Centro de Custo</label>
-        <select class="fs" id="edt_cc"><option value="">— Selecione —</option>${(db.centros_custo||[]).filter(c=>c.ativo!==false||String(c.id)===String(os.centro_custo_id)).map(c=>`<option value="${c.id}" ${String(c.id)===String(os.centro_custo_id)?'selected':''}>${esc(c.nome||'')}${c.codigo?' ('+esc(c.codigo)+')':''}</option>`).join('')}</select>
+        <select class="fs" id="edt_cc"><option value="">— Selecione —</option>${(db.centros_custo||[]).filter(c=>(c.ativo!==false && _ccLancavel(c))||String(c.id)===String(os.centro_custo_id)).map(c=>`<option value="${c.id}" ${String(c.id)===String(os.centro_custo_id)?'selected':''}>${esc(c.nome||'')}${c.codigo?' ('+esc(c.codigo)+')':''}</option>`).join('')}</select>
       </div>
       <div class="fg"><label>Obra (opcional)</label>
         <select class="fs" id="edt_obra"><option value="">— Sem obra —</option>${(db.obras||[]).filter(o=>o.status==='ativa'||String(o.id)===String(os.obra_id)).map(o=>`<option value="${o.id}" ${String(o.id)===String(os.obra_id)?'selected':''}>${esc(o.nome||'')}${o.codigo?' — '+esc(o.codigo):''}</option>`).join('')}</select>
@@ -17125,34 +17127,94 @@ function renderCentrosCustoCad(){
   </div>` + renderCategoriasCad();
   }
 
-  // Aba padrão: centros de custo
-  const lista = db.centros_custo;
+  // Aba padrão: centros de custo — em árvore, como o plano da empresa (grupos sintéticos + centros de lançamento)
+  const busca = (window._ccBusca||'').trim().toLowerCase();
+  const arvore = _ccArvore();
+  const visiveis = !busca ? arvore : arvore.filter(r => (r.c.codigo+' '+r.c.nome+' '+(r.c.descricao||'')).toLowerCase().includes(busca));
+  const qtdSint = arvore.filter(r=>r.sint).length, qtdAnal = arvore.length - qtdSint;
   return `
   <div class="tabs" style="margin-bottom:16px">
     <button class="tab active"><i class="fas fa-sitemap"></i> Centros de Custo</button>
     <button class="tab" onclick="window._sistAba='cat';loadPage('centros_custo_cad')"><i class="fas fa-tag"></i> Categorias <span class="badge bp" style="margin-left:4px">${db.categorias_media?.length||0}</span></button>
     <button class="tab" onclick="window._sistAba='comp';loadPage('centros_custo_cad')"><i class="fas fa-layer-group"></i> Compartimentos <span class="badge bt" style="margin-left:4px">${db.compartimentos?.length||0}</span></button>
   </div>
-  <div class="flex-b" style="margin-bottom:14px">
-    <h3 style="margin:0"><i class="fas fa-sitemap" style="color:var(--primary)"></i> Centros de Custo</h3>
-    ${nivel('operador')?`<button class="btn btn-p" onclick="ccCadAbrir()"><i class="fas fa-plus"></i> Novo Centro de Custo</button>`:''}
+  <div class="flex-b" style="margin-bottom:14px;gap:8px;flex-wrap:wrap">
+    <h3 style="margin:0"><i class="fas fa-sitemap" style="color:var(--primary)"></i> Centros de Custo
+      <small style="font-weight:400;color:var(--text2);font-size:12px">${qtdAnal} de lançamento · ${qtdSint} grupos</small></h3>
+    <div class="row10" style="flex-wrap:wrap">
+      <button class="btn btn-g btn-sm" onclick="ccExportarExcel()"><i class="fas fa-file-excel"></i> Excel</button>
+      <button class="btn btn-i btn-sm" onclick="ccImprimir()"><i class="fas fa-print"></i> Imprimir / PDF</button>
+      ${nivel('operador')?`<button class="btn btn-p btn-sm" onclick="ccCadAbrir()"><i class="fas fa-plus"></i> Novo</button>`:''}
+    </div>
   </div>
-  <div class="card"><div class="tbl-wrap"><table>
-    <thead><tr><th>Nome</th><th>Código</th><th>Descrição</th><th>Status</th><th>Ações</th></tr></thead>
+  <div class="fg" style="max-width:420px;margin-bottom:10px">
+    <input class="fi" placeholder="Buscar por código, setor ou descrição..." value="${esc(window._ccBusca||'')}"
+      oninput="window._ccBusca=this.value;loadPageAdiado('centros_custo_cad')">
+  </div>
+  <div class="card"><div class="tbl-wrap"><table class="cc-arvore">
+    <thead><tr><th style="width:130px">Centro de custo</th><th>Setor</th><th>Tipo</th><th>Descrição</th><th>Status</th><th>Ações</th></tr></thead>
     <tbody>
-    ${lista.length===0?`<tr><td colspan="5"><div class="empty"><i class="fas fa-sitemap"></i><p>Nenhum centro de custo cadastrado</p></div></td></tr>`:
-    lista.map((cc,i)=>`<tr>
-      <td><strong>${esc(cc.nome||"")}</strong></td>
-      <td>${cc.codigo||'—'}</td>
-      <td>${cc.descricao||'—'}</td>
+    ${visiveis.length===0?`<tr><td colspan="6"><div class="empty"><i class="fas fa-sitemap"></i><p>${busca?'Nada encontrado':'Nenhum centro de custo cadastrado'}</p></div></td></tr>`:
+    visiveis.map(r=>{
+      const cc=r.c, i=db.centros_custo.indexOf(cc);
+      const fundo = r.sint ? (r.nivel===0?'background:rgba(120,130,140,.22)':'background:rgba(90,130,200,.14)') : '';
+      return `<tr style="${fundo}">
+      <td style="font-family:monospace;${r.sint?'font-weight:800':''}">${esc(cc.codigo||'—')}</td>
+      <td style="padding-left:${10+r.nivel*16}px;${r.sint?'font-weight:800':''}">${esc(cc.nome||'')}</td>
+      <td><span class="badge ${r.sint?'bp':'bi'}" style="font-size:10px">${r.sint?'Sintética':'Analítica'}</span></td>
+      <td style="font-size:12px;color:var(--text2)">${esc(cc.descricao||'—')}</td>
       <td><span class="badge ${cc.ativo!==false?'bs':'bd'}">${cc.ativo!==false?'Ativo':'Inativo'}</span></td>
-      <td><div class="row10">
+      <td><div class="row10" style="flex-wrap:nowrap">
         ${nivel('operador')?`<button class="ic-btn" onclick="ccCadAbrir(${i})"><i class="fas fa-edit"></i></button>`:''}
         ${nivel('admin')?`<button class="ic-btn rd" onclick="ccCadDeletar(${i})"><i class="fas fa-trash"></i></button>`:''}
       </div></td>
-    </tr>`).join('')}
+    </tr>`;}).join('')}
     </tbody>
   </table></div></div>`;
+}
+
+// Plano de centros de custo em ordem hierárquica: o código maior começa com o do grupo (31 › 311 › 31101 › 31101001).
+// Centros sem código numérico (antigos, ex.: OFICINA) vão no fim.
+function _ccArvore(){
+  const lista = (db.centros_custo||[]).filter(c => c && !(c.excluido===true || c.excluido==='true'));
+  const num = c => /^\d+$/.test(String(c.codigo||'').trim());
+  const comCod = lista.filter(num).sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo)));
+  const semCod = lista.filter(c=>!num(c)).sort((a,b)=>String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR'));
+  const cods = comCod.map(c=>String(c.codigo).trim());
+  const linhas = comCod.map(c=>{
+    const cod = String(c.codigo).trim();
+    const nivelHier = cods.filter(o => o !== cod && cod.startsWith(o)).length;
+    return { c, nivel: nivelHier, sint: c.tipo === 'sintetica' };
+  });
+  return linhas.concat(semCod.map(c=>({ c, nivel:0, sint: c.tipo === 'sintetica' })));
+}
+
+function ccExportarExcel(){
+  const linhas = _ccArvore().map(r=>[String(r.c.codigo||''), (r.sint?'':'   '.repeat(Math.max(0,r.nivel-1)))+(r.c.nome||''), r.sint?'SINTÉTICA':'ANALÍTICA', r.c.descricao||'', r.c.ativo!==false?'Ativo':'Inativo']);
+  exportExcel('Centros de Custo', ['CENTRO DE CUSTO','SETOR','MÉTODO','DESCRIÇÃO','STATUS'], linhas);
+}
+
+function ccImprimir(){
+  const empresa = esc(_empresaAtiva?.nome || (db.empresas||[])[0]?.nome || '');
+  const linhas = _ccArvore().map(r=>{
+    const cls = r.sint ? (r.nivel===0?'g0':'g1') : '';
+    return `<tr class="${cls}"><td>${esc(r.c.codigo||'—')}</td><td style="padding-left:${6+r.nivel*12}px">${esc(r.c.nome||'')}</td><td>${r.sint?'SINTÉTICA':'ANALÍTICA'}</td><td class="d">${esc(r.c.descricao||'')}</td></tr>`;
+  }).join('');
+  const w = window.open('','_blank');
+  if(!w){ showToast('Libere as janelas pop-up do navegador para imprimir.','warning'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Plano de Centros de Custo</title><style>
+    body{font-family:Arial,sans-serif;font-size:11px;color:#222;padding:18px}
+    h1{font-size:16px;margin:0 0 2px} .sub{color:#666;margin-bottom:12px}
+    table{width:100%;border-collapse:collapse} th{background:#2f5496;color:#fff;text-align:left;padding:6px;font-size:11px}
+    td{border-bottom:1px solid #ddd;padding:4px 6px;vertical-align:top} td.d{color:#555;font-size:10px}
+    tr.g0 td{background:#d6dce4;font-weight:800} tr.g1 td{background:#b4c6e7;font-weight:800}
+    @media print{body{padding:6px} tr{page-break-inside:avoid}}
+  </style></head><body>
+    <h1>Plano de Centros de Custo</h1><div class="sub">${empresa} — gerado em ${new Date().toLocaleString('pt-BR')}</div>
+    <table><thead><tr><th style="width:90px">CENTRO DE CUSTO</th><th>SETOR</th><th style="width:80px">MÉTODO</th><th>DESCRIÇÃO</th></tr></thead><tbody>${linhas}</tbody></table>
+    <script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script>
+  </body></html>`);
+  w.document.close();
 }
 
 
@@ -17163,12 +17225,20 @@ function ccCadAbrir(i=null){
     <div class="fg"><label>Nome *</label><input class="fi" id="cc_nome" value="${c?.nome||''}" placeholder="Ex: Obras Externas"></div>
     <div class="fg"><label>Código (opcional)</label><input class="fi" id="cc_cod" value="${c?.codigo||''}" placeholder="Ex: CC001"></div>
   </div>
-  <div class="fg"><label>Descrição</label><input class="fi" id="cc_desc" value="${c?.descricao||''}" placeholder="Descrição do centro de custo"></div>
+  <div class="fg"><label>Descrição</label><input class="fi" id="cc_desc" value="${esc(c?.descricao||'')}" placeholder="Descrição do centro de custo"></div>
+  <div class="frow">
+  <div class="fg"><label>Tipo</label>
+    <select class="fs" id="cc_tipo">
+      <option value="analitica" ${c?.tipo!=='sintetica'?'selected':''}>Analítica (recebe lançamento)</option>
+      <option value="sintetica" ${c?.tipo==='sintetica'?'selected':''}>Sintética (só grupo)</option>
+    </select>
+  </div>
   <div class="fg"><label>Status</label>
     <select class="fs" id="cc_ativo">
       <option value="1" ${c?.ativo!==false?'selected':''}>Ativo</option>
       <option value="0" ${c?.ativo===false?'selected':''}>Inativo</option>
     </select>
+  </div>
   </div>
   <div class="mf">
     <button class="btn btn-o" onclick="closeModal()">Cancelar</button>
@@ -17186,6 +17256,8 @@ function ccCadSalvar(i){
     descricao: document.getElementById('cc_desc').value.trim(),
     ativo: document.getElementById('cc_ativo').value==='1'
   };
+  // o campo "tipo" só existe no banco depois do SQL; só envia quando a tabela já tem a coluna
+  if((db.centros_custo||[]).some(x=>x && Object.prototype.hasOwnProperty.call(x,'tipo'))) obj.tipo = document.getElementById('cc_tipo').value;
   if(i!==null) db.centros_custo[i]=obj;
   else db.centros_custo.push(obj);
   sbSalvar('centros_custo', obj);
@@ -17244,7 +17316,7 @@ function renderObrasCad(){
 
 function obraCadAbrir(i=null){
   const o = i!==null ? db.obras[i] : null;
-  const optsCC = db.centros_custo.filter(c=>c.ativo!==false).map(c=>`<option value="${c.id}" ${o?.centro_custo_id==c.id?'selected':''}>${esc(c.nome||"")}${c.codigo?' ('+c.codigo+')':''}</option>`).join('');
+  const optsCC = db.centros_custo.filter(c=>c.ativo!==false && _ccLancavel(c)).map(c=>`<option value="${c.id}" ${o?.centro_custo_id==c.id?'selected':''}>${esc(c.nome||"")}${c.codigo?' ('+c.codigo+')':''}</option>`).join('');
   openModal(`<i class="fas fa-hard-hat" style="color:var(--secondary)"></i> ${o?'Editar':'Nova'} Obra`,`
   <div class="frow">
     <div class="fg" style="grid-column:span 2"><label>Nome da Obra *</label><input class="fi" id="ob_nome" value="${o?.nome||''}" placeholder="Ex: Construção Galpão Norte"></div>
@@ -17324,7 +17396,7 @@ function renderCentroCusto(){
 
   const optsEq = `<option value="">Todos os equipamentos</option>${_eqsDaEmpresa().map(e=>`<option value="${e.id}" ${eqFilt==e.id?'selected':''}>${esc(e.placa||"")} — ${esc(e.modelo||"")}</option>`).join('')}`;
   const optsObra = `<option value="">Todas as obras</option>${db.obras.map(o=>`<option value="${o.id}" ${obraFilt==o.id?'selected':''}>${esc(o.nome||"")}</option>`).join('')}`;
-  const optsCC2 = `<option value="">Todos os centros de custo</option>${db.centros_custo.map(c=>`<option value="${c.id}" ${ccFilt==c.id?'selected':''}>${esc(c.nome||"")}</option>`).join('')}`;
+  const optsCC2 = `<option value="">Todos os centros de custo</option>${db.centros_custo.filter(_ccLancavel).map(c=>`<option value="${c.id}" ${ccFilt==c.id?'selected':''}>${esc(c.nome||"")}</option>`).join('')}`;
 
   const abas = [
     {id:'dashboard', icon:'fa-chart-pie', label:'Dashboard'},
@@ -17776,7 +17848,7 @@ function _ccSalvarReceita(){
 
 function _ccOpenExtra(eqIdPre=null){
   const optsEq=_eqsDaEmpresa().map(e=>`<option value="${e.id}" ${eqIdPre==e.id?'selected':''}>${esc(e.placa||"")} — ${esc(e.modelo||"")}</option>`).join('');
-  const optsCC=db.centros_custo?.filter(c=>c.ativo!==false).map(c=>`<option value="${c.id}">${esc(c.nome||"")}${c.codigo?' ('+c.codigo+')':''}</option>`).join('')||'';
+  const optsCC=db.centros_custo?.filter(c=>c.ativo!==false && _ccLancavel(c)).map(c=>`<option value="${c.id}">${esc(c.nome||"")}${c.codigo?' ('+c.codigo+')':''}</option>`).join('')||'';
   const optsObra=db.obras?.filter(o=>o.status==='ativa').map(o=>`<option value="${o.id}">${esc(o.nome||"")}${o.codigo?' — '+o.codigo:''}</option>`).join('')||'';
   openModal('<i class="fas fa-plus-circle" style="color:var(--danger)"></i> Lançar Custo Extra',`
   <div class="frow">
@@ -22188,7 +22260,7 @@ function almoxSaida(itemIdx=null){
   const optsItens = db.almoxarifado.map((p,i)=>`<option value="${i}" ${itemIdx===i?'selected':''}>${p.codigo} — ${esc(p.descricao||"")} (Estq: ${p.estoque_atual||0})</option>`).join('');
   const optsEq = _eqsDaEmpresa().map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${esc(e.modelo||"")}</option>`).join('');
   const optsOS = _osDaEmpresa().filter(o=>o.status==='aberta'||o.status==='em_andamento').map(o=>`<option value="${o.id}">${o.numero} — ${eqDesc(o.equipamento_id)}</option>`).join('');
-  const optsCC = db.centros_custo.filter(c=>c.ativo!==false).map(c=>`<option value="${c.id}">${esc(c.nome||"")}${c.codigo?' ('+c.codigo+')':''}</option>`).join('');
+  const optsCC = db.centros_custo.filter(c=>c.ativo!==false && _ccLancavel(c)).map(c=>`<option value="${c.id}">${esc(c.nome||"")}${c.codigo?' ('+c.codigo+')':''}</option>`).join('');
   const optsObra = db.obras.filter(o=>o.status==='ativa').map(o=>`<option value="${o.id}">${esc(o.nome||"")}${o.codigo?' — '+o.codigo:''}</option>`).join('');
 
   openModal('<i class="fas fa-arrow-up" style="color:var(--secondary)"></i> Saída de Estoque',`
@@ -29744,7 +29816,7 @@ function renderDespesasNovo(){
 
   const eqOpts  = (db.equipamentos||[]).map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${e.modelo||''}</option>`).join('');
   const motOpts = (db.motoristas||[]).filter(m=>m.status!=='inativo').map(m=>`<option value="${m.id}" ${d?.motorista_id==m.id?'selected':''}>${esc(m.nome||"")}</option>`).join('');
-  const ccOpts  = (db.centros_custo||[]).map(cc=>`<option value="${cc.id}">${esc(cc.nome||"")}</option>`).join('');
+  const ccOpts  = (db.centros_custo||[]).filter(_ccLancavel).map(cc=>`<option value="${cc.id}">${esc(cc.nome||"")}</option>`).join('');
   const obOpts  = (db.obras||[]).map(o=>`<option value="${o.id}" ${d?.obra_id==o.id?'selected':''}>${esc(o.nome||"")}</option>`).join('');
   const fpOpts  = _DESP_FPGTO.map(f=>`<option value="${f}" ${d?.forma_pagamento===f?'selected':''}>${f}</option>`).join('');
   const stOpts  = _DESP_STATUS.map(s=>`<option value="${s.val}" ${(d?.status||'pendente')===s.val?'selected':''}>${s.label}</option>`).join('');
@@ -29937,7 +30009,7 @@ function _despAddSubitem(btn){
 function _despRemoveItem(btn){ btn.closest('tr')?.remove(); _despCalcNota(); }
 function _despAddRateio(){
   const tipo=document.getElementById('desp_rateio_tipo')?.value||'rateio_equipamentos';
-  const opts = tipo==='rateio_centros' ? (db.centros_custo||[]).map(cc=>`<option value="${cc.id}">${esc(cc.nome||"")}</option>`).join('') : (db.equipamentos||[]).map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${e.modelo||''}</option>`).join('');
+  const opts = tipo==='rateio_centros' ? (db.centros_custo||[]).filter(_ccLancavel).map(cc=>`<option value="${cc.id}">${esc(cc.nome||"")}</option>`).join('') : (db.equipamentos||[]).map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${e.modelo||''}</option>`).join('');
   document.getElementById('desp_rateio_body')?.insertAdjacentHTML('beforeend', `<tr class="desp_rateio_row"><td><select class="fs desp_rateio_destino">${opts}</select></td><td><input class="fi desp_rateio_perc" type="number" step="0.01" min="0" max="100" value="0" oninput="_despCalcNota()"></td><td><input class="fi desp_rateio_valor" readonly value="0.00"></td><td><button type="button" class="btn-icon" onclick="_despRemoveRateio(this)"><i class="fas fa-trash"></i></button></td></tr>`);
 }
 function _despRemoveRateio(btn){ btn.closest('tr')?.remove(); _despCalcNota(); }
@@ -29946,7 +30018,7 @@ function _despToggleRateio(){
   const rateio = tipo.startsWith('rateio_');
   const unico=document.getElementById('desp_unico_wrap'); if(unico) unico.style.display=rateio?'none':'flex';
   const wrap=document.getElementById('desp_rateio_wrap'); if(wrap) wrap.style.display=rateio?'block':'none';
-  const opts = tipo==='rateio_centros' ? (db.centros_custo||[]).map(cc=>`<option value="${cc.id}">${esc(cc.nome||"")}</option>`).join('') : (db.equipamentos||[]).map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${e.modelo||''}</option>`).join('');
+  const opts = tipo==='rateio_centros' ? (db.centros_custo||[]).filter(_ccLancavel).map(cc=>`<option value="${cc.id}">${esc(cc.nome||"")}</option>`).join('') : (db.equipamentos||[]).map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${e.modelo||''}</option>`).join('');
   document.querySelectorAll('.desp_rateio_destino').forEach(sel=>{ const v=sel.value; sel.innerHTML=opts; if([...sel.options].some(o=>o.value==v)) sel.value=v; });
   _despCalcNota();
 }
@@ -35155,7 +35227,7 @@ function openModalLavagem(id=null){
     const tipo = _eqTipoMedida(e)==='horas' ? 'máquina' : _eqTipoMedida(e)==='km' ? 'veículo' : '';
     return `<option value="${e.id}" data-valor="${_lavValorPadrao(e)}" ${String(eqSel)===String(e.id)?'selected':''}>${esc(e.placa||'')} — ${esc(e.modelo||'')}${tipo?' ('+tipo+')':''}</option>`;
   }).join('');
-  const optsCC = (db.centros_custo||[]).filter(x=>x.ativo!==false && !x.excluido).map(x=>`<option value="${x.id}" ${c&&String(c.centro_custo_id)===String(x.id)?'selected':''}>${esc(x.nome||'')}${x.codigo?' ('+esc(x.codigo)+')':''}</option>`).join('');
+  const optsCC = (db.centros_custo||[]).filter(x=>x.ativo!==false && !x.excluido && _ccLancavel(x)).map(x=>`<option value="${x.id}" ${c&&String(c.centro_custo_id)===String(x.id)?'selected':''}>${esc(x.nome||'')}${x.codigo?' ('+esc(x.codigo)+')':''}</option>`).join('');
   const valorIni = c ? Math.abs(Number(c.valor)||0) : (eqSel ? _lavValorPadrao(_lavEq(eqSel)) : 0);
   openModal(`<i class="fas fa-soap" style="color:var(--primary)"></i> ${c?'Editar':'Lançar'} Lavagem`,`
   <div class="frow">
