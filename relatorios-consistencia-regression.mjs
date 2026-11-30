@@ -64,3 +64,15 @@ const manter = eval(html.match(/const _SB_MANTER_EXCLUIDOS = (\[[\s\S]*?\]);/)[1
 for (const t of ['movimentos_combustivel', 'manutencoes', 'despesas', 'ordens_servico', 'custos_extras', 'tanque_movimentos']) assert.ok(!manter.includes(t), `${t} filtra excluídos`);
 assert.ok(manter.includes('equipamentos'), 'equipamento excluído continua para mostrar a placa no histórico');
 console.log('relatorios-consistencia OK');
+
+// exclusão lógica tolera tabela sem alguma coluna de auditoria (tenta só com as que existem)
+const del = extrair('sbDeletar');
+assert.match(del, /_sbErroColuna\(resp\.error\)/);
+assert.match(del, /\{excluido:true,ativo:false\},\{excluido:true\}/);
+assert.ok(!/\.delete\(\)/.test(del), 'nunca apaga a linha');
+const errCol = new Function(extrair('_sbErroColuna') + ';return _sbErroColuna;')();
+assert.equal(errCol({ code: 'PGRST204', message: "Could not find the 'excluido_em' column of 'almoxarifado' in the schema cache" }), true);
+assert.equal(errCol({ code: '42501', message: 'permission denied' }), false);
+// almoxarifado só diz "removido" depois que o banco confirmou
+assert.match(extrair('almoxDeletar'), /const ok = await sbDeletar\('almoxarifado', id\);\s*if\(!ok\) return;/);
+console.log('exclusão lógica OK');

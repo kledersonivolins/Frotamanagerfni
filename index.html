@@ -4121,6 +4121,12 @@ if(typeof window!=='undefined'){
 }
 
 // ── DELETAR REGISTRO ──
+// erro do PostgREST/Postgres por coluna inexistente na tabela
+function _sbErroColuna(err){
+  const c = String(err?.code||''), m = String(err?.message||'');
+  return c === 'PGRST204' || c === '42703' || /column .* (does not exist|of '.*' in the schema cache)|could not find the '.*' column/i.test(m);
+}
+
 async function sbDeletar(tabela, id){
   if(!id) return false;
   if(_sbMode!=='supabase'||!_sb) return true;
@@ -4131,10 +4137,17 @@ async function sbDeletar(tabela, id){
     const _payload=_ehEmp
       ? {status:'cancelado',ativo:false}
       : {excluido:true,ativo:false,excluido_em:new Date().toISOString(),excluido_por:(currentUser && (currentUser.nome||currentUser.username||currentUser.email)) || ''};
-    let _q=_sb.from(tabela).update(_payload).eq('id',id);
-    if(_ehEmp) _q=_q.eq('tenant',_EMPRESTIMOS_TENANT);
-    else _q=_q.eq('tenant',_sbTenant);
-    const resp = await _q.select('id');
+    const _tenantDel = _ehEmp ? _EMPRESTIMOS_TENANT : _sbTenant;
+    const _tentar = (payload) => _sb.from(tabela).update(payload).eq('id',id).eq('tenant',_tenantDel).select('id');
+    let resp = await _tentar(_payload);
+    // Tabela sem alguma das colunas de auditoria (excluido_em/excluido_por/ativo):
+    // tenta de novo só com o que existir, sem nunca apagar a linha.
+    if(resp.error && !_ehEmp && _sbErroColuna(resp.error)){
+      for(const alt of [{excluido:true,ativo:false},{excluido:true}]){
+        resp = await _tentar(alt);
+        if(!resp.error || !_sbErroColuna(resp.error)) break;
+      }
+    }
     if(resp.error) throw resp.error;
     if(!resp.data || resp.data.length === 0) throw new Error('O Supabase não confirmou a exclusão lógica.');
     _sbSetStatus('ok','Excluído logicamente');
@@ -22124,8 +22137,11 @@ async function almoxSalvar(i=null){
 async function almoxDeletar(i){
   if(!await _confirmar('Excluir este item do estoque?','danger')) return;
   const id = db.almoxarifado[i].id;
-  db.almoxarifado.splice(i,1);
-  sbDeletar('almoxarifado', id);
+  // só tira da tela depois que o banco confirmou (antes dizia "removido" mesmo com erro)
+  const ok = await sbDeletar('almoxarifado', id);
+  if(!ok) return;
+  const idx = db.almoxarifado.findIndex(x=>String(x.id)===String(id));
+  if(idx >= 0) db.almoxarifado.splice(idx,1);
   loadPage('almoxarifado');
   showToast('Item removido','info');
 }
