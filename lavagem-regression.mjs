@@ -28,7 +28,7 @@ assert.match(html, /id="eq_vlav"/);
 assert.match(extrair('salvarEq'), /valor_lavagem:parseFloat\(document\.getElementById\('eq_vlav'\)/);
 
 // ── funções ──
-const nomes = ['esc', '_eqTipoMedida', '_lavEhLavagem', '_lavValorPadrao', '_lavInicioMes', '_lavFiltrar', '_lavResumo', '_lavEq',
+const nomes = ['esc', '_ccLancavel', '_eqTipoMedida', '_lavEhLavagem', '_lavValorPadrao', '_lavInicioMes', '_lavFiltrar', '_lavResumo', '_lavEq',
   '_lavEqNome', '_lavFiltroAtual', 'renderLavagem', 'openModalLavagem', '_lavAoTrocarEquip', 'salvarLavagem', 'excluirLavagem',
   '_lavLinhasRelatorio', 'exportarLavagemExcel'];
 const codigo = nomes.map(extrair).join('\n');
