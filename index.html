@@ -22335,6 +22335,10 @@ function almoxRegistrarMov(tipo){
   closeModal();
   loadPage('almoxarifado');
   showToast(tipo==='entrada'?`Entrada registrada! Novo estoque: ${item.estoque_atual}`:`Saída registrada! Novo estoque: ${item.estoque_atual}`,'success');
+  if(tipo==='saida'){
+    const iMov = db.almoxarifado_movimentos.findIndex(x=>x.id===mov.id);
+    setTimeout(async ()=>{ if(iMov>=0 && await _confirmar('Saída registrada. Imprimir o recibo de retirada agora?')) almoxGerarRecibo(iMov); }, 300);
+  }
 }
 
 // ══════════════════════════════
@@ -22573,7 +22577,7 @@ function almoxExportarPDF(){
         <tr><td colspan="6">TOTAL SAÍDAS</td><td>R$ ${totalSai.toFixed(2)}</td><td colspan="3"></td></tr>
       </tfoot>
     </table>
-    <script>window.onload=()=>window.print()<' + '/script>
+    <script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script>
   </body></html>`);
   win.document.close();
 }
@@ -22582,11 +22586,20 @@ function almoxExportarPDF(){
 function almoxGerarRecibo(i){
   const m = db.almoxarifado_movimentos[i];
   if(!m){ showToast('Movimentação não encontrada','danger'); return; }
-  const eq = m.equipamento_id ? eqDesc(m.equipamento_id) : (m.veiculo||'—');
-  const empresa = db.empresas[0]?.nome || _sbTenant;
+  // equipamento (placa — modelo), senão obra; empresa do veículo ou a ativa
+  const eqObj = m.equipamento_id ? (db.equipamentos||[]).find(x=>String(x.id)===String(m.equipamento_id)) : null;
+  const eq = eqObj ? eqDesc(eqObj.id) : (m.obra_id ? 'Obra: '+obraDesc(m.obra_id) : esc(m.veiculo||'—'));
+  const empObj = (db.empresas||[]).find(x=>String(x.id)===String(eqObj?.empresa_id)) || _empresaAtiva || (db.empresas||[])[0];
+  const empresa = esc(empObj?.nome || _sbTenant);
+  const cc = m.centro_custo_id ? ccDesc(m.centro_custo_id) : '—';
+  const osObj = m.os_id ? (db.ordens_servico||[]).find(o=>String(o.id)===String(m.os_id)) : null;
+  const osTxt = osObj ? 'OS '+esc(osObj.numero||osObj.id) : (m.os_id ? 'OS #'+esc(m.os_id) : 'Sem OS');
+  const unidade = esc(((db.almoxarifado||[]).find(x=>String(x.id)===String(m.item_id))||{}).unidade || 'un');
+  const num = v => Number(v)||0;
   const protocolo = 'RET-'+String(m.id).slice(-6).toUpperCase();
 
   const win = window.open('','_blank');
+  if(!win){ showToast('Libere as janelas pop-up do navegador para imprimir o recibo.','warning'); return; }
   win.document.write(`<!DOCTYPE html><html><head>
     <meta charset="UTF-8">
     <title>Recibo de Retirada ${protocolo}</title>
@@ -22610,7 +22623,7 @@ function almoxGerarRecibo(i){
       .peca-box .qtd-lbl{font-size:10px;color:#666;text-transform:uppercase}
       .custo{background:#e8f5e9;border:1px solid #4caf50;border-radius:6px;padding:12px;text-align:right;margin-bottom:20px}
       .custo .val{font-size:20px;font-weight:900;color:#2e7d32}
-      .assinatura{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:30px}
+      .assinatura{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:70px}
       .ass{border-top:2px solid #333;padding-top:8px;text-align:center;font-size:10px;color:#666}
       .obs-box{background:#fff8e1;border:1px solid #ffc107;border-radius:6px;padding:10px;margin-bottom:16px;font-size:11px}
       .footer{margin-top:20px;text-align:center;font-size:9px;color:#bbb;border-top:1px solid #e0e0e0;padding-top:10px}
@@ -22628,10 +22641,10 @@ function almoxGerarRecibo(i){
     </div>
 
     <div class="peca-box">
-      <div class="desc">${m.item_descricao||'—'}</div>
-      <div class="cod">Código: ${m.item_codigo||'—'}</div>
-      <div class="qtd">${m.quantidade}</div>
-      <div class="qtd-lbl">unidade(s) retirada(s)</div>
+      <div class="desc">${esc(m.item_descricao||'—')}</div>
+      <div class="cod">Código: ${esc(m.item_codigo||'—')}</div>
+      <div class="qtd">${num(m.quantidade)}</div>
+      <div class="qtd-lbl">${unidade} retirada(s)</div>
     </div>
 
     <div class="grid">
@@ -22641,7 +22654,7 @@ function almoxGerarRecibo(i){
       </div>
       <div class="campo">
         <div class="lbl">Responsável pela Retirada</div>
-        <div class="val">${m.responsavel||'—'}</div>
+        <div class="val">${esc(m.responsavel||'—')}</div>
       </div>
       <div class="campo">
         <div class="lbl">Equipamento / Destino</div>
@@ -22649,17 +22662,21 @@ function almoxGerarRecibo(i){
       </div>
       <div class="campo">
         <div class="lbl">OS Vinculada</div>
-        <div class="val">${m.os_id?'OS #'+m.os_id:'Sem OS'}</div>
+        <div class="val">${osTxt}</div>
+      </div>
+      <div class="campo" style="grid-column:1/-1">
+        <div class="lbl">Centro de Custo</div>
+        <div class="val">${cc}</div>
       </div>
     </div>
 
     <div class="custo">
       <div style="font-size:10px;color:#555;text-transform:uppercase;margin-bottom:4px">Valor Total da Retirada</div>
-      <div class="val">R$ ${(m.custo_total||0).toFixed(2)}</div>
-      <div style="font-size:10px;color:#666">Custo unitário: R$ ${(m.custo_unitario||0).toFixed(2)}</div>
+      <div class="val">R$ ${num(m.custo_total).toFixed(2)}</div>
+      <div style="font-size:10px;color:#666">Custo unitário: R$ ${num(m.custo_unitario).toFixed(2)}</div>
     </div>
 
-    ${m.obs?`<div class="obs-box"><strong>Observações:</strong> ${m.obs}</div>`:''}
+    ${m.obs?`<div class="obs-box"><strong>Observações:</strong> ${esc(m.obs)}</div>`:''}
 
     <div style="font-size:10px;color:#666;margin-bottom:20px;padding:10px;background:#f5f5f5;border-radius:6px">
       <strong>Declaro</strong> que recebi os materiais descritos acima em perfeito estado, comprometendo-me a utilizá-los
@@ -22668,12 +22685,10 @@ function almoxGerarRecibo(i){
 
     <div class="assinatura">
       <div class="ass">
-        <div style="margin-bottom:40px"></div>
-        ${m.responsavel||'Responsável'}
+        ${esc(m.responsavel||'Responsável')}
         <div>Quem retirou</div>
       </div>
       <div class="ass">
-        <div style="margin-bottom:40px"></div>
         Almoxarife / Responsável
         <div>Quem entregou</div>
       </div>
@@ -22683,7 +22698,7 @@ function almoxGerarRecibo(i){
       FrotaManager Pro — Recibo gerado em ${new Date().toLocaleString('pt-BR')} | Protocolo: ${protocolo}
     </div>
 
-    <script>window.onload=()=>window.print()<' + '/script>
+    <script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script>
   </body></html>`);
   win.document.close();
 }

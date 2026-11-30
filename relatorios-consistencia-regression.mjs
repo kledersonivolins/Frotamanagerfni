@@ -76,3 +76,12 @@ assert.equal(errCol({ code: '42501', message: 'permission denied' }), false);
 // almoxarifado só diz "removido" depois que o banco confirmou
 assert.match(extrair('almoxDeletar'), /const ok = await sbDeletar\('almoxarifado', id\);\s*if\(!ok\) return;/);
 console.log('exclusão lógica OK');
+
+// recibo de retirada: script de impressão fechado certo (antes ficava "<' + '/script>" e não imprimia)
+const recibo = extrair('almoxGerarRecibo');
+assert.ok(!/<' \+ '\/script>/.test(html), 'nenhum fechamento de script quebrado');
+assert.match(recibo, /window\.print\(\),250\)<\\\/script>/);
+assert.match(recibo, /if\(!win\)\{ showToast\('Libere as janelas pop-up/);
+assert.match(recibo, /Centro de Custo/);
+assert.match(extrair('almoxRegistrarMov'), /Imprimir o recibo de retirada agora\?/);
+console.log('recibo de retirada OK');
