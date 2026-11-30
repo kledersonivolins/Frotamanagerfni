@@ -6889,6 +6889,58 @@ function eqDesc(id){ const e = (Array.isArray(db?.equipamentos)?db.equipamentos:
 function empresaDescPorEquip(id){ const e=(Array.isArray(db?.equipamentos)?db.equipamentos:[]).find(x=>x.id==id); if(!e) return '—'; const emp=(db.empresas||[]).find(x=>String(x.id)===String(e.empresa_id)); return emp ? esc(emp.nome||'') : '—'; }
 // Centro de custo "sintético" é só grupo do plano (ex.: 311 ADMINISTRAÇÃO): aparece no cadastro, não recebe lançamento.
 function _ccLancavel(c){ return !!c && c.tipo !== 'sintetica'; }
+// Rótulo e ordem dos centros de custo nas listas: "31201001 — CONTAS A PAGAR", em ordem de código.
+function _ccRotulo(c){ const cod = String(c?.codigo||'').trim(); return (cod ? cod+' — ' : '') + (c?.nome||''); }
+// Busca por código ou nome nas listas de centro de custo (OS, obra, custo extra, almoxarifado, lavagem, despesas).
+// Recria as opções filtradas (esconder <option> não funciona no Safari/iPhone).
+const FM_CC_SELECTS = '#os_cc,#edt_cc,#ob_cc,#ce_cc,#mov_cc,#lav_cc,#desp_cc,select[data-cc-busca]';
+function _ccAtivarBusca(sel){
+  if(!sel || sel.dataset.ccBuscaOk || !sel.parentNode) return;
+  sel.dataset.ccBuscaOk = '1';
+  const todas = [...sel.options].map(o => o.cloneNode(true));
+  const inp = document.createElement('input');
+  inp.className = 'fi cc-busca';
+  inp.type = 'search';
+  inp.placeholder = '🔎 Buscar por código ou nome';
+  inp.autocomplete = 'off';
+  inp.style.cssText = 'margin-bottom:4px;font-size:12px;padding:6px 10px';
+  const mudar = (v) => { if(sel.value !== v){ sel.value = v; sel.dispatchEvent(new Event('change', { bubbles:true })); } };
+  inp.addEventListener('input', () => {
+    const t = inp.value.trim().toLowerCase();
+    const atual = sel.value;
+    const filtradas = todas.filter(o => !o.value || !t || o.text.toLowerCase().includes(t) || o.value === atual);
+    sel.innerHTML = '';
+    filtradas.forEach(o => sel.appendChild(o.cloneNode(true)));
+    sel.value = atual;
+    const comValor = filtradas.filter(o => o.value);
+    if(t && comValor.length === 1) mudar(comValor[0].value);
+  });
+  inp.addEventListener('keydown', (e) => {
+    if(e.key !== 'Enter') return;
+    e.preventDefault();
+    const prim = [...sel.options].find(o => o.value && o.text.toLowerCase().includes(inp.value.trim().toLowerCase()));
+    if(prim) mudar(prim.value);
+  });
+  sel.parentNode.insertBefore(inp, sel);
+}
+function _ccAtivarBuscasEm(raiz){
+  if(!raiz || !raiz.querySelectorAll) return;
+  if(raiz.matches && raiz.matches(FM_CC_SELECTS)) _ccAtivarBusca(raiz);
+  raiz.querySelectorAll(FM_CC_SELECTS).forEach(_ccAtivarBusca);
+}
+if(typeof MutationObserver !== 'undefined' && typeof document !== 'undefined'){
+  let _ccBuscaPend = false;
+  new MutationObserver(() => {
+    if(_ccBuscaPend) return;
+    _ccBuscaPend = true;
+    requestAnimationFrame(() => { _ccBuscaPend = false; _ccAtivarBuscasEm(document.body); });
+  }).observe(document.documentElement, { childList:true, subtree:true });
+}
+function _ccCmp(a,b){
+  const ca=String(a?.codigo||'').trim(), cb=String(b?.codigo||'').trim();
+  if(!!ca !== !!cb) return ca ? -1 : 1;
+  return ca ? ca.localeCompare(cb) : String(a?.nome||'').localeCompare(String(b?.nome||''),'pt-BR');
+}
 function ccDesc(id){ if(!id) return '—'; const c=(db.centros_custo||[]).find(x=>String(x.id)===String(id)); return c?esc(c.nome||''):'—'; }
 function obraDesc(id){ if(!id) return '—'; const o=(db.obras||[]).find(x=>String(x.id)===String(id)); return o?esc(o.nome||''):'—'; }
 function _osKmEntrada(o){ if(o.km_abertura>0) return fmt(o.km_abertura)+' km'; if(o.horimetro_abertura>0) return fmt(o.horimetro_abertura)+' h'; if(o.hodometro>0){ const eq=(db.equipamentos||[]).find(e=>e.id==o.equipamento_id); return fmt(o.hodometro)+(eq?.tipo_medida==='km'?' km':' h'); } return '—'; }
@@ -14249,7 +14301,7 @@ function openModalOS(tipo='OS', preenchido=null){
   const n=(db.ordens_servico.length+1).toString().padStart(4,'0');
   const itensIniciais = preenchido?.itens || [];
   window._osDiasTemp = Array.isArray(preenchido?.diario_execucao) ? preenchido.diario_execucao.slice() : [];
-  const optsCC = db.centros_custo.filter(c=>c.ativo!==false && _ccLancavel(c)).map(c=>`<option value="${c.id}" ${preenchido?.centro_custo_id==c.id?'selected':''}>${esc(c.nome||"")}${c.codigo?' ('+c.codigo+')':''}</option>`).join('');
+  const optsCC = db.centros_custo.filter(c=>c.ativo!==false && _ccLancavel(c)).sort(_ccCmp).map(c=>`<option value="${c.id}" ${preenchido?.centro_custo_id==c.id?'selected':''}>${esc(_ccRotulo(c))}</option>`).join('');
   const optsObra = db.obras.filter(o=>o.status==='ativa').map(o=>`<option value="${o.id}" ${preenchido?.obra_id==o.id?'selected':''}>${esc(o.nome||"")}${o.codigo?' — '+o.codigo:''}</option>`).join('');
   const _tituloRetorno = preenchido?.retorno_de_os_id ? ` <span style="color:#e65100">(Retorno da OS #${esc(String(preenchido.retorno_de_os_numero||''))})</span>` : '';
   openModal(`<i class="fas fa-clipboard-list" style="color:var(--purple)"></i> ${tipo==='Pre-OS'?'Nova Pré-OS':'Nova OS'} #${n}${_tituloRetorno}`,`
@@ -15277,7 +15329,7 @@ function editarItensOS(i){
     </div>
     <div class="frow">
       <div class="fg"><label>Centro de Custo</label>
-        <select class="fs" id="edt_cc"><option value="">— Selecione —</option>${(db.centros_custo||[]).filter(c=>(c.ativo!==false && _ccLancavel(c))||String(c.id)===String(os.centro_custo_id)).map(c=>`<option value="${c.id}" ${String(c.id)===String(os.centro_custo_id)?'selected':''}>${esc(c.nome||'')}${c.codigo?' ('+esc(c.codigo)+')':''}</option>`).join('')}</select>
+        <select class="fs" id="edt_cc"><option value="">— Selecione —</option>${(db.centros_custo||[]).filter(c=>(c.ativo!==false && _ccLancavel(c))||String(c.id)===String(os.centro_custo_id)).sort(_ccCmp).map(c=>`<option value="${c.id}" ${String(c.id)===String(os.centro_custo_id)?'selected':''}>${esc(_ccRotulo(c))}</option>`).join('')}</select>
       </div>
       <div class="fg"><label>Obra (opcional)</label>
         <select class="fs" id="edt_obra"><option value="">— Sem obra —</option>${(db.obras||[]).filter(o=>o.status==='ativa'||String(o.id)===String(os.obra_id)).map(o=>`<option value="${o.id}" ${String(o.id)===String(os.obra_id)?'selected':''}>${esc(o.nome||'')}${o.codigo?' — '+esc(o.codigo):''}</option>`).join('')}</select>
@@ -17316,7 +17368,7 @@ function renderObrasCad(){
 
 function obraCadAbrir(i=null){
   const o = i!==null ? db.obras[i] : null;
-  const optsCC = db.centros_custo.filter(c=>c.ativo!==false && _ccLancavel(c)).map(c=>`<option value="${c.id}" ${o?.centro_custo_id==c.id?'selected':''}>${esc(c.nome||"")}${c.codigo?' ('+c.codigo+')':''}</option>`).join('');
+  const optsCC = db.centros_custo.filter(c=>c.ativo!==false && _ccLancavel(c)).sort(_ccCmp).map(c=>`<option value="${c.id}" ${o?.centro_custo_id==c.id?'selected':''}>${esc(_ccRotulo(c))}</option>`).join('');
   openModal(`<i class="fas fa-hard-hat" style="color:var(--secondary)"></i> ${o?'Editar':'Nova'} Obra`,`
   <div class="frow">
     <div class="fg" style="grid-column:span 2"><label>Nome da Obra *</label><input class="fi" id="ob_nome" value="${o?.nome||''}" placeholder="Ex: Construção Galpão Norte"></div>
@@ -17396,7 +17448,7 @@ function renderCentroCusto(){
 
   const optsEq = `<option value="">Todos os equipamentos</option>${_eqsDaEmpresa().map(e=>`<option value="${e.id}" ${eqFilt==e.id?'selected':''}>${esc(e.placa||"")} — ${esc(e.modelo||"")}</option>`).join('')}`;
   const optsObra = `<option value="">Todas as obras</option>${db.obras.map(o=>`<option value="${o.id}" ${obraFilt==o.id?'selected':''}>${esc(o.nome||"")}</option>`).join('')}`;
-  const optsCC2 = `<option value="">Todos os centros de custo</option>${db.centros_custo.filter(_ccLancavel).map(c=>`<option value="${c.id}" ${ccFilt==c.id?'selected':''}>${esc(c.nome||"")}</option>`).join('')}`;
+  const optsCC2 = `<option value="">Todos os centros de custo</option>${db.centros_custo.filter(_ccLancavel).sort(_ccCmp).map(c=>`<option value="${c.id}" ${ccFilt==c.id?'selected':''}>${esc(_ccRotulo(c))}</option>`).join('')}`;
 
   const abas = [
     {id:'dashboard', icon:'fa-chart-pie', label:'Dashboard'},
@@ -17418,7 +17470,7 @@ function renderCentroCusto(){
         <select class="fs" onchange="window._ccObra=this.value;loadPage('centro_custo')">${esc(optsObra||"")}</select>
       </div>
       <div class="fg" style="margin:0;flex:1;min-width:160px"><label>Centro de Custo</label>
-        <select class="fs" onchange="window._ccCC=this.value;loadPage('centro_custo')">${optsCC2}</select>
+        <select class="fs" data-cc-busca onchange="window._ccCC=this.value;loadPage('centro_custo')">${optsCC2}</select>
       </div>
       <div class="fg" style="margin:0"><label>Data Início</label>
         <input class="fi" type="date" value="${di}" onchange="window._ccDi=this.value;loadPage('centro_custo')">
@@ -17848,7 +17900,7 @@ function _ccSalvarReceita(){
 
 function _ccOpenExtra(eqIdPre=null){
   const optsEq=_eqsDaEmpresa().map(e=>`<option value="${e.id}" ${eqIdPre==e.id?'selected':''}>${esc(e.placa||"")} — ${esc(e.modelo||"")}</option>`).join('');
-  const optsCC=db.centros_custo?.filter(c=>c.ativo!==false && _ccLancavel(c)).map(c=>`<option value="${c.id}">${esc(c.nome||"")}${c.codigo?' ('+c.codigo+')':''}</option>`).join('')||'';
+  const optsCC=db.centros_custo?.filter(c=>c.ativo!==false && _ccLancavel(c)).sort(_ccCmp).map(c=>`<option value="${c.id}">${esc(_ccRotulo(c))}</option>`).join('')||'';
   const optsObra=db.obras?.filter(o=>o.status==='ativa').map(o=>`<option value="${o.id}">${esc(o.nome||"")}${o.codigo?' — '+o.codigo:''}</option>`).join('')||'';
   openModal('<i class="fas fa-plus-circle" style="color:var(--danger)"></i> Lançar Custo Extra',`
   <div class="frow">
@@ -22260,7 +22312,7 @@ function almoxSaida(itemIdx=null){
   const optsItens = db.almoxarifado.map((p,i)=>`<option value="${i}" ${itemIdx===i?'selected':''}>${p.codigo} — ${esc(p.descricao||"")} (Estq: ${p.estoque_atual||0})</option>`).join('');
   const optsEq = _eqsDaEmpresa().map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${esc(e.modelo||"")}</option>`).join('');
   const optsOS = _osDaEmpresa().filter(o=>o.status==='aberta'||o.status==='em_andamento').map(o=>`<option value="${o.id}">${o.numero} — ${eqDesc(o.equipamento_id)}</option>`).join('');
-  const optsCC = db.centros_custo.filter(c=>c.ativo!==false && _ccLancavel(c)).map(c=>`<option value="${c.id}">${esc(c.nome||"")}${c.codigo?' ('+c.codigo+')':''}</option>`).join('');
+  const optsCC = db.centros_custo.filter(c=>c.ativo!==false && _ccLancavel(c)).sort(_ccCmp).map(c=>`<option value="${c.id}">${esc(_ccRotulo(c))}</option>`).join('');
   const optsObra = db.obras.filter(o=>o.status==='ativa').map(o=>`<option value="${o.id}">${esc(o.nome||"")}${o.codigo?' — '+o.codigo:''}</option>`).join('');
 
   openModal('<i class="fas fa-arrow-up" style="color:var(--secondary)"></i> Saída de Estoque',`
@@ -29816,7 +29868,7 @@ function renderDespesasNovo(){
 
   const eqOpts  = (db.equipamentos||[]).map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${e.modelo||''}</option>`).join('');
   const motOpts = (db.motoristas||[]).filter(m=>m.status!=='inativo').map(m=>`<option value="${m.id}" ${d?.motorista_id==m.id?'selected':''}>${esc(m.nome||"")}</option>`).join('');
-  const ccOpts  = (db.centros_custo||[]).filter(_ccLancavel).map(cc=>`<option value="${cc.id}">${esc(cc.nome||"")}</option>`).join('');
+  const ccOpts  = (db.centros_custo||[]).filter(_ccLancavel).sort(_ccCmp).map(cc=>`<option value="${cc.id}">${esc(_ccRotulo(cc))}</option>`).join('');
   const obOpts  = (db.obras||[]).map(o=>`<option value="${o.id}" ${d?.obra_id==o.id?'selected':''}>${esc(o.nome||"")}</option>`).join('');
   const fpOpts  = _DESP_FPGTO.map(f=>`<option value="${f}" ${d?.forma_pagamento===f?'selected':''}>${f}</option>`).join('');
   const stOpts  = _DESP_STATUS.map(s=>`<option value="${s.val}" ${(d?.status||'pendente')===s.val?'selected':''}>${s.label}</option>`).join('');
@@ -30009,7 +30061,7 @@ function _despAddSubitem(btn){
 function _despRemoveItem(btn){ btn.closest('tr')?.remove(); _despCalcNota(); }
 function _despAddRateio(){
   const tipo=document.getElementById('desp_rateio_tipo')?.value||'rateio_equipamentos';
-  const opts = tipo==='rateio_centros' ? (db.centros_custo||[]).filter(_ccLancavel).map(cc=>`<option value="${cc.id}">${esc(cc.nome||"")}</option>`).join('') : (db.equipamentos||[]).map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${e.modelo||''}</option>`).join('');
+  const opts = tipo==='rateio_centros' ? (db.centros_custo||[]).filter(_ccLancavel).sort(_ccCmp).map(cc=>`<option value="${cc.id}">${esc(_ccRotulo(cc))}</option>`).join('') : (db.equipamentos||[]).map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${e.modelo||''}</option>`).join('');
   document.getElementById('desp_rateio_body')?.insertAdjacentHTML('beforeend', `<tr class="desp_rateio_row"><td><select class="fs desp_rateio_destino">${opts}</select></td><td><input class="fi desp_rateio_perc" type="number" step="0.01" min="0" max="100" value="0" oninput="_despCalcNota()"></td><td><input class="fi desp_rateio_valor" readonly value="0.00"></td><td><button type="button" class="btn-icon" onclick="_despRemoveRateio(this)"><i class="fas fa-trash"></i></button></td></tr>`);
 }
 function _despRemoveRateio(btn){ btn.closest('tr')?.remove(); _despCalcNota(); }
@@ -30018,7 +30070,7 @@ function _despToggleRateio(){
   const rateio = tipo.startsWith('rateio_');
   const unico=document.getElementById('desp_unico_wrap'); if(unico) unico.style.display=rateio?'none':'flex';
   const wrap=document.getElementById('desp_rateio_wrap'); if(wrap) wrap.style.display=rateio?'block':'none';
-  const opts = tipo==='rateio_centros' ? (db.centros_custo||[]).filter(_ccLancavel).map(cc=>`<option value="${cc.id}">${esc(cc.nome||"")}</option>`).join('') : (db.equipamentos||[]).map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${e.modelo||''}</option>`).join('');
+  const opts = tipo==='rateio_centros' ? (db.centros_custo||[]).filter(_ccLancavel).sort(_ccCmp).map(cc=>`<option value="${cc.id}">${esc(_ccRotulo(cc))}</option>`).join('') : (db.equipamentos||[]).map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${e.modelo||''}</option>`).join('');
   document.querySelectorAll('.desp_rateio_destino').forEach(sel=>{ const v=sel.value; sel.innerHTML=opts; if([...sel.options].some(o=>o.value==v)) sel.value=v; });
   _despCalcNota();
 }
@@ -35227,7 +35279,7 @@ function openModalLavagem(id=null){
     const tipo = _eqTipoMedida(e)==='horas' ? 'máquina' : _eqTipoMedida(e)==='km' ? 'veículo' : '';
     return `<option value="${e.id}" data-valor="${_lavValorPadrao(e)}" ${String(eqSel)===String(e.id)?'selected':''}>${esc(e.placa||'')} — ${esc(e.modelo||'')}${tipo?' ('+tipo+')':''}</option>`;
   }).join('');
-  const optsCC = (db.centros_custo||[]).filter(x=>x.ativo!==false && !x.excluido && _ccLancavel(x)).map(x=>`<option value="${x.id}" ${c&&String(c.centro_custo_id)===String(x.id)?'selected':''}>${esc(x.nome||'')}${x.codigo?' ('+esc(x.codigo)+')':''}</option>`).join('');
+  const optsCC = (db.centros_custo||[]).filter(x=>x.ativo!==false && !x.excluido && _ccLancavel(x)).sort(_ccCmp).map(x=>`<option value="${x.id}" ${c&&String(c.centro_custo_id)===String(x.id)?'selected':''}>${esc(_ccRotulo(x))}</option>`).join('');
   const valorIni = c ? Math.abs(Number(c.valor)||0) : (eqSel ? _lavValorPadrao(_lavEq(eqSel)) : 0);
   openModal(`<i class="fas fa-soap" style="color:var(--primary)"></i> ${c?'Editar':'Lançar'} Lavagem`,`
   <div class="frow">

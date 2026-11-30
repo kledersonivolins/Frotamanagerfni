@@ -33,3 +33,13 @@ for (const m of html.matchAll(/centros_custo[^\n]{0,120}\.map\(c?c?x?=>`<option/
 assert.match(extrair('ccImprimir'), /<\\\/script>/);
 assert.match(extrair('ccExportarExcel'), /'CENTRO DE CUSTO','SETOR','MÉTODO','DESCRIÇÃO','STATUS'/);
 console.log('centros-custo-arvore OK');
+
+// listas de seleção: "código — nome", em ordem de código, com busca por código
+const g = new Function(`${extrair('_ccRotulo')}\n${extrair('_ccCmp')}\nreturn { _ccRotulo, _ccCmp };`)();
+assert.equal(g._ccRotulo({ codigo: '31201001', nome: 'CONTAS A PAGAR' }), '31201001 — CONTAS A PAGAR');
+assert.equal(g._ccRotulo({ codigo: '', nome: 'OFICINA' }), 'OFICINA');
+assert.deepEqual([{ codigo: '', nome: 'OFICINA' }, { codigo: '61102018', nome: 'B' }, { codigo: '31201001', nome: 'A' }].sort(g._ccCmp).map(c => c.nome), ['A', 'B', 'OFICINA']);
+assert.match(html, /const FM_CC_SELECTS = '#os_cc,#edt_cc,#ob_cc,#ce_cc,#mov_cc,#lav_cc,#desp_cc,select\[data-cc-busca\]';/);
+for (const id of ['os_cc', 'edt_cc', 'ob_cc', 'ce_cc', 'mov_cc', 'lav_cc', 'desp_cc']) assert.ok(html.includes(`id="${id}"`), id);
+assert.ok(!/centros_custo[^\n]{0,200}<option[^\n]{0,200}esc\((c|cc|x)\.nome/.test(html), 'todas as listas usam _ccRotulo');
+console.log('busca por código OK');
