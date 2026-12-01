@@ -28,7 +28,7 @@ assert.match(html, /id="eq_vlav"/);
 assert.match(extrair('salvarEq'), /valor_lavagem:parseFloat\(document\.getElementById\('eq_vlav'\)/);
 
 // ── funções ──
-const nomes = ['esc', '_ccLancavel', '_ccRotulo', '_ccCmp', '_eqTipoMedida', '_lavEhLavagem', '_lavValorPadrao', '_lavInicioMes', '_lavFiltrar', '_lavResumo', '_lavEq',
+const nomes = ['esc', '_ccLancavel', '_ccRotulo', '_ccCmp', '_eqTipoMedida', '_lavEhLavagem', '_lavValorPadrao', '_lavInicioMes', '_lavFimMes', 'lavPeriodo', '_lavFiltrar', '_lavResumo', '_lavEq',
   '_lavEqNome', '_lavFiltroAtual', 'renderLavagem', 'openModalLavagem', '_lavAoTrocarEquip', 'salvarLavagem', 'excluirLavagem',
   '_lavLinhasRelatorio', 'exportarLavagemExcel'];
 const codigo = nomes.map(extrair).join('\n');
@@ -57,7 +57,7 @@ function montar(db, win = {}) {
      const _osValidarVinculoCustoAtivo=async (id)=> !!id;
      const exportExcel=(t,h,r)=>{ ev.excel={t,h,r}; };
      ${codigo}
-     return { _lavFiltrar, _lavResumo, renderLavagem, openModalLavagem, _lavAoTrocarEquip, salvarLavagem, excluirLavagem, exportarLavagemExcel };`
+     return { _lavInicioMes, _lavFimMes, _lavFiltrar, _lavResumo, renderLavagem, openModalLavagem, _lavAoTrocarEquip, salvarLavagem, excluirLavagem, exportarLavagemExcel };`
   )(db, win, document, ev, 'supabase');
   return { ...api, ev, els, win };
 }
@@ -166,5 +166,13 @@ assert.match(extrair('imprimirLavagem'), /<\\\/script>/);
 for (const m of html.matchAll(/window\.(_lav[A-Za-z]+)/g)) {
   assert.ok(!new RegExp(`function ${m[1]}\\(`).test(html), `window.${m[1]} colide com a função ${m[1]}`);
 }
+
+// período: início/fim de mês com offset (virada de ano) e padrão desde o mês anterior
+t = montar(dbBase(), {});
+assert.equal(t._lavInicioMes(-1, '2026-12-01'), '2026-11-01');
+assert.equal(t._lavInicioMes(-1, '2027-01-15'), '2026-12-01');
+assert.equal(t._lavFimMes(-1, '2026-12-01'), '2026-11-30');
+assert.equal(t._lavFimMes(-1, '2026-03-31'), '2026-02-28');
+assert.match(extrair('_lavFiltroAtual'), /_lavInicioMes\(-1\)/);
 
 console.log('lavagem OK');

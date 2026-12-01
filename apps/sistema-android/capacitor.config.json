@@ -1,0 +1,13 @@
+{
+  "appId": "br.com.ferronorte.frotamanager.sistema",
+  "appName": "FrotaManager FNI",
+  "webDir": "www",
+  "server": {
+    "url": "https://industriafni.netlify.app",
+    "androidScheme": "https",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
