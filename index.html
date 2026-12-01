@@ -3741,10 +3741,10 @@ function _realtimeAtualizarTela(table, eventType){
     chamados: ['chamados','dashboard'],
     ordens_servico: ['os','dashboard','painel_os_abertas'],
     manutencoes: ['manutencao','dashboard'],
-    movimentos_combustivel: ['combustivel','dashboard'],
+    movimentos_combustivel: ['combustivel','dashboard','painel_os_abertas'],
     operacoes: ['operacoes'],
     motoristas: ['motoristas'],
-    planos_manutencao: ['planos'],
+    planos_manutencao: ['planos','painel_os_abertas'],
     planos_manutencao_historico: ['planos','manutencao'],
     pneus: ['pneus'],
     documentos_veiculos: ['documentos'],
@@ -4394,7 +4394,7 @@ const MENU = [
     { page:'custo_por_placa', icon:'fa-dollar-sign', label:'Custo por Placa', min:'operador' },
     { page:'relatorios_os', icon:'fa-chart-bar', label:'Relatórios de OS', min:'visualizador' },
     { page:'relatorios_remonta', icon:'fa-oil-can', label:'Relatório de Remonta', min:'visualizador' },
-    { page:'painel_os_abertas', icon:'fa-display', label:'Painel de OS Abertas', min:'visualizador' },
+    { page:'painel_os_abertas', icon:'fa-display', label:'Painel da Oficina', min:'visualizador' },
     { page:'painel_tv_os', icon:'fa-tv', label:'Painel TV / Compartilhar', min:'operador' },
   ]},
 
@@ -5364,7 +5364,7 @@ const PAGE_TITLES = {
   usuarios:'👥 Usuários & Níveis de Acesso', combustivel:'⛽ Movimentos de Combustível',
   manutencao:'🔧 Histórico de Manutenção', agendar_manutencao:'🗓️ Agendar Manutenção', agendamentos_externos:'📅 Agendamentos Externos', operacoes:'⚙️ Controle de Operações',
   os:'📋 Ordens de Serviço', relatorios:'📈 Relatórios Gerenciais',
-  painel_os_abertas:'🖥️ Painel de OS Abertas',
+  painel_os_abertas:'🖥️ Painel da Oficina — OS, Preventivas e Abastecimento',
   painel_tv_os:'📺 Painel TV da Oficina / Compartilhar',
   mecanicos:'👷 Cadastro de Mecânicos',
   chamados:'🔔 Chamados de Campo',
@@ -5604,7 +5604,7 @@ var _TODOS_MODULOS = [
   ["manutencao",              "Histórico de Manutenção"],
   ["planos",                  "Planos de Manutenção"],
   ["painel_pcm",              "Painel PCM"],
-  ["painel_os_abertas",       "Painel de OS Abertas"],
+  ["painel_os_abertas",       "Painel da Oficina"],
   ["lavagem",                 "Lavagem"],
   ["homem_hora",              "Homem-Hora"],
   ["relatorios_manutencao",   "Relatórios de Manutenção"],
@@ -29089,9 +29089,124 @@ function _poaLegendaHTML(lista){
     <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#c62828"></span> mais de 7 dias ou previsão vencida (${n('critico')})</span>
   </div>`;
 }
+// ── Preventivas no painel: reaproveita a análise do Painel PCM (mesmos números) ──
+const POA_PREV_NIVEIS = { vencida:'#c62828', vencendo:'#ef6c00', atencao:'#f9a825' };
+function _poaEqDaEmpresa(eq, empresa){ return !empresa || String(eq?.empresa_id||'')===String(empresa); }
+function _poaPreventivas(f, hoje){
+  f = f || {};
+  if(typeof _pcmAnalisar!=='function') return { lista:[], resumo:{ vencida:0, vencendo:0, atencao:0, em_dia:0, total:0 } };
+  const { rows } = _pcmAnalisar(hoje || new Date());
+  const doFiltro = rows.filter(r=>_poaEqDaEmpresa(r.eq, f.empresa));
+  const resumo = { vencida:0, vencendo:0, atencao:0, em_dia:0, sem_registro:0, total:doFiltro.length };
+  doFiltro.forEach(r=>{ resumo[r.nivel] = (resumo[r.nivel]||0) + 1; });
+  const lista = doFiltro.filter(r=>POA_PREV_NIVEIS[r.nivel])
+    .map(r=>({ eq:r.eq, nivel:r.nivel, item:r.pior, proj:r.pior?.proj || null,
+               itensCriticos: r.itens.filter(x=>POA_PREV_NIVEIS[x.nivel]).length,
+               os: r.osAbertas && r.osAbertas[0] || null }));
+  return { lista, resumo };
+}
+// ── Abastecimento no painel: hoje, últimos 7 dias, últimos lançamentos e alertas ──
+function _poaAbastecimento(f, hoje){
+  f = f || {};
+  hoje = hoje || new Date();
+  const iso = d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const hojeIso = iso(hoje);
+  const ini7 = iso(new Date(hoje.getTime() - 6*86400000));
+  const eqs = {}; (db.equipamentos||[]).forEach(e=>{ eqs[String(e.id)] = e; });
+  const movs = (db.movimentos_combustivel||[]).filter(m=>{
+    if(!m || m.excluido===true || m.excluido==='true' || m.inconsistencia==='rejeitado') return false;
+    const eq = eqs[String(m.equipamento_id)];
+    if(f.empresa && String(m.empresa_id || eq?.empresa_id || '') !== String(f.empresa)) return false;
+    return true;
+  });
+  const dia = m=>String(m.data||'').slice(0,10);
+  const semana = movs.filter(m=>dia(m)>=ini7 && dia(m)<=hojeIso);
+  const doDia = semana.filter(m=>dia(m)===hojeIso);
+  const soma = l=>Math.round(l.reduce((s,m)=>s+(Number(m.litros)||0),0));
+  const porEq = {};
+  semana.forEach(m=>{ const k=String(m.equipamento_id); (porEq[k] = porEq[k] || { eq:eqs[k], litros:0, qtd:0 }); porEq[k].litros += Number(m.litros)||0; porEq[k].qtd++; });
+  const alertas = [];
+  if(typeof _combAnomaliasConsumo==='function'){
+    Object.values(porEq).forEach(r=>{ if(!r.eq) return;
+      try{ _combAnomaliasConsumo(r.eq, hoje, 7).slice(-1).forEach(t=>alertas.push({ eq:r.eq, t })); }catch(e){} });
+  }
+  return {
+    hojeLitros: soma(doDia), hojeQtd: doDia.length,
+    semanaLitros: soma(semana), semanaQtd: semana.length,
+    pendentes: movs.filter(m=>m.inconsistencia==='pendente').length,
+    ultimos: semana.slice().sort((a,b)=>(dia(b)+String(b.hora||'')).localeCompare(dia(a)+String(a.hora||'')) || (Number(b.id)||0)-(Number(a.id)||0)).slice(0,8)
+      .map(m=>({ m, eq:eqs[String(m.equipamento_id)] })),
+    top: Object.values(porEq).filter(r=>r.eq).sort((a,b)=>b.litros-a.litros).slice(0,5)
+      .map(r=>({ ...r, litros:Math.round(r.litros) })),
+    alertas: alertas.slice(0,5)
+  };
+}
+function _poaFmtL(n){ return (Number(n)||0).toLocaleString('pt-BR')+' L'; }
+function _poaPrevHTML(p, tv){
+  const fs = tv ? 1.15 : 1;
+  if(!p.lista.length) return `<div class="empty" style="padding:24px"><i class="fas fa-circle-check" style="color:#2e7d32"></i><p>Nenhuma preventiva vencida ou próxima 🎉</p></div>`;
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${tv?260:240}px,1fr));gap:${tv?12:10}px">${p.lista.map(r=>{
+    const cor = POA_PREV_NIVEIS[r.nivel];
+    const desc = r.item?.p ? (r.item.p.descricao || r.item.p.codigo || 'Item do plano') : 'Item do plano';
+    const saldo = (r.item?.s && typeof _pcmSaldoTxt==='function') ? _pcmSaldoTxt(r.item.s) : '';
+    const prev = !r.proj ? 'sem previsão' : (r.proj.dias<=0 ? '<b style="color:#c62828">já vencida</b>' : `prevista ${fmtDt(r.proj.data)} (${r.proj.dias} d)`);
+    const clique = tv ? '' : ` onclick="loadPage('painel_pcm')" title="Abrir no Painel PCM"`;
+    return `<div class="poa-prev"${clique} style="${tv?'':'cursor:pointer;'}border-left:7px solid ${cor};background:var(--card,#fff);border-radius:12px;padding:${10*fs}px ${12*fs}px;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:${3*fs}px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span style="font-weight:900;font-size:${18*fs}px">${esc(r.eq.placa||'—')}</span>
+        <span style="background:${cor};color:#fff;border-radius:20px;padding:2px 9px;font-size:${10.5*fs}px;font-weight:800">${typeof _pcmRotulo==='function'?_pcmRotulo(r.nivel):r.nivel}</span>
+      </div>
+      <div style="font-size:${12*fs}px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.eq.modelo||'')}</div>
+      <div style="font-size:${12.5*fs}px;font-weight:700">${esc(desc)}${r.itensCriticos>1?` <span style="font-weight:400;color:var(--text2)">+${r.itensCriticos-1} item(ns)</span>`:''}</div>
+      <div style="font-size:${12*fs}px;color:var(--text2)">${saldo?'Saldo: '+esc(saldo)+' · ':''}${prev}</div>
+      <div style="font-size:${11.5*fs}px">${r.os?`<span style="color:#1565c0;font-weight:700"><i class="fas fa-clipboard-check"></i> OS #${esc(String(r.os.numero||''))} aberta</span>`:'<span style="color:#c62828;font-weight:700"><i class="fas fa-triangle-exclamation"></i> Sem OS aberta</span>'}</div>
+    </div>`;}).join('')}</div>`;
+}
+function _poaAbastHTML(a, tv){
+  const fs = tv ? 1.15 : 1;
+  const stat = (rot, val, sub, cor)=>`<div style="flex:1;min-width:${tv?130:120}px;background:var(--card,#fff);border-radius:12px;padding:${10*fs}px ${12*fs}px;box-shadow:0 2px 8px rgba(0,0,0,.08)">
+      <div style="font-size:${10.5*fs}px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.4px">${rot}</div>
+      <div style="font-size:${22*fs}px;font-weight:900;color:${cor||'var(--text)'}">${val}</div><div style="font-size:${11*fs}px;color:var(--text2)">${sub}</div></div>`;
+  const ult = a.ultimos.length ? a.ultimos.map(({m,eq})=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:${5*fs}px 0;border-bottom:1px solid var(--border,#eee);font-size:${12.5*fs}px">
+      <span><b>${esc(eq?.placa||'—')}</b> <span style="color:var(--text2)">${fmtDt(String(m.data||'').slice(0,10))}${m.hora?' '+esc(String(m.hora).slice(0,5)):''}</span></span>
+      <b>${_poaFmtL(Math.round((Number(m.litros)||0)*10)/10)}</b></div>`).join('')
+    : `<div style="color:var(--text3);font-size:${12.5*fs}px;padding:8px 0">Nenhum abastecimento nos últimos 7 dias</div>`;
+  const top = a.top.length ? a.top.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:${4*fs}px 0;font-size:${12.5*fs}px">
+      <span><b>${esc(r.eq.placa||'—')}</b> <span style="color:var(--text2)">${r.qtd}x</span></span><b>${_poaFmtL(r.litros)}</b></div>`).join('') : '';
+  const alertas = a.alertas.map(({eq,t})=>`<div style="font-size:${12*fs}px;color:#b71c1c;padding:${3*fs}px 0"><i class="fas fa-gauge-high"></i> <b>${esc(eq.placa||'')}</b>: consumo ${(Math.round(t.consumo*100)/100).toLocaleString('pt-BR')} ${t.un} (padrão ${(Math.round(t.padrao*100)/100).toLocaleString('pt-BR')})</div>`).join('');
+  return `<div style="display:flex;gap:${tv?10:8}px;flex-wrap:wrap;margin-bottom:${10*fs}px">
+      ${stat('Hoje', _poaFmtL(a.hojeLitros), a.hojeQtd+' abastecimento(s)', '#1565c0')}
+      ${stat('Últimos 7 dias', _poaFmtL(a.semanaLitros), a.semanaQtd+' abastecimento(s)')}
+      ${stat('A conferir', a.pendentes, 'pendente(s) de conferência', a.pendentes?'#ef6c00':'#2e7d32')}
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(${tv?240:230}px,1fr));gap:${tv?12:10}px">
+      <div style="background:var(--card,#fff);border-radius:12px;padding:${10*fs}px ${12*fs}px;box-shadow:0 2px 8px rgba(0,0,0,.08)">
+        <div style="font-weight:800;font-size:${12.5*fs}px;margin-bottom:4px">⛽ Últimos abastecimentos</div>${ult}</div>
+      ${top||alertas?`<div style="background:var(--card,#fff);border-radius:12px;padding:${10*fs}px ${12*fs}px;box-shadow:0 2px 8px rgba(0,0,0,.08)">
+        ${top?`<div style="font-weight:800;font-size:${12.5*fs}px;margin-bottom:4px">🏆 Mais abastecidos (7 dias)</div>${top}`:''}
+        ${alertas?`<div style="font-weight:800;font-size:${12.5*fs}px;margin:8px 0 2px">⚠️ Consumo fora do padrão</div>${alertas}`:''}</div>`:''}
+    </div>`;
+}
+function _poaResumoHTML(lista, prev, ab, tv){
+  const fs = tv ? 1.1 : 1;
+  const cOS = { critico: lista.filter(r=>r.nivel==='critico').length };
+  const box = (ic, rot, val, sub, cor)=>`<div style="flex:1;min-width:${tv?170:150}px;background:var(--card,#fff);border-radius:12px;padding:${10*fs}px ${14*fs}px;box-shadow:0 2px 8px rgba(0,0,0,.08);border-top:4px solid ${cor}">
+    <div style="font-size:${11*fs}px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.4px">${ic} ${rot}</div>
+    <div style="font-size:${26*fs}px;font-weight:900;line-height:1.15">${val}</div><div style="font-size:${11.5*fs}px;color:var(--text2)">${sub}</div></div>`;
+  return `<div style="display:flex;gap:${tv?12:10}px;flex-wrap:wrap">
+    ${box('🔧','OS abertas', lista.length, cOS.critico+' com mais de 7 dias ou atrasada(s)', cOS.critico?'#c62828':'#1976d2')}
+    ${box('🛠️','Preventivas', (prev.resumo.vencida||0)+(prev.resumo.vencendo||0), `${prev.resumo.vencida||0} vencida(s) · ${prev.resumo.vencendo||0} vencendo · ${prev.resumo.atencao||0} atenção`, (prev.resumo.vencida?'#c62828':(prev.resumo.vencendo?'#ef6c00':'#2e7d32')))}
+    ${box('⛽','Abastecido hoje', _poaFmtL(ab.hojeLitros), `${ab.semanaLitros.toLocaleString('pt-BR')} L nos últimos 7 dias`, '#1565c0')}
+  </div>`;
+}
+function _poaSecaoTitulo(txt, tv, extra){
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:${tv?'6px 0 10px':'0 0 10px'}"><div style="font-weight:900;font-size:${tv?20:15}px">${txt}</div>${extra||''}</div>`;
+}
 function renderPainelOSAbertas(){
   const f = _poaFiltro();
   const lista = _poaLista(_osDaEmpresa(), f);
+  const prev = _poaPreventivas(f);
+  const ab = _poaAbastecimento(f);
   const empresas = (db.empresas||[]).filter(e=>e && e.nome && !e.excluido);
   const optsEmp = empresas.map(e=>`<option value="${e.id}" ${String(f.empresa)===String(e.id)?'selected':''}>${esc(e.nome)}</option>`).join('');
   const chips = Object.entries(POA_STATUS).map(([k,s])=>{
@@ -29102,12 +29217,15 @@ function renderPainelOSAbertas(){
   <div class="card">
     <div class="frow" style="align-items:end">
       <div class="fg"><label>Empresa</label><select class="fs" onchange="window._poaEmpresa=this.value;loadPage('painel_os_abertas')"><option value="">Todas</option>${optsEmp}</select></div>
-      <div class="fg"><label>Status</label><div style="display:flex;gap:4px;flex-wrap:wrap">${chips}</div></div>
+      <div class="fg"><label>Status das OS</label><div style="display:flex;gap:4px;flex-wrap:wrap">${chips}</div></div>
       <div class="row10"><button class="btn btn-p" onclick="poaModoTV()"><i class="fas fa-tv"></i> Modo TV</button></div>
     </div>
-    <div style="margin-top:10px">${_poaLegendaHTML(lista)}</div>
+    <div style="margin-top:12px">${_poaResumoHTML(lista, prev, ab, false)}</div>
   </div>
-  <div class="card">${_poaGradeHTML(lista,false)}</div>`;
+  <div class="card">${_poaSecaoTitulo('🔧 Ordens de serviço abertas', false, `<button class="btn btn-o btn-sm" onclick="loadPage('os')">Ver OS</button>`)}
+    <div style="margin-bottom:10px">${_poaLegendaHTML(lista)}</div>${_poaGradeHTML(lista,false)}</div>
+  <div class="card">${_poaSecaoTitulo('🛠️ Preventivas vencidas e próximas', false, `<button class="btn btn-o btn-sm" onclick="loadPage('painel_pcm')">Painel PCM</button>`)}${_poaPrevHTML(prev,false)}</div>
+  <div class="card">${_poaSecaoTitulo('⛽ Abastecimento', false, `<button class="btn btn-o btn-sm" onclick="loadPage('combustivel')">Ver abastecimentos</button>`)}${_poaAbastHTML(ab,false)}</div>`;
 }
 function poaToggleStatus(k){
   let sel = (window._poaStatusSel||[]).slice();
@@ -29123,20 +29241,33 @@ function poaVerOS(id){
 }
 // ── Modo TV: sobreposição em tela cheia, relógio e atualização automática ──
 function _poaTVConteudo(){
-  const lista = _poaLista(_osDaEmpresa(), _poaFiltro());
+  const f = _poaFiltro();
+  const lista = _poaLista(_osDaEmpresa(), f);
+  const prev = _poaPreventivas(f);
+  const ab = _poaAbastecimento(f);
   const emp = window._poaEmpresa ? ((db.empresas||[]).find(e=>String(e.id)===String(window._poaEmpresa))?.nome||'') : '';
   const agora = new Date();
-  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap;padding-right:90px">
-      <div><div style="font-size:30px;font-weight:900">🔧 OS em aberto${emp?' — '+esc(emp):''}</div>${_poaLegendaHTML(lista)}</div>
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap;padding-right:90px">
+      <div style="font-size:30px;font-weight:900">🏭 Painel da Oficina${emp?' — '+esc(emp):''}</div>
       <div style="text-align:right"><div style="font-size:40px;font-weight:900;line-height:1">${agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
         <div style="font-size:13px;color:var(--text2)">${agora.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})} · atualiza a cada minuto</div></div>
-    </div>${_poaGradeHTML(lista,true)}`;
+    </div>
+    ${_poaResumoHTML(lista, prev, ab, true)}
+    <div class="poa-tv-grade" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:22px;margin-top:18px;align-items:start">
+      <div>${_poaSecaoTitulo('🔧 OS abertas', true)}<div style="margin-bottom:10px">${_poaLegendaHTML(lista)}</div>${_poaGradeHTML(lista,true)}</div>
+      <div>${_poaSecaoTitulo('🛠️ Preventivas', true)}${_poaPrevHTML(prev,true)}
+        <div style="margin-top:18px">${_poaSecaoTitulo('⛽ Abastecimento', true)}${_poaAbastHTML(ab,true)}</div></div>
+    </div>`;
 }
+// Recarrega do banco a cada minuto: OS e abastecimentos sempre; planos e equipamentos a cada 5 min
 async function _poaTVAtualizar(recarregar){
   const box = document.getElementById('poaTVConteudo');
   if(!box) return;
   if(recarregar && typeof _sbMode!=='undefined' && _sbMode==='supabase' && typeof _sb!=='undefined' && _sb){
-    try{ await _sbCarregarUmaTabela('ordens_servico'); }catch(e){}
+    window._poaTVCiclo = (window._poaTVCiclo||0) + 1;
+    const tabs = ['ordens_servico','movimentos_combustivel'];
+    if(window._poaTVCiclo % 5 === 0) tabs.push('planos_manutencao','equipamentos');
+    for(const t of tabs){ try{ await _sbCarregarUmaTabela(t); }catch(e){} }
   }
   if(document.getElementById('poaTVConteudo')) box.innerHTML = _poaTVConteudo();
 }
