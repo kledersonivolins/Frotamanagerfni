@@ -3020,6 +3020,7 @@ function _finalizarLogin(restaurado){
   }
 
   if(_sbMode === 'supabase' && !currentUser.__emergencyLocal) _iniciarAutoRefresh();
+  if(_sbMode === 'supabase' && !currentUser.__emergencyLocal) setTimeout(()=>{ try{ _fmTokensCarregar(true); }catch(e){} }, 2500);
   if(!restaurado) logAudit('login','sistema','Login realizado — usuário: '+currentUser.username+((_empresaAtiva)?' empresa: '+_empresaAtiva.nome:''));
   if(currentUser?.nivel !== 'super') setTimeout(()=>licencaAvisarSeVenceEmBreve(_sbTenant), 800);
 }
@@ -4195,11 +4196,26 @@ const _EMPRESTIMOS_TENANT = 'oficinafni';
 // o banco não libera mais dados para quem não está logado.
 const FM_LINKS_PUBLICOS = ['tvos','tv','motorista','frentista','painel_geral','rastreio','agendamento',
   'ck','checklist_emp','painel','os_mecanico','portaria','os','chamado'];
+// Links reativados: só passam com o código secreto do link (parâmetro indicado). O banco valida
+// o código nas funções pub_* — os demais continuam desligados.
+const FM_LINKS_REATIVADOS = { tvos:'k', motorista:'k', frentista:'k', agendamento:'k', os_mecanico:'token', chamado:'chamado' };
 function _fmLinkPublicoSolicitado(search){
   const p = new URLSearchParams(search || '');
-  return FM_LINKS_PUBLICOS.find(k => p.has(k) && p.get(k) !== '') || null;
+  const k = FM_LINKS_PUBLICOS.find(k => p.has(k) && p.get(k) !== '') || null;
+  if(!k) return null;
+  const req = FM_LINKS_REATIVADOS[k];
+  if(req && String(p.get(req)||'').trim().length >= 8) return null; // link reativado com código: segue
+  return k;
 }
-function _fmMostrarLinkDesativado(){
+function _fmParamK(){ try{ return new URLSearchParams(window.location.search).get('k') || ''; }catch(e){ return ''; } }
+function _fmErroDeLink(err){ return /link_invalido|link_expirado|link_esgotado/.test(String(err && (err.message||err) || '')); }
+function _fmLinkErroPublico(err){
+  const m = String(err && (err.message||err) || '');
+  const txt = /link_expirado/.test(m) ? 'Este link expirou.' : /link_esgotado/.test(m) ? 'Este link atingiu o limite de usos.' : 'Este link é inválido ou foi desativado.';
+  if(document.getElementById('fmLinkDesativado')) return;
+  _fmMostrarLinkDesativado(txt + ' Peça um link novo ao responsável pela manutenção.');
+}
+function _fmMostrarLinkDesativado(msg){
   // esconde a página (sem remover elementos, para os outros scripts não quebrarem) e mostra o aviso
   const st = document.createElement('style');
   st.textContent = 'body>*:not(#fmLinkDesativado){display:none!important}';
@@ -4210,7 +4226,7 @@ function _fmMostrarLinkDesativado(){
     + '<div style="max-width:420px;text-align:center;background:#fff;border-radius:14px;padding:32px 24px;box-shadow:0 4px 18px rgba(0,0,0,.08)">'
     + '<div style="font-size:44px">🔒</div>'
     + '<h2 style="margin:12px 0 8px">Link desativado</h2>'
-    + '<p style="color:#5b6b7b;line-height:1.5">Este acesso sem login foi desativado. Entre no sistema com seu usuário e senha.</p>'
+    + '<p style="color:#5b6b7b;line-height:1.5">' + (msg || 'Este acesso sem login foi desativado. Se você recebeu este link antes, peça um link novo — ou entre no sistema com seu usuário e senha.') + '</p>'
     + '<a href="' + location.pathname + '" style="display:inline-block;margin-top:14px;padding:11px 20px;background:#0f4c81;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold">Ir para o login</a>'
     + '</div></div>';
   document.body.appendChild(box);
@@ -20989,8 +21005,9 @@ async function _offlineSincronizar(){
   const restantes = [];
   for(const item of fila){
     try{
-      const { error } = await sb.from(item.tabela).insert(item.dados);
-      if(error) restantes.push(item);
+      const _ehRpc = String(item.tabela||'').startsWith('rpc:');
+      const { error } = _ehRpc ? await sb.rpc(item.tabela.slice(4), item.dados) : await sb.from(item.tabela).insert(item.dados);
+      if(error){ if(!(_ehRpc && _fmErroDeLink(error))) restantes.push(item); } // link cortado: descarta
       else console.log('[Offline] sincronizado:', item.tabela);
     }catch(e){ restantes.push(item); }
   }
@@ -21017,7 +21034,8 @@ async function _renderLinkFrentista(){
     if(cfg.url && cfg.key){
       const { createClient } = supabase;
       const sbTemp = createClient(cfg.url, cfg.key);
-      const { data } = await sbTemp.from('equipamentos').select('id,placa,modelo').eq('tenant',tenant);
+      const { data, error } = await sbTemp.rpc('pub_equipamentos', { p_token: _fmParamK(), p_tipo: 'frentista' });
+      if(error && _fmErroDeLink(error)){ _fmLinkErroPublico(error); return; }
       if(data && data.length > 0){
         optsEq = data.map(e=>`<option value="${e.id}">${esc(e.placa||"")} — ${esc(e.modelo||"")}</option>`).join('');
       }
@@ -21134,8 +21152,9 @@ async function _enviarAbastecimentoFrentista(tenant){
     if(!cfg.url||!cfg.key) throw new Error('sem_config');
     const { createClient } = supabase;
     const sbTemp = createClient(cfg.url, cfg.key);
-    await sbTemp.from('tanque_movimentos').insert(mov);
-    await sbTemp.from('movimentos_combustivel').insert(movComb);
+    const _frDados = { ...mov, hora: movComb.hora, tanque_id: new URLSearchParams(location.search).get('tanque') || '' };
+    const { error: _frErr } = await sbTemp.rpc('pub_abastecimento_frentista', { p_token: _fmParamK(), p_dados: _frDados });
+    if(_frErr){ if(_fmErroDeLink(_frErr)){ _fmLinkErroPublico(_frErr); return; } throw _frErr; }
 
     btn.style.display = 'none';
     const st = document.getElementById('fr_status');
@@ -21152,8 +21171,7 @@ async function _enviarAbastecimentoFrentista(tenant){
       </div>`;
   } catch(err){
     // MODO OFFLINE — salva na fila local
-    _offlineSalvar('tanque_movimentos', mov);
-    _offlineSalvar('movimentos_combustivel', movComb);
+    _offlineSalvar('rpc:pub_abastecimento_frentista', { p_token: _fmParamK(), p_dados: { ...mov, hora: movComb.hora, tanque_id: new URLSearchParams(location.search).get('tanque') || '' } });
     btn.style.display = 'none';
     const st = document.getElementById('fr_status');
     _offlineMostrarSucesso(st, 'Abastecimento salvo offline!', `${litros.toFixed(1)}L serão registrados quando houver conexão.`);
@@ -21293,8 +21311,8 @@ async function _enviarChamadoMotorista(tenant){
     if(!cfg.url||!cfg.key) throw new Error('Config não encontrada');
     const { createClient } = supabase;
     const sbTemp = createClient(cfg.url, cfg.key);
-    const { error } = await sbTemp.from('chamados').insert({ ...chamado });
-    if(error) throw error;
+    const { error } = await sbTemp.rpc('pub_chamado_criar', { p_token: _fmParamK(), p_tipo: 'motorista', p_dados: chamado });
+    if(error){ if(_fmErroDeLink(error)){ btn.disabled=false; _fmLinkErroPublico(error); return; } throw error; }
 
     btn.style.display = 'none';
     const st = document.getElementById('mot_status');
@@ -21307,7 +21325,7 @@ async function _enviarChamadoMotorista(tenant){
       <div style="font-size:12px;color:#546e7a;margin-top:8px">Protocolo: #${chamado.id}</div>`;
   } catch(err) {
     // MODO OFFLINE
-    _offlineSalvar('chamados', chamado);
+    _offlineSalvar('rpc:pub_chamado_criar', { p_token: _fmParamK(), p_tipo: 'motorista', p_dados: chamado });
     btn.style.display = 'none';
     const st = document.getElementById('mot_status');
     _offlineMostrarSucesso(st, 'Chamado salvo offline!', `Protocolo #${chamado.id} — será enviado quando houver conexão.`);
@@ -21369,52 +21387,19 @@ async function _renderOSLinkComToken(tokenStr){
     return;
   }
 
-  // --- Validar token no Supabase ---
+  // --- Validar o código e registrar o acesso (função segura no banco: conta uso e grava log) ---
   let tokenData = null;
   try{
-    const { data, error } = await sb.from('access_tokens')
-      .select('*')
-      .eq('tenant',_sbTenant)
-      .eq('token', tokenStr)
-      .eq('tipo','os_mecanico')
-      .single();
-    if(error || !data) throw new Error('Token não encontrado');
-    tokenData = data;
+    const { data, error } = await sb.rpc('pub_os_mecanico_acesso', { p_token: tokenStr });
+    if(error) throw error;
+    tokenData = { id: null, descricao: data && data.descricao };
   }catch(e){
-    _mostrarErroToken('Token Não Encontrado', 'Este link de acesso é inválido ou não existe.');
-    await _logAcessoExterno('acesso_negado','Token inválido: '+tokenStr, null, tokenStr);
+    const m = String(e && e.message || '');
+    if(/link_expirado/.test(m)) _mostrarErroToken('Link Expirado', 'Este link de acesso expirou. Solicite um novo link.');
+    else if(/link_esgotado/.test(m)) _mostrarErroToken('Limite Atingido', 'Este link já atingiu o limite máximo de usos. Solicite um novo link.');
+    else _mostrarErroToken('Link Inválido', 'Este link de acesso é inválido ou foi desativado.');
     return;
   }
-
-  // --- Verificar se está ativo ---
-  if(!tokenData.ativo){
-    _mostrarErroToken('Link Desativado', 'Este link de acesso foi desativado. Solicite um novo link à equipe.');
-    await _logAcessoExterno('acesso_negado','Token inativo: '+tokenStr, tokenData.id, tokenStr);
-    return;
-  }
-
-  // --- Verificar expiração ---
-  if(tokenData.expira_em && new Date(tokenData.expira_em) < new Date()){
-    _mostrarErroToken('Link Expirado', 'Este link de acesso expirou em ' + (tokenData.expira_em ? new Date(tokenData.expira_em).toLocaleDateString('pt-BR') : '?') + '. Solicite um novo link.');
-    await _logAcessoExterno('acesso_negado','Token expirado: '+tokenStr, tokenData.id, tokenStr);
-    return;
-  }
-
-  // --- Verificar limite de usos ---
-  const usosAtual = tokenData.usos || 0;
-  const maxUsos   = tokenData.max_usos || 0;
-  if(maxUsos > 0 && usosAtual >= maxUsos){
-    _mostrarErroToken('Limite Atingido', 'Este link já atingiu o limite máximo de usos (' + maxUsos + '). Solicite um novo link.');
-    await _logAcessoExterno('acesso_negado','Token esgotado ('+usosAtual+'/'+maxUsos+'): '+tokenStr, tokenData.id, tokenStr);
-    return;
-  }
-
-  // --- Token válido: incrementar usos e registrar acesso ---
-  try{
-    await sb.from('access_tokens').update({ usos: usosAtual + 1 }).eq('id', tokenData.id);
-  }catch(e){ console.warn('Erro ao incrementar usos:', e.message); }
-
-  await _logAcessoExterno('acesso_link_os', 'Acesso ao formulário de OS via token: '+tokenStr, tokenData.id, tokenStr);
 
   // --- Guardar contexto do token para uso no envio ---
   window._osTokenCtx = { id: tokenData.id, token: tokenStr, descricao: tokenData.descricao };
@@ -21432,7 +21417,8 @@ async function _renderOSLink(){
   // Buscar equipamentos
   let equipamentos = [];
   try{
-    const { data } = await sb.from('equipamentos').select('id,placa,modelo').eq('tenant',_sbTenant).eq('status','ativo');
+    const _tk = (window._osTokenCtx && window._osTokenCtx.token) || '';
+    const { data } = await sb.rpc('pub_equipamentos', { p_token: _tk, p_tipo: 'os_mecanico' });
     equipamentos = data || [];
   }catch(e){}
 
@@ -21575,13 +21561,8 @@ async function _oslEnviar(acao='chamado'){
       data_hora: new Date().toISOString(),
       criado_em: new Date().toISOString()
     };
-    const { error } = await sb.from('chamados').insert([chamado]);
+    const { error } = await sb.rpc('pub_chamado_criar', { p_token: (tokenCtx && tokenCtx.token) || '', p_tipo: 'os_mecanico', p_dados: chamado });
     if(error) throw error;
-
-    // Log de auditoria do envio
-    if(tokenCtx) {
-      await _logAcessoExterno('os_criada', 'OS '+numero+' criada via token por: '+nome, tokenCtx.id, tokenCtx.token);
-    }
 
     // Mostrar sucesso
     document.getElementById('osl_btn').style.display='none';
@@ -21650,8 +21631,8 @@ async function chamadoInicializar(){
   }
 
   async function _renderAgendamentoExterno(tenant){
-    const sb=supabase.createClient(_SB_URL,_SB_KEY); let empresas=[],veiculos=[];
-    try{const er=await sb.rpc('agendamento_listar_empresas',{p_tenant:tenant});if(er.error)throw er.error;empresas=er.data||[];const vr=await sb.rpc('agendamento_listar_veiculos',{p_tenant:tenant});if(vr.error)throw vr.error;veiculos=vr.data||[];}catch(e){document.body.innerHTML='<div style="padding:30px;font-family:Arial;color:#b71c1c">Não foi possível carregar empresas e veículos. Confirme a configuração do agendamento externo no Supabase.</div>';return;}
+    const sb=supabase.createClient(_SB_URL,_SB_KEY); let empresas=[],veiculos=[]; const _agK=_fmParamK();
+    try{const er=await sb.rpc('pub_agendamento_empresas',{p_token:_agK});if(er.error)throw er.error;empresas=er.data||[];const vr=await sb.rpc('pub_agendamento_veiculos',{p_token:_agK});if(vr.error)throw vr.error;veiculos=vr.data||[];}catch(e){if(_fmErroDeLink(e)){_fmLinkErroPublico(e);return;}document.body.innerHTML='<div style="padding:30px;font-family:Arial;color:#b71c1c">Não foi possível carregar empresas e veículos. Confirme a configuração do agendamento externo no Supabase.</div>';return;}
     document.body.innerHTML=`<div style="max-width:760px;margin:30px auto;padding:20px;font-family:Arial;color:#243447"><h1>🔧 Agendamento de Manutenção</h1><p>Escolha o dia no calendário (em negrito = tem vaga), veja os horários e preencha seus dados.</p><div id="ag_msg"></div><form id="ag_form" style="display:grid;gap:12px"><input id="ag_nome" required placeholder="Nome do solicitante" style="padding:12px"><input id="ag_contato" required placeholder="Telefone ou e-mail" style="padding:12px"><select id="ag_empresa" required style="padding:12px"><option value="">Selecione a empresa</option>${empresas.map(e=>`<option value="${e.id}">${esc(e.nome||e.codigo||e.id)}</option>`).join('')}</select><select id="ag_placa" required style="padding:12px"><option value="">Selecione primeiro a empresa</option></select><select id="ag_tipo" style="padding:12px"><option>Preventiva</option><option>Corretiva</option><option>Revisão</option><option>Outro</option></select><textarea id="ag_desc" required placeholder="Descreva o serviço" style="padding:12px;min-height:90px"></textarea><div style="display:flex;align-items:center;justify-content:space-between"><button type="button" id="ag_mes_prev" style="padding:6px 12px;border-radius:6px;border:1px solid #ccc;background:#fff;cursor:pointer">‹</button><strong id="ag_mes_label" style="font-size:14px;text-transform:capitalize"></strong><button type="button" id="ag_mes_next" style="padding:6px 12px;border-radius:6px;border:1px solid #ccc;background:#fff;cursor:pointer">›</button></div><div id="ag_cal" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:13px;text-align:center"></div><input type="hidden" id="ag_data"><div id="ag_slots" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:4px"></div><input type="hidden" id="ag_hora"><div id="ag_disponibilidade" style="font-size:12px"></div><button id="ag_enviar" disabled style="padding:13px;background:#0f4c81;color:#fff;border:0;border-radius:8px;font-weight:bold;opacity:.6">Enviar agendamento</button></form></div>`;
     const emp=document.getElementById('ag_empresa'), placa=document.getElementById('ag_placa'), dataEl=document.getElementById('ag_data'), slotsEl=document.getElementById('ag_slots'), horaEl=document.getElementById('ag_hora'), aviso=document.getElementById('ag_disponibilidade'), enviarBtn=document.getElementById('ag_enviar'), calEl=document.getElementById('ag_cal'), mesLabel=document.getElementById('ag_mes_label');
     emp.onchange=()=>{const lista=veiculos.filter(v=>String(v.empresa_id)===String(emp.value));placa.innerHTML='<option value="">Selecione a placa</option>'+lista.map(v=>`<option value="${v.id}">${esc(v.placa||'')} — ${esc(v.modelo||'')}</option>`).join('');};
@@ -21662,7 +21643,7 @@ async function chamadoInicializar(){
       mesLabel.textContent=calRef.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
       calEl.innerHTML='<span style="grid-column:1/-1;color:#607d8b">Carregando calendário...</span>';
       try{
-        const r=await sb.rpc('agendamento_ocupacao_mes',{p_tenant:tenant,p_ano:ano,p_mes:mes});
+        const r=await sb.rpc('pub_agendamento_ocupacao_mes',{p_token:_agK,p_ano:ano,p_mes:mes});
         if(r.error)throw r.error;
         const porDia={}; (r.data||[]).forEach(d=>porDia[d.dia]=d);
         const primeiroDia=new Date(ano,mes-1,1), offset=primeiroDia.getDay(), ultimoDia=new Date(ano,mes,0).getDate();
@@ -21684,7 +21665,7 @@ async function chamadoInicializar(){
     async function verificarVeiculo(){
       const v=veiculos.find(x=>String(x.id)===String(placa.value));
       if(!v||!dataEl.value||!horaEl.value)return;
-      try{const inicio=new Date(`${dataEl.value}T${horaEl.value}`),fim=new Date(inicio.getTime()+3600000),r=await sb.rpc('agendamento_disponibilidade',{p_tenant:tenant,p_veiculo_id:Number(v.id),p_inicio:inicio.toISOString(),p_fim:fim.toISOString()});if(r.error)throw r.error;const d=r.data||{},ok=d.disponivel===true;aviso.innerHTML=ok?'<span style="color:#197a3d;font-weight:700">✓ Vaga reservada às '+horaEl.value+'. '+esc(d.motivo||'')+'</span>':'<span style="color:#b45309;font-weight:700">Atenção: '+esc(d.motivo||'este veículo já tem algo agendado nesse horário.')+'</span>';}catch(e){}
+      try{const inicio=new Date(`${dataEl.value}T${horaEl.value}`),fim=new Date(inicio.getTime()+3600000),r=await sb.rpc('pub_agendamento_disponibilidade',{p_token:_agK,p_veiculo_id:Number(v.id),p_inicio:inicio.toISOString(),p_fim:fim.toISOString()});if(r.error)throw r.error;const d=r.data||{},ok=d.disponivel===true;aviso.innerHTML=ok?'<span style="color:#197a3d;font-weight:700">✓ Vaga reservada às '+horaEl.value+'. '+esc(d.motivo||'')+'</span>':'<span style="color:#b45309;font-weight:700">Atenção: '+esc(d.motivo||'este veículo já tem algo agendado nesse horário.')+'</span>';}catch(e){}
     }
     placa.onchange=verificarVeiculo;
     async function carregarSlots(){
@@ -21692,7 +21673,7 @@ async function chamadoInicializar(){
       if(!dataEl.value){slotsEl.innerHTML='';return;}
       slotsEl.innerHTML='<span style="color:#607d8b">Carregando vagas...</span>';
       try{
-        const r=await sb.rpc('agendamento_ocupacao_dia',{p_tenant:tenant,p_data:dataEl.value});
+        const r=await sb.rpc('pub_agendamento_ocupacao_dia',{p_token:_agK,p_data:dataEl.value});
         if(r.error)throw r.error;
         const linhas=r.data||[];
         if(!linhas.length){slotsEl.innerHTML='<span style="color:#b71c1c">Sem grade de horários configurada para hoje.</span>';return;}
@@ -21700,7 +21681,7 @@ async function chamadoInicializar(){
         slotsEl.querySelectorAll('button[data-hora]').forEach(b=>{if(b.disabled)return;b.onclick=()=>{slotsEl.querySelectorAll('button').forEach(x=>x.style.outline='');b.style.outline='3px solid #0f4c81';horaEl.value=String(b.dataset.hora).padStart(2,'0')+':00';enviarBtn.disabled=false;enviarBtn.style.opacity='1';aviso.innerHTML='Horário selecionado: <b>'+horaEl.value+'</b>.';verificarVeiculo();};});
       }catch(e){slotsEl.innerHTML='<span style="color:#b71c1c">Não foi possível carregar as vagas.</span>';}
     }
-    document.getElementById('ag_form').onsubmit=async ev=>{ev.preventDefault();const msg=document.getElementById('ag_msg');const v=veiculos.find(x=>String(x.id)===String(placa.value));if(!v){msg.innerHTML='<p style="color:#b71c1c">Selecione uma placa válida.</p>';return;}if(!horaEl.value){msg.innerHTML='<p style="color:#b71c1c">Escolha um horário na grade de vagas.</p>';return;}const inicio=new Date(`${dataEl.value}T${horaEl.value}`);msg.textContent='Enviando...';try{const chk=await sb.rpc('agendamento_ocupacao_dia',{p_tenant:tenant,p_data:dataEl.value});if(!chk.error){const linha=(chk.data||[]).find(l=>Number(l.hora)===Number(horaEl.value.slice(0,2)));if(linha&&linha.vagas<=0){msg.innerHTML='<p style="color:#b45309">Esse horário acabou de lotar. Escolha outro, por favor.</p>';carregarSlots();return;}}const ins=await sb.rpc('agendamento_solicitar',{p_tenant:tenant,p_nome:ag_nome.value.trim(),p_contato:ag_contato.value.trim(),p_empresa_id:Number(emp.value),p_veiculo_id:Number(v.id),p_tipo:ag_tipo.value,p_descricao:ag_desc.value.trim(),p_inicio:inicio.toISOString()});if(ins.error)throw ins.error;const protocolo=ins.data?.[0]?.protocolo;if(!protocolo)throw new Error('Não foi possível gerar o protocolo.');let row={};try{const chk2=await sb.from('agendamentos_externos').select('status,motivo_recusa').eq('protocolo',protocolo).eq('tenant',tenant).maybeSingle();row=chk2.data||{};}catch(e){}document.getElementById('ag_form').style.display='none';if(row.status==='recusado'){msg.innerHTML=`<div style="padding:20px;background:#fdecea;border-radius:10px"><h2>Oficina lotada 🚫</h2><p>Protocolo: <b>${protocolo}</b></p><p>${esc(row.motivo_recusa||'A oficina está com todas as vagas ocupadas no momento. Assim que um veículo for liberado, tente agendar novamente.')}</p></div>`;}else{msg.innerHTML=`<div style="padding:20px;background:#e8f5e9;border-radius:10px"><h2>Agendamento recebido ✅</h2><p>Protocolo: <b>${protocolo}</b></p><p>Dia: <b>${dataEl.value.split('-').reverse().join('/')}</b> às <b>${horaEl.value}</b></p><p>Status: ${row.status==='autorizado'?'Confirmado — vaga reservada e Pré-OS gerada.':'Aguardando autorização.'}</p><button onclick="window.print()">Imprimir comprovante</button><button onclick="window.open('https://wa.me/?text='+encodeURIComponent('Agendamento '+ '${protocolo}'))">Enviar no WhatsApp</button></div>`;}}catch(e){msg.innerHTML='<p style="color:#b71c1c">Erro ao enviar: '+esc(e.message)+'</p>';}};
+    document.getElementById('ag_form').onsubmit=async ev=>{ev.preventDefault();const msg=document.getElementById('ag_msg');const v=veiculos.find(x=>String(x.id)===String(placa.value));if(!v){msg.innerHTML='<p style="color:#b71c1c">Selecione uma placa válida.</p>';return;}if(!horaEl.value){msg.innerHTML='<p style="color:#b71c1c">Escolha um horário na grade de vagas.</p>';return;}const inicio=new Date(`${dataEl.value}T${horaEl.value}`);msg.textContent='Enviando...';try{const chk=await sb.rpc('pub_agendamento_ocupacao_dia',{p_token:_agK,p_data:dataEl.value});if(!chk.error){const linha=(chk.data||[]).find(l=>Number(l.hora)===Number(horaEl.value.slice(0,2)));if(linha&&linha.vagas<=0){msg.innerHTML='<p style="color:#b45309">Esse horário acabou de lotar. Escolha outro, por favor.</p>';carregarSlots();return;}}const ins=await sb.rpc('pub_agendamento_solicitar',{p_token:_agK,p_nome:ag_nome.value.trim(),p_contato:ag_contato.value.trim(),p_empresa_id:Number(emp.value),p_veiculo_id:Number(v.id),p_tipo:ag_tipo.value,p_descricao:ag_desc.value.trim(),p_inicio:inicio.toISOString()});if(ins.error)throw ins.error;const protocolo=ins.data?.protocolo;if(!protocolo)throw new Error('Não foi possível gerar o protocolo.');let row={status:ins.data?.status,motivo_recusa:ins.data?.motivo_recusa};document.getElementById('ag_form').style.display='none';if(row.status==='recusado'){msg.innerHTML=`<div style="padding:20px;background:#fdecea;border-radius:10px"><h2>Oficina lotada 🚫</h2><p>Protocolo: <b>${protocolo}</b></p><p>${esc(row.motivo_recusa||'A oficina está com todas as vagas ocupadas no momento. Assim que um veículo for liberado, tente agendar novamente.')}</p></div>`;}else{msg.innerHTML=`<div style="padding:20px;background:#e8f5e9;border-radius:10px"><h2>Agendamento recebido ✅</h2><p>Protocolo: <b>${protocolo}</b></p><p>Dia: <b>${dataEl.value.split('-').reverse().join('/')}</b> às <b>${horaEl.value}</b></p><p>Status: ${row.status==='autorizado'?'Confirmado — vaga reservada e Pré-OS gerada.':'Aguardando autorização.'}</p><button onclick="window.print()">Imprimir comprovante</button><button onclick="window.open('https://wa.me/?text='+encodeURIComponent('Agendamento '+ '${protocolo}'))">Enviar no WhatsApp</button></div>`;}}catch(e){msg.innerHTML='<p style="color:#b71c1c">Erro ao enviar: '+esc(e.message)+'</p>';}};
   }
 
   // ── Agendamento externo sem login ──
@@ -21823,7 +21804,9 @@ async function chamadoInicializar(){
 
 async function _chamadoCarregarOnline(sbTemp, token, tenantFinal){
   try {
-    const { data: mecData } = await sbTemp.from('mecanicos').select('*').eq('token', token).single();
+    const { data: _ctx, error: _ctxErr } = await sbTemp.rpc('pub_mecanico_contexto', { p_token: token });
+    if(_ctxErr){ if(_fmErroDeLink(_ctxErr)){ _fmLinkErroPublico(_ctxErr); return; } throw _ctxErr; }
+    const mecData = _ctx && _ctx.mecanico;
     if(mecData){
       window._chamadoCtx.mecData = mecData;
       document.getElementById('chamado_mec_nome').textContent = mecData.nome || 'Mecânico';
@@ -21831,7 +21814,7 @@ async function _chamadoCarregarOnline(sbTemp, token, tenantFinal){
       localStorage.setItem('_mec_cache_'+token, JSON.stringify(mecData));
     }
 
-    const { data: eqData } = await sbTemp.from('equipamentos').select('*').eq('tenant', tenantFinal);
+    const eqData = (_ctx && _ctx.equipamentos) || [];
     const sel = document.getElementById('ch_eq');
     // Limpar opções anteriores exceto a primeira
     while(sel.options.length > 1) sel.remove(1);
@@ -21916,8 +21899,8 @@ async function _chamadoEnviarPendentes(){
     const enviados = [];
     for(const chamado of pendentes){
       try {
-        const { error } = await sbTemp.from('chamados').insert(chamado);
-        if(!error) enviados.push(chamado.id);
+        const { error } = await sbTemp.rpc('pub_chamado_mecanico', { p_token: window._chamadoCtx.token, p_dados: chamado });
+        if(!error || _fmErroDeLink(error)) enviados.push(chamado.id); // link cortado: tira da fila
         else console.warn('Erro ao enviar pendente:', error.message);
       } catch(e){ console.warn('Erro pendente:', e.message); }
     }
@@ -21976,7 +21959,7 @@ async function chamadoEnviar(){
   if(navigator.onLine){
     // Online — enviar direto
     try {
-      const { error } = await ctx.sbTemp.from('chamados').insert(chamado);
+      const { error } = await ctx.sbTemp.rpc('pub_chamado_mecanico', { p_token: ctx.token, p_dados: chamado });
       if(error) throw error;
       btn.style.display = 'none';
       document.getElementById('chamado_sucesso').style.display = 'block';
@@ -27800,107 +27783,166 @@ async function _renderPainelExterno(tokenStr){
 }
 
 
-async function renderTokensAcesso(){
-  let tokens=[];
+// ═══════════════════════════════════════════════
+//  LINKS EXTERNOS COM TOKEN
+//  Cada link sem login leva um código secreto (access_tokens). O banco só responde a
+//  funções pub_* que validam esse código — desativar o token derruba o link na hora.
+// ═══════════════════════════════════════════════
+const FM_TOKEN_TIPOS = {
+  tv_os:       { lbl:'📺 Painel TV de OS',            desc:'Painel TV da oficina (somente leitura)' },
+  motorista:   { lbl:'🚚 Chamado do motorista',       desc:'Motoristas abrem chamado de campo' },
+  frentista:   { lbl:'⛽ Abastecimento (frentista)',   desc:'Frentista registra saída do tanque' },
+  agendamento: { lbl:'📅 Agendamento de manutenção',  desc:'Clientes/operadores pedem agendamento' },
+  os_mecanico: { lbl:'🔧 OS do mecânico',             desc:'Mecânico abre chamado/OS pelo celular' }
+};
+const FM_TOKEN_TIPOS_LEGADO = { checklist:'📋 Checklist', painel:'📺 Painel Oficina (antigo)', oficina_externa:'🏭 Oficina Externa' };
+function _fmTokenNovo(){
+  const a = new Uint8Array(18);
+  (window.crypto || window.msCrypto).getRandomValues(a);
+  return Array.from(a, b=>b.toString(16).padStart(2,'0')).join('');
+}
+function _fmBaseUrl(){ return window.location.origin + window.location.pathname; }
+// Monta o link público de um tipo com o token ativo em cache ('' se ainda não houver token)
+function _fmLinkPub(tipo, extra){
+  const tk = (window._fmTokensAtivos||{})[tipo] || '';
+  if(!tk) return '';
+  const p = new URLSearchParams(extra||{});
+  if(tipo==='os_mecanico'){ p.set('os_mecanico','1'); p.set('token', tk); }
+  else {
+    p.set(tipo==='tv_os' ? 'tvos' : tipo, '1');
+    p.set('k', tk);
+  }
+  return _fmBaseUrl() + '?' + p.toString();
+}
+// Carrega os tokens ativos; admin cria os que faltam (uma vez por tipo)
+async function _fmTokensCarregar(criarFaltantes){
+  window._fmTokensAtivos = window._fmTokensAtivos || {};
+  if(typeof _sb==='undefined' || !_sb || !_sbTenant) return window._fmTokensAtivos;
   try{
-    const r=await fetch('https://gocdyfhzqezpqyebixid.supabase.co/rest/v1/access_tokens?tenant=eq.'+encodeURIComponent(_sbTenant||'oficinafni')+'&order=criado_em.desc',{
-      headers:{'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvY2R5Zmh6cWV6cHF5ZWJpeGlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2MTA2MTMsImV4cCI6MjA4OTE4NjYxM30.Ct7mJfm2ZP3DfAsGH4YEenyo4960sNn2HdVgPwbVQ4s','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvY2R5Zmh6cWV6cHF5ZWJpeGlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2MTA2MTMsImV4cCI6MjA4OTE4NjYxM30.Ct7mJfm2ZP3DfAsGH4YEenyo4960sNn2HdVgPwbVQ4s'}
-    });
-    if(r.ok){
-      tokens=await r.json();
-      window._tokensCache={};
-      tokens.forEach(t=>{ window._tokensCache[t.tipo]=t.token; });
+    const { data, error } = await _sb.from('access_tokens').select('token,tipo,criado_em,excluido,ativo')
+      .eq('tenant', _sbTenant).eq('ativo', true).order('criado_em', { ascending:false });
+    if(error) throw error;
+    (data||[]).filter(t=>!t.excluido).forEach(t=>{ if(FM_TOKEN_TIPOS[t.tipo] && !window._fmTokensAtivos[t.tipo]) window._fmTokensAtivos[t.tipo] = t.token; });
+    if(criarFaltantes !== false && typeof nivel==='function' && nivel('admin')){
+      for(const tipo of Object.keys(FM_TOKEN_TIPOS)){
+        if(window._fmTokensAtivos[tipo]) continue;
+        const tk = _fmTokenNovo();
+        const ins = await _sb.from('access_tokens').insert({ tenant:_sbTenant, token:tk, tipo, descricao:FM_TOKEN_TIPOS[tipo].desc,
+          ativo:true, usos:0, max_usos:0, criado_por: currentUser?.username || currentUser?.nome || '' });
+        if(!ins.error) window._fmTokensAtivos[tipo] = tk;
+        else console.warn('[tokens] não criou', tipo, ins.error.message);
+      }
     }
-  }catch(e){ console.warn('Tokens:',e.message); }
+  }catch(e){ console.warn('[tokens]', e && e.message); }
+  return window._fmTokensAtivos;
+}
+function _fmTokenUrl(t){
+  if(FM_TOKEN_TIPOS[t.tipo]){
+    if(t.tipo==='os_mecanico') return _fmBaseUrl()+'?os_mecanico=1&token='+encodeURIComponent(t.token);
+    return _fmBaseUrl()+'?'+(t.tipo==='tv_os'?'tvos':t.tipo)+'=1&k='+encodeURIComponent(t.token);
+  }
+  return '';
+}
+function _fmCopiar(txt, msg){
+  const ok = ()=>showToast(msg||'Copiado!','success');
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(()=>prompt('Copie o link:', txt));
+  else prompt('Copie o link:', txt);
+}
 
-  const tipoLabel={'checklist':'📋 Checklist','painel':'📺 Painel Oficina','os_mecanico':'🔧 OS Mecânico','oficina_externa':'🏭 Oficina Externa'};
-  const baseUrl=window.location.href.split('?')[0];
+async function renderTokensAcesso(){
+  let tokens = [];
+  try{
+    const { data, error } = await _sb.from('access_tokens').select('*').eq('tenant', _sbTenant).order('criado_em', { ascending:false });
+    if(error) throw error;
+    tokens = (data||[]).filter(t=>!t.excluido);
+  }catch(e){ console.warn('Tokens:', e && e.message); }
+  window._fmTokensAtivos = {};
+  tokens.filter(t=>t.ativo).forEach(t=>{ if(FM_TOKEN_TIPOS[t.tipo] && !window._fmTokensAtivos[t.tipo]) window._fmTokensAtivos[t.tipo]=t.token; });
+  const podeEditar = nivel('admin');
 
-  const rows=tokens.map(t=>{
-    const url=t.tipo==='checklist'?baseUrl+'?ck=oficina_entrada&token='+t.token
-      :t.tipo==='painel'?baseUrl+'?painel=1&token='+t.token
-      :t.tipo==='oficina_externa'?baseUrl+'?oficina_externa=1&token='+t.token
-      :baseUrl+'?os_mecanico=1&token='+t.token;
-    return `<tr style="font-size:12px">
-      <td style="padding:8px">${tipoLabel[t.tipo]||t.tipo}</td>
-      <td style="padding:8px"><code style="font-size:10px;background:var(--bg);padding:3px 6px;border-radius:4px">${t.token}</code></td>
-      <td style="padding:8px">${t.usos||0}/${t.max_usos||'∞'}</td>
-      <td style="padding:8px">${t.expira_em?fmtDt(t.expira_em):'Nunca'}</td>
-      <td style="padding:8px">${t.ativo?'<span class="badge bs">Ativo</span>':'<span class="badge bd">Inativo</span>'}</td>
-      <td style="padding:8px">
-        <button class="btn btn-p btn-sm" style="font-size:10px" onclick="navigator.clipboard.writeText('${url}').then(()=>showToast('Copiado!','success'))"><i class="fas fa-copy"></i> Copiar</button>
-        <a href="https://wa.me/?text=${encodeURIComponent(url)}" target="_blank" style="display:inline-flex;align-items:center;padding:5px 8px;background:#25d366;color:#fff;border-radius:6px;font-size:10px;font-weight:700;text-decoration:none;margin-left:4px"><i class="fab fa-whatsapp"></i></a>
-        <button class="btn btn-sm" style="font-size:10px;background:${t.ativo?'#c62828':'#2e7d32'};color:#fff;border:none;margin-left:4px" onclick="_tokenToggle('${t.id}',${!t.ativo})">${t.ativo?'🔒':'🔓'}</button>
-      </td>
-    </tr>`;
-  }).join('');
-
-  const linkAgendamento=baseUrl+'?agendamento=1&tenant='+encodeURIComponent(_sbTenant||'oficinafni');
-  const links=tokens.filter(t=>t.ativo).map(t=>{
-    const url=t.tipo==='checklist'?baseUrl+'?ck=oficina_entrada&token='+t.token
-      :t.tipo==='painel'?baseUrl+'?painel=1&token='+t.token
-      :t.tipo==='oficina_externa'?baseUrl+'?oficina_externa=1&token='+t.token
-      :baseUrl+'?os_mecanico=1&token='+t.token;
-    return `<div style="margin-bottom:10px">
-      <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:3px">${tipoLabel[t.tipo]||t.tipo}</div>
-      <div style="display:flex;gap:6px;align-items:center">
-        <code style="font-size:10px;background:var(--bg);padding:5px 8px;border-radius:6px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${url}</code>
-        <button class="btn btn-p btn-sm" style="font-size:10px;flex-shrink:0" onclick="navigator.clipboard.writeText('${url}').then(()=>showToast('Copiado!','success'))"><i class="fas fa-copy"></i></button>
-        <a href="https://wa.me/?text=${encodeURIComponent(url)}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;background:#25d366;color:#fff;padding:5px 10px;border-radius:6px;text-decoration:none;font-size:11px;font-weight:700"><i class="fab fa-whatsapp"></i></a>
+  const cardsTipos = Object.entries(FM_TOKEN_TIPOS).map(([tipo, info])=>{
+    const tk = window._fmTokensAtivos[tipo];
+    const url = tk ? _fmTokenUrl({ tipo, token:tk }) : '';
+    const extra = tipo==='frentista' ? '<div style="font-size:11px;color:var(--text3);margin-top:4px">O link de cada tanque (com o tanque já escolhido) fica na tela do Tanque.</div>'
+      : tipo==='tv_os' ? '<div style="font-size:11px;color:var(--text3);margin-top:4px">Para filtrar empresas/veículos use Manutenção → Painel TV / Compartilhar.</div>' : '';
+    return `<div class="card" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div><div style="font-weight:800;font-size:13px">${info.lbl}</div><div style="font-size:11px;color:var(--text2)">${esc(info.desc)}</div></div>
+        ${podeEditar?`<button class="btn btn-o btn-sm" onclick="_tokenRegenerar('${tipo}')" title="Gera um código novo e desativa o atual (o link antigo para de funcionar)"><i class="fas fa-rotate"></i> ${tk?'Trocar código':'Gerar link'}</button>`:''}
       </div>
+      ${url?`<div style="display:flex;gap:6px;align-items:center;margin-top:8px">
+        <code style="font-size:10px;background:var(--bg);padding:5px 8px;border-radius:6px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(url)}</code>
+        <button class="btn btn-p btn-sm" onclick="_fmCopiar('${esc(url)}','Link copiado!')"><i class="fas fa-copy"></i></button>
+        <a href="https://wa.me/?text=${encodeURIComponent(url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;background:#25d366;color:#fff;padding:5px 10px;border-radius:6px;text-decoration:none;font-size:11px;font-weight:700"><i class="fab fa-whatsapp"></i></a>
+      </div>${extra}`:`<div style="font-size:12px;color:var(--text3);margin-top:8px">${podeEditar?'Ainda sem link — clique em "Gerar link".':'Ainda sem link — peça ao administrador.'}</div>`}
     </div>`;
   }).join('');
 
+  const rows = tokens.map(t=>{
+    const lbl = FM_TOKEN_TIPOS[t.tipo]?.lbl || FM_TOKEN_TIPOS_LEGADO[t.tipo] || t.tipo;
+    const legado = !FM_TOKEN_TIPOS[t.tipo];
+    return `<tr style="font-size:12px">
+      <td style="padding:8px">${lbl}${legado?' <span class="badge bd" style="font-size:9px">link desativado</span>':''}</td>
+      <td style="padding:8px"><code style="font-size:10px">${esc(String(t.token||'').slice(0,6))}…</code></td>
+      <td style="padding:8px">${t.usos||0}/${t.max_usos||'∞'}</td>
+      <td style="padding:8px">${t.expira_em?fmtDt(String(t.expira_em).slice(0,10)):'Nunca'}</td>
+      <td style="padding:8px">${t.ativo?'<span class="badge bs">Ativo</span>':'<span class="badge bd">Inativo</span>'}</td>
+      <td style="padding:8px">${podeEditar?`<button class="btn btn-sm" style="font-size:10px;background:${t.ativo?'#c62828':'#2e7d32'};color:#fff;border:none" onclick="_tokenToggle('${esc(String(t.id))}',${!t.ativo})">${t.ativo?'🔒 Desativar':'🔓 Ativar'}</button>`:''}</td>
+    </tr>`;
+  }).join('');
+
   return `
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap">
     <div><h2 style="margin:0;font-size:16px;font-weight:800"><i class="fas fa-key" style="color:var(--primary)"></i> Links de Acesso Externo</h2>
-    <div style="font-size:12px;color:var(--text2);margin-top:2px">Links com token para mecânicos, painéis e checklists</div></div>
-    <button class="btn btn-p btn-sm" onclick="_tokenNovoModal()"><i class="fas fa-plus"></i> Novo Token</button>
+    <div style="font-size:12px;color:var(--text2);margin-top:2px">Links sem login com código secreto. Para cortar um link, troque o código ou desative.</div></div>
+    ${podeEditar?`<button class="btn btn-p btn-sm" onclick="_tokenNovoModal()"><i class="fas fa-plus"></i> Novo token</button>`:''}
   </div>
-  ${tokens.length===0?`<div class="al-i alert"><i class="fas fa-info-circle"></i> Nenhum token cadastrado. Execute o SQL abaixo no Supabase para criar os tokens iniciais.<br><br>
-    <code style="font-size:11px;background:#f5f5f5;padding:8px;border-radius:4px;display:block;margin-top:6px">
-    INSERT INTO access_tokens (tenant,token,tipo,descricao,ativo) VALUES<br>
-    (_sbTenant,'ck_ferro_2026_checklist','checklist','Checklist mecânicos',true),<br>
-    (_sbTenant,'po_ferro_2026_painel','painel','Painel oficina TV',true),<br>
-    (_sbTenant,'os_ferro_2026_mecanico','os_mecanico','Abertura OS mecânico',true);
-    </code></div>`:''}
-  ${tokens.length>0?`<div class="card" style="padding:0;margin-bottom:14px"><div class="tbl-wrap"><table>
-    <thead><tr><th>Tipo</th><th>Token</th><th>Usos</th><th>Expira</th><th>Status</th><th>Ações</th></tr></thead>
+  <div class="al-i alert" style="margin-bottom:12px"><i class="fas fa-shield-halved"></i> O link de <b>chamado do mecânico</b> é individual: fica no cadastro de cada mecânico.</div>
+  ${cardsTipos}
+  ${rows?`<div class="card" style="padding:0;margin-top:14px"><div class="tbl-wrap"><table>
+    <thead><tr><th>Tipo</th><th>Código</th><th>Usos</th><th>Expira</th><th>Status</th><th>Ações</th></tr></thead>
     <tbody>${rows}</tbody>
-  </table></div></div>`:''}
-  <div class="card" style="margin-bottom:14px"><div style="font-weight:700;font-size:13px;margin-bottom:8px"><i class="fas fa-calendar-check" style="color:var(--primary)"></i> Agendamento externo de manutenção</div><div style="font-size:12px;color:var(--text2);margin-bottom:8px">Envie este link para o cliente solicitar uma preventiva ou manutenção.</div><div style="display:flex;gap:6px;align-items:center"><code style="font-size:10px;background:var(--bg);padding:5px 8px;border-radius:6px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${linkAgendamento}</code><button class="btn btn-p btn-sm" onclick="navigator.clipboard.writeText('${linkAgendamento}').then(()=>showToast('Link de agendamento copiado!','success'))"><i class="fas fa-copy"></i></button><a href="https://wa.me/?text=${encodeURIComponent('Olá! Para agendar uma manutenção, acesse: '+linkAgendamento)}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;background:#25d366;color:#fff;padding:5px 10px;border-radius:6px;text-decoration:none;font-size:11px;font-weight:700"><i class="fab fa-whatsapp"></i> WhatsApp</a></div></div>
-  ${links?`<div class="card"><div style="font-weight:700;font-size:13px;margin-bottom:10px"><i class="fas fa-link" style="color:var(--primary)"></i> Links prontos para enviar</div>${links}</div>`:''}`; 
+  </table></div></div>`:''}`;
 }
 
-
-async function _tokenToggle(tokenId,novoStatus){
+async function _tokenToggle(tokenId, novoStatus){
   try{
-    await fetch('https://gocdyfhzqezpqyebixid.supabase.co/rest/v1/access_tokens?id=eq.'+tokenId,{
-      method:'PATCH',
-      headers:{'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvY2R5Zmh6cWV6cHF5ZWJpeGlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2MTA2MTMsImV4cCI6MjA4OTE4NjYxM30.Ct7mJfm2ZP3DfAsGH4YEenyo4960sNn2HdVgPwbVQ4s','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvY2R5Zmh6cWV6cHF5ZWJpeGlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2MTA2MTMsImV4cCI6MjA4OTE4NjYxM30.Ct7mJfm2ZP3DfAsGH4YEenyo4960sNn2HdVgPwbVQ4s','Content-Type':'application/json'},
-      body:JSON.stringify({ativo:novoStatus===true||novoStatus==='true'})
-    });
+    const { error } = await _sb.from('access_tokens').update({ ativo: novoStatus===true||novoStatus==='true' }).eq('id', tokenId).eq('tenant', _sbTenant);
+    if(error) throw error;
+    window._fmTokensAtivos = {};
     loadPage('tokens_acesso'); showToast('Token atualizado!','success');
-  }catch(e){ showToast('Erro: '+e.message,'danger'); }
+  }catch(e){ showToast('Erro: '+(e.message||e),'danger'); }
+}
+
+// Gera um código novo para o tipo e desativa os anteriores (link antigo deixa de funcionar)
+async function _tokenRegenerar(tipo){
+  if(!FM_TOKEN_TIPOS[tipo]) return;
+  const temAtual = !!(window._fmTokensAtivos||{})[tipo];
+  if(temAtual && !confirm('Gerar um código novo para "'+FM_TOKEN_TIPOS[tipo].lbl+'"?\n\nO link atual vai parar de funcionar e será preciso enviar o novo.')) return;
+  try{
+    const tk = _fmTokenNovo();
+    const ins = await _sb.from('access_tokens').insert({ tenant:_sbTenant, token:tk, tipo, descricao:FM_TOKEN_TIPOS[tipo].desc,
+      ativo:true, usos:0, max_usos:0, criado_por: currentUser?.username || currentUser?.nome || '' });
+    if(ins.error) throw ins.error;
+    const up = await _sb.from('access_tokens').update({ ativo:false }).eq('tenant', _sbTenant).eq('tipo', tipo).neq('token', tk);
+    if(up.error) throw up.error;
+    window._fmTokensAtivos = {};
+    loadPage('tokens_acesso'); showToast('Link novo gerado!','success');
+  }catch(e){ showToast('Erro: '+(e.message||e),'danger'); }
 }
 
 function _tokenNovoModal(){
-  const randomToken=()=>Math.random().toString(36).substr(2,10)+'_'+Math.random().toString(36).substr(2,8);
-  openModal('<i class="fas fa-plus-circle" style="color:var(--primary)"></i> Novo Token',`
+  const opts = Object.entries(FM_TOKEN_TIPOS).map(([k,v])=>`<option value="${k}">${v.lbl}</option>`).join('');
+  openModal('<i class="fas fa-plus-circle" style="color:var(--primary)"></i> Novo token',`
     <div class="frow">
-      <div class="fg"><label>Tipo *</label><select class="fs" id="ntk_tipo">
-        <option value="checklist">📋 Checklist</option>
-        <option value="painel">📺 Painel Oficina</option>
-        <option value="os_mecanico">🔧 OS Mecânico</option>
-        <option value="oficina_externa">🏭 Oficina Externa</option>
-      </select></div>
+      <div class="fg"><label>Tipo *</label><select class="fs" id="ntk_tipo">${opts}</select></div>
       <div class="fg"><label>Descrição</label><input class="fi" id="ntk_desc" placeholder="Ex: Link mecânicos turno A"></div>
     </div>
-    <div class="fg"><label>Token</label><input class="fi" id="ntk_token" value="${randomToken()}" style="font-family:monospace;font-size:12px"></div>
     <div class="frow">
       <div class="fg"><label>Expira em (opcional)</label><input class="fi" type="date" id="ntk_expira"></div>
-      <div class="fg"><label>Máx. usos (0=ilimitado)</label><input class="fi" type="number" id="ntk_max" value="0"></div>
+      <div class="fg"><label>Máx. usos (0 = ilimitado)</label><input class="fi" type="number" id="ntk_max" value="0" min="0"></div>
     </div>
+    <div style="font-size:11px;color:var(--text3)">O código é gerado automaticamente (seguro, impossível de adivinhar).</div>
     <div class="mf">
       <button class="btn btn-o" onclick="closeModal()">Cancelar</button>
       <button class="btn btn-p" onclick="_tokenSalvar()"><i class="fas fa-save"></i> Criar</button>
@@ -27908,22 +27950,19 @@ function _tokenNovoModal(){
 }
 
 async function _tokenSalvar(){
-  const tipo=document.getElementById('ntk_tipo').value;
-  const token=document.getElementById('ntk_token').value.trim();
-  const desc=document.getElementById('ntk_desc').value.trim();
-  const expira=document.getElementById('ntk_expira').value||null;
-  const maxU=parseInt(document.getElementById('ntk_max').value)||null;
-  if(!token){ showToast('Token obrigatório','warning'); return; }
-  const novo={tenant:_sbTenant,token,tipo,descricao:desc,criado_por:currentUser?.nome||'—',expira_em:expira,max_usos:maxU||null,ativo:true};
+  const tipo = document.getElementById('ntk_tipo').value;
+  const desc = document.getElementById('ntk_desc').value.trim();
+  const expira = document.getElementById('ntk_expira').value || null;
+  const maxU = parseInt(document.getElementById('ntk_max').value) || 0;
+  const novo = { tenant:_sbTenant, token:_fmTokenNovo(), tipo, descricao: desc || FM_TOKEN_TIPOS[tipo]?.desc || tipo,
+    criado_por: currentUser?.username || currentUser?.nome || '—', expira_em: expira ? expira+'T23:59:59-03:00' : null,
+    max_usos: maxU, usos:0, ativo:true };
   try{
-    const r=await fetch('https://gocdyfhzqezpqyebixid.supabase.co/rest/v1/access_tokens',{
-      method:'POST',
-      headers:{'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvY2R5Zmh6cWV6cHF5ZWJpeGlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2MTA2MTMsImV4cCI6MjA4OTE4NjYxM30.Ct7mJfm2ZP3DfAsGH4YEenyo4960sNn2HdVgPwbVQ4s','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvY2R5Zmh6cWV6cHF5ZWJpeGlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2MTA2MTMsImV4cCI6MjA4OTE4NjYxM30.Ct7mJfm2ZP3DfAsGH4YEenyo4960sNn2HdVgPwbVQ4s','Content-Type':'application/json','Prefer':'return=minimal'},
-      body:JSON.stringify(novo)
-    });
-    if(!r.ok) throw new Error('HTTP '+r.status);
+    const { error } = await _sb.from('access_tokens').insert(novo);
+    if(error) throw error;
+    window._fmTokensAtivos = {};
     closeModal(); loadPage('tokens_acesso'); showToast('Token criado!','success');
-  }catch(e){ showToast('Erro: '+e.message,'danger'); }
+  }catch(e){ showToast('Erro: '+(e.message||e),'danger'); }
 }
 
 function renderAuditoria(){
@@ -28253,7 +28292,7 @@ function renderTanque(){
   </div>`;
 
   const baseUrl = window.location.href.split('?')[0];
-  const linkFrentista = baseUrl+'?frentista=1&tenant='+_sbTenant+'&tanque='+t.id;
+  const linkFrentista = _fmLinkPub('frentista', { tanque: t.id }) || '(link ainda não gerado — Links de Acesso Externo)';
 
   return `
   ${alertaBaixo?`<div class="al-d alert" style="margin-bottom:14px">
@@ -29251,7 +29290,7 @@ function tvMontarUrl(){
   const base = window.location.origin + window.location.pathname;
   const p = new URLSearchParams();
   p.set('tvos','1');
-  p.set('t', _sbTenant || 'oficinafni');
+  p.set('k', (window._fmTokensAtivos||{}).tv_os || '');
   if(sel.status.size) p.set('st', [...sel.status].join(','));
   if(sel.empresas.size) p.set('emp', [...sel.empresas].join(','));
   if(sel.equipamentos.size) p.set('eq', [...sel.equipamentos].join(','));
@@ -29259,9 +29298,10 @@ function tvMontarUrl(){
   return base + '?' + p.toString();
 }
 
-function tvGerarLink(){
+async function tvGerarLink(){
+  if(!(window._fmTokensAtivos||{}).tv_os && typeof _fmTokensCarregar==='function') await _fmTokensCarregar();
   const el = document.getElementById('tv_link');
-  if(el) el.value = tvMontarUrl();
+  if(el) el.value = (window._fmTokensAtivos||{}).tv_os ? tvMontarUrl() : 'Link ainda não gerado — peça ao administrador (Links de Acesso Externo).';
 }
 
 function tvCopiarLink(){
@@ -29372,10 +29412,11 @@ async function tvPainelIniciar(params){
   async function carregar(){
     try{
       // Equipamentos (para descrição placa/modelo) e OS
-      const [eqR, osR] = await Promise.all([
-        _sb.from('equipamentos').select('id,placa,modelo,fabricante,empresa,empresa_id').eq('tenant', tenant),
-        _sb.from('ordens_servico').select('id,numero,equipamento_id,tipo,tipo_abertura,status,descricao,data_abertura,data_previsao,oficina,urgencia,empresa_id,excluido').eq('tenant', tenant)
-      ]);
+      // Dados vêm de uma função segura que valida o código do link (?k=)
+      const _tvRes = await _sb.rpc('pub_tv_os', { p_token: params.get('k') || '' });
+      if(_tvRes.error){ if(_fmErroDeLink(_tvRes.error)){ _fmLinkErroPublico(_tvRes.error); return; } throw _tvRes.error; }
+      const eqR = { data: (_tvRes.data && _tvRes.data.equipamentos) || [] };
+      const osR = { data: (_tvRes.data && _tvRes.data.ordens_servico) || [] };
       const eqs = eqR.data || [];
       const eqMap = {}; eqs.forEach(e=> eqMap[String(e.id)] = e);
 
@@ -34660,7 +34701,7 @@ function getMotoristaAlertas(){
 // Gerar link para motorista
 function _getLinkMotorista(){
   const base = window.location.href.split('?')[0];
-  return base+'?motorista=1&tenant='+_sbTenant;
+  return _fmLinkPub('motorista') || (base+'  ← link ainda não gerado: Links de Acesso Externo');
 }
 
 function renderMotoristas(){
@@ -38736,7 +38777,8 @@ Datas estão no formato YYYY-MM-DD.`;
   // Mostrar badge após 3s no carregamento
   setTimeout(()=>{
     if(!fbotAberto){
-      document.getElementById('fbot-badge').style.display='flex';
+      const _fbBadge = document.getElementById('fbot-badge'); // some nos links externos (tela substituída)
+      if(_fbBadge) _fbBadge.style.display='flex';
     }
   }, 3000);
 

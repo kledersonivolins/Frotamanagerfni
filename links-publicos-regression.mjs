@@ -12,14 +12,57 @@ function extrair(nome) {
 
 const lista = html.match(/const FM_LINKS_PUBLICOS = (\[[\s\S]*?\]);/);
 assert.ok(lista, 'lista de links públicos');
-const solicitado = new Function(`const FM_LINKS_PUBLICOS = ${lista[1]};\n${extrair('_fmLinkPublicoSolicitado')}\nreturn _fmLinkPublicoSolicitado;`)();
+const reat = html.match(/const FM_LINKS_REATIVADOS = (\{[^}]*\});/);
+assert.ok(reat, 'lista de links reativados');
+const solicitado = new Function(`const FM_LINKS_PUBLICOS = ${lista[1]};\nconst FM_LINKS_REATIVADOS = ${reat[1]};\n${extrair('_fmLinkPublicoSolicitado')}\nreturn _fmLinkPublicoSolicitado;`)();
 
-// todos os links sem login ficam desativados
+// links antigos (sem código secreto) continuam desativados
 for (const q of ['?tvos=1&t=oficinafni', '?tv=1', '?motorista=1', '?frentista=1&tenant=x', '?painel_geral=1', '?rastreio=1',
   '?agendamento=1', '?ck=5&token=a', '?checklist_emp=1&placa=X', '?painel=1&token=a', '?os_mecanico=1&token=a',
   '?portaria=1', '?os=1', '?chamado=TOKEN']) {
   assert.ok(solicitado(q), `deveria bloquear ${q}`);
 }
+// reativados só com o código do link (tv OS, motorista, frentista, agendamento, OS do mecânico, chamado do mecânico)
+const K = 'a1b2c3d4e5f6a7b8c9d0e1f2';
+for (const q of [`?tvos=1&k=${K}`, `?motorista=1&k=${K}`, `?frentista=1&tanque=5&k=${K}`, `?agendamento=1&k=${K}`,
+  `?os_mecanico=1&token=${K}`, `?chamado=${K}&tenant=oficinafni`]) {
+  assert.equal(solicitado(q), null, `deveria liberar ${q}`);
+}
+// os demais continuam fechados mesmo com código
+for (const q of [`?tv=1&k=${K}`, `?painel_geral=1&k=${K}`, `?rastreio=1&k=${K}`, `?ck=x&token=${K}`, `?painel=1&token=${K}`,
+  `?portaria=1&k=${K}`, `?os=1&k=${K}`, `?checklist_emp=1&k=${K}`, `?tvos=1&k=curto`]) {
+  assert.ok(solicitado(q), `deveria continuar bloqueando ${q}`);
+}
+// fluxos públicos não acessam tabelas direto: só funções pub_* que validam o código
+for (const fn of ['tvPainelIniciar', '_enviarChamadoMotorista', '_renderLinkFrentista', '_enviarAbastecimentoFrentista',
+  '_renderOSLinkComToken', '_renderOSLink', '_oslEnviar', '_chamadoCarregarOnline', 'chamadoEnviar', '_chamadoEnviarPendentes']) {
+  assert.doesNotMatch(extrair(fn), /\.from\(['"`]/, `${fn} não pode ler/gravar tabela direto`);
+}
+assert.match(extrair('tvPainelIniciar'), /rpc\('pub_tv_os'/);
+assert.match(extrair('_enviarAbastecimentoFrentista'), /rpc\('pub_abastecimento_frentista'/);
+assert.match(extrair('_enviarChamadoMotorista'), /rpc\('pub_chamado_criar'/);
+assert.match(extrair('_oslEnviar'), /rpc\('pub_chamado_criar'/);
+assert.match(extrair('_renderOSLinkComToken'), /rpc\('pub_os_mecanico_acesso'/);
+assert.match(extrair('chamadoEnviar'), /rpc\('pub_chamado_mecanico'/);
+const ag = html.slice(html.indexOf('async function _renderAgendamentoExterno('), html.indexOf("// ── Agendamento externo sem login ──"));
+assert.doesNotMatch(ag, /rpc\('agendamento_/, 'agendamento usa só as funções pub_agendamento_*');
+assert.doesNotMatch(ag, /\.from\(['"`]/);
+// fila offline também passa pelas funções seguras
+assert.match(extrair('_offlineSincronizar'), /sb\.rpc\(item\.tabela\.slice\(4\)/);
+// gerador de token usa números aleatórios fortes e a tela usa o login (nada de chave anon fixa)
+assert.match(extrair('_fmTokenNovo'), /getRandomValues/);
+for (const fn of ['renderTokensAcesso', '_tokenToggle', '_tokenSalvar', '_tokenRegenerar']) assert.doesNotMatch(extrair(fn), /rest\/v1|apikey/);
+
+// SQL dos links com token
+const sqlTk = fs.readFileSync(new URL('./supabase/migrations/20261201190000_links_publicos_com_token.sql', import.meta.url), 'utf8');
+assert.match(sqlTk, /revoke all on function public\.fm_pub_token_tenant\(text, text\[\]\) from public, anon, authenticated;/);
+assert.match(sqlTk, /p\.proname like 'pub\\_%'/);
+for (const f of ['pub_tv_os', 'pub_equipamentos', 'pub_chamado_criar', 'pub_os_mecanico_acesso', 'pub_abastecimento_frentista',
+  'pub_mecanico_contexto', 'pub_chamado_mecanico', 'pub_agendamento_solicitar']) {
+  assert.match(sqlTk, new RegExp(`function public\\.${f}\\(`), f);
+}
+assert.doesNotMatch(sqlTk, /p_tenant text/, 'tenant sai do token, nunca da URL');
+
 // o sistema normal continua
 for (const q of ['', '?reset=1', '?empresa=1775904419008']) assert.equal(solicitado(q), null, `não pode bloquear ${JSON.stringify(q)}`);
 
