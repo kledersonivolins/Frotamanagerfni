@@ -3,6 +3,8 @@ package br.com.ferronorte.frotamanager.sistema;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
+import android.view.View;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,6 +20,11 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 
@@ -58,11 +65,36 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ajustarBarrasDoSistema();
         WebView wv = getBridge().getWebView();
         wv.addJavascriptInterface(new Ponte(this), "FMAndroid");
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(wv, PONTE_JS, Collections.singleton(SITE));
         }
+    }
+
+    /**
+     * O site usa a tela inteira (viewport-fit=cover); no Android 15+ o app é "edge-to-edge" e o conteúdo
+     * ficava por baixo da barra de status e dos botões de navegação. Aqui o app reserva esse espaço
+     * (e o do teclado), com a cor do fundo do sistema e ícones escuros nas barras.
+     */
+    private void ajustarBarrasDoSistema() {
+        View raiz = getWindow().getDecorView();
+        raiz.setBackgroundColor(Color.parseColor("#EDEAE3"));
+        WindowInsetsControllerCompat ctl = WindowCompat.getInsetsController(getWindow(), raiz);
+        ctl.setAppearanceLightStatusBars(true);
+        ctl.setAppearanceLightNavigationBars(true);
+        ViewCompat.setOnApplyWindowInsetsListener(raiz, (v, insets) -> {
+            Insets barras = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets teclado = insets.getInsets(WindowInsetsCompat.Type.ime());
+            v.setPadding(barras.left, barras.top, barras.right, Math.max(barras.bottom, teclado.bottom));
+            // o site não precisa mais descontar as barras (env(safe-area-inset-*) = 0)
+            return new WindowInsetsCompat.Builder(insets)
+                .setInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout(), Insets.of(0, 0, 0, 0))
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, 0))
+                .build();
+        });
+        raiz.requestApplyInsets();
     }
 
     /** Também injeta depois do carregamento (WebViews antigos sem DOCUMENT_START_SCRIPT). */
