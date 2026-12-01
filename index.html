@@ -29117,6 +29117,7 @@ function _poaAbastecimento(f, hoje){
     if(!m || m.excluido===true || m.excluido==='true' || m.inconsistencia==='rejeitado') return false;
     const eq = eqs[String(m.equipamento_id)];
     if(f.empresa && String(m.empresa_id || eq?.empresa_id || '') !== String(f.empresa)) return false;
+    if(f.eqOk && !f.eqOk(eq, m)) return false;
     return true;
   });
   const dia = m=>String(m.data||'').slice(0,10);
@@ -29140,6 +29141,24 @@ function _poaAbastecimento(f, hoje){
       .map(r=>({ ...r, litros:Math.round(r.litros) })),
     alertas: alertas.slice(0,5)
   };
+}
+// Coluna da TV pública (?tvos): preventivas e abastecimento com os filtros de empresa/veículo do link
+function _tvExtrasHTML(empFiltro, eqFiltro){
+  empFiltro = empFiltro || []; eqFiltro = eqFiltro || [];
+  if(!(db.planos_manutencao||[]).length && !(db.movimentos_combustivel||[]).length) return '';
+  const okEq = (eq, m)=>{
+    if(!empFiltro.length && !eqFiltro.length) return true;
+    const emp = String((m && m.empresa_id) || (eq && eq.empresa_id) || '');
+    return (empFiltro.length && empFiltro.includes(emp)) || (eqFiltro.length && eq && eqFiltro.includes(String(eq.id)));
+  };
+  const prev = _poaPreventivas({});
+  prev.lista = prev.lista.filter(r=>okEq(r.eq));
+  const n = k=>prev.lista.filter(r=>r.nivel===k).length;
+  const ab = _poaAbastecimento({ eqOk: okEq });
+  return `<div class="tv-sec">🛠️ Preventivas <span style="font-weight:500;opacity:.75;font-size:.8em">${n('vencida')} vencida(s) · ${n('vencendo')} vencendo · ${n('atencao')} atenção</span></div>
+    ${_poaPrevHTML(prev, true)}
+    <div class="tv-sec" style="margin-top:18px">⛽ Abastecimento</div>
+    ${_poaAbastHTML(ab, true)}`;
 }
 function _poaFmtL(n){ return (Number(n)||0).toLocaleString('pt-BR')+' L'; }
 function _poaPrevHTML(p, tv){
@@ -29480,7 +29499,11 @@ async function tvPainelIniciar(params){
       .tv-title{font-size:2.2vw;font-weight:800;letter-spacing:.5px}
       .tv-clock{font-size:1.6vw;font-weight:700;text-align:right;line-height:1.2}
       .tv-clock small{display:block;font-size:.9vw;font-weight:500;opacity:.8}
-      .tv-body{flex:1;overflow:hidden;padding:18px 24px}
+      .tv-body{flex:1;overflow:hidden;padding:18px 24px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
+      .tv-body.sem-lado{grid-template-columns:1fr}
+      #tvSide{--card:#151f33;--text:#e8eef7;--text2:#a9b8d0;--text3:#6b7d99;--border:#22304a;color:#e8eef7;overflow:hidden;max-height:100%}
+      #tvSide:empty{display:none}
+      .tv-sec{font-size:1.25vw;font-weight:800;margin:4px 0 10px;color:#fff}
       .tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
       .tv-card{background:#151f33;border-radius:14px;padding:16px 18px;border-left:6px solid #2b7fff;
         box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -29510,7 +29533,8 @@ async function tvPainelIniciar(params){
         .tv-title{font-size:19px;line-height:1.25;flex:1 1 100%}
         .tv-clock{font-size:14px;text-align:left}
         .tv-clock small{font-size:11px}
-        .tv-body{padding:12px;overflow:visible}
+        .tv-body{padding:12px;overflow:visible;grid-template-columns:1fr}
+        .tv-sec{font-size:17px}
         .tv-grid{grid-template-columns:1fr;gap:12px}
         .tv-card{padding:14px}
         .tv-num{font-size:16px}
@@ -29527,7 +29551,7 @@ async function tvPainelIniciar(params){
       <div class="tv-title">🔧 ${esc(titulo)}</div>
       <div class="tv-clock"><span id="tvClock">--:--</span><small id="tvDate"></small></div>
     </div>
-    <div class="tv-body"><div id="tvGrid" class="tv-grid"></div></div>
+    <div class="tv-body sem-lado" id="tvBody"><div id="tvGrid" class="tv-grid"></div><div id="tvSide"></div></div>
     <div class="tv-foot">
       <span><span class="tv-dot"></span>Atualização automática a cada 60s</span>
       <span id="tvStatus">Carregando…</span>
@@ -29548,6 +29572,17 @@ async function tvPainelIniciar(params){
       if(_tvRes.error){ if(_fmErroDeLink(_tvRes.error)){ _fmLinkErroPublico(_tvRes.error); return; } throw _tvRes.error; }
       const eqR = { data: (_tvRes.data && _tvRes.data.equipamentos) || [] };
       const osR = { data: (_tvRes.data && _tvRes.data.ordens_servico) || [] };
+      // preventivas e abastecimento (mesma análise do Painel da Oficina)
+      try{
+        db.equipamentos = eqR.data;
+        db.ordens_servico = osR.data;
+        db.planos_manutencao = (_tvRes.data && _tvRes.data.planos_manutencao) || [];
+        db.movimentos_combustivel = (_tvRes.data && _tvRes.data.movimentos_combustivel) || [];
+        const _side = document.getElementById('tvSide'), _body = document.getElementById('tvBody');
+        const _html = (typeof _tvExtrasHTML==='function') ? _tvExtrasHTML(empFiltro, eqFiltro) : '';
+        if(_side) _side.innerHTML = _html;
+        if(_body) _body.classList.toggle('sem-lado', !_html);
+      }catch(e){ console.warn('[TV] preventivas/abastecimento:', e && e.message); }
       const eqs = eqR.data || [];
       const eqMap = {}; eqs.forEach(e=> eqMap[String(e.id)] = e);
 

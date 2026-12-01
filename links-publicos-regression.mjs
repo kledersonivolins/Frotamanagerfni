@@ -76,4 +76,16 @@ const sql = fs.readFileSync(new URL('./supabase/migrations/20261125160000_fechar
 assert.match(sql, /roles && array\['anon','public'\]::name\[\]/);
 assert.match(sql, /r\.policyname = 'fm_usuarios_app_insert' then\s+continue;/, 'cadastro "Solicitar acesso" continua');
 assert.match(sql, /revoke execute on function %s from public, anon/);
+
+// TV pelo link também mostra preventivas e abastecimento (só campos técnicos)
+const sqlTv = fs.readFileSync(new URL('./supabase/migrations/20261201210000_tv_os_preventiva_abastecimento.sql', import.meta.url), 'utf8');
+assert.match(sqlTv, /'planos_manutencao', coalesce/); assert.match(sqlTv, /'movimentos_combustivel', coalesce/);
+assert.match(sqlTv, /current_date - 180/, 'abastecimentos limitados a 180 dias');
+assert.match(sqlTv, /'parametros', jsonb_build_object\('km', fm_pub_json\(e\.parametros\) -> 'km',/, 'de parametros só km/horas');
+assert.match(sqlTv, /revoke all on function public\.fm_pub_json\(text\) from public, anon, authenticated;/);
+assert.match(sqlTv, /grant execute on function public\.pub_tv_os\(text\) to anon, authenticated;/);
+const tvb = extrair('tvPainelIniciar');
+assert.match(tvb, /db\.planos_manutencao = \(_tvRes\.data && _tvRes\.data\.planos_manutencao\) \|\| \[\];/);
+assert.match(tvb, /_tvExtrasHTML\(empFiltro, eqFiltro\)/);
+assert.match(extrair('_tvExtrasHTML'), /_poaPreventivas\(\{\}\)/); assert.match(extrair('_tvExtrasHTML'), /_poaAbastecimento\(\{ eqOk: okEq \}\)/);
 console.log('links-publicos OK');
