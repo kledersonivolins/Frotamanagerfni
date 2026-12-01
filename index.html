@@ -35191,7 +35191,18 @@ function _lavEhLavagem(c){
   return c.origem_custo==='lavagem' || /^lavage/i.test(String(c.tipo||''));
 }
 function _lavValorPadrao(eq){ return Number(eq?.parametros?.valor_lavagem)||0; }
-function _lavInicioMes(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'; }
+// Primeiro dia do mês (offset em meses: 0 = mês atual, -1 = mês anterior)
+function _lavInicioMes(offset=0, base){ const d=base?new Date(base+'T12:00:00'):new Date(); d.setDate(1); d.setMonth(d.getMonth()+(Number(offset)||0)); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'; }
+function _lavFimMes(offset=0, base){ const d=base?new Date(base+'T12:00:00'):new Date(); d.setDate(1); d.setMonth(d.getMonth()+(Number(offset)||0)+1); d.setDate(0); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+// Atalhos de período da tela de lavagem
+function lavPeriodo(tipo){
+  const hoje = today();
+  if(tipo==='mes'){ window._lavFiltroDi=_lavInicioMes(0); window._lavFiltroDf=hoje; }
+  else if(tipo==='mes_ant'){ window._lavFiltroDi=_lavInicioMes(-1); window._lavFiltroDf=_lavFimMes(-1); }
+  else if(tipo==='90d'){ const d=new Date(); d.setDate(d.getDate()-90); window._lavFiltroDi=d.toISOString().slice(0,10); window._lavFiltroDf=hoje; }
+  else if(tipo==='ano'){ window._lavFiltroDi=hoje.slice(0,4)+'-01-01'; window._lavFiltroDf=hoje; }
+  loadPage('lavagem');
+}
 // Lavagens do filtro (período fechado e equipamento opcional), mais recentes primeiro
 function _lavFiltrar(lista, f){
   f = f || {};
@@ -35218,7 +35229,8 @@ function _lavResumo(lista){
 function _lavEq(id){ return (db.equipamentos||[]).find(e=>String(e.id)===String(id)); }
 function _lavEqNome(id){ const e=_lavEq(id); return e ? `${e.placa||''}${e.modelo?' — '+e.modelo:''}` : '—'; }
 function _lavFiltroAtual(){
-  return { di: window._lavFiltroDi || _lavInicioMes(), df: window._lavFiltroDf || today(), eq: window._lavFiltroEq || '' };
+  // padrão: desde o início do mês anterior (no começo do mês a tela não fica vazia)
+  return { di: window._lavFiltroDi || _lavInicioMes(-1), df: window._lavFiltroDf || today(), eq: window._lavFiltroEq || '' };
 }
 
 function renderLavagem(){
@@ -35243,6 +35255,12 @@ function renderLavagem(){
       <div class="fg"><label>De</label><input class="fi" type="date" value="${f.di}" onchange="window._lavFiltroDi=this.value;loadPage('lavagem')"></div>
       <div class="fg"><label>Até</label><input class="fi" type="date" value="${f.df}" onchange="window._lavFiltroDf=this.value;loadPage('lavagem')"></div>
       <div class="fg"><label>Equipamento</label><select class="fs" onchange="window._lavFiltroEq=this.value;loadPage('lavagem')"><option value="">Todos</option>${optsEq}</select></div>
+      <div class="fg"><label>Período rápido</label><div style="display:flex;gap:4px;flex-wrap:wrap">
+        <button class="btn btn-o btn-sm" onclick="lavPeriodo('mes')">Este mês</button>
+        <button class="btn btn-o btn-sm" onclick="lavPeriodo('mes_ant')">Mês passado</button>
+        <button class="btn btn-o btn-sm" onclick="lavPeriodo('90d')">90 dias</button>
+        <button class="btn btn-o btn-sm" onclick="lavPeriodo('ano')">Ano</button>
+      </div></div>
       <div class="row10">
         ${canEdit?`<button class="btn btn-p" onclick="openModalLavagem()"><i class="fas fa-plus"></i> Lançar lavagem</button>`:''}
         <button class="btn btn-i" onclick="imprimirLavagem()"><i class="fas fa-print"></i> Imprimir / PDF</button>
