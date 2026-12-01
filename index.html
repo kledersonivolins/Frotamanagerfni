@@ -29142,24 +29142,6 @@ function _poaAbastecimento(f, hoje){
     alertas: alertas.slice(0,5)
   };
 }
-// Coluna da TV pública (?tvos): preventivas e abastecimento com os filtros de empresa/veículo do link
-function _tvExtrasHTML(empFiltro, eqFiltro){
-  empFiltro = empFiltro || []; eqFiltro = eqFiltro || [];
-  if(!(db.planos_manutencao||[]).length && !(db.movimentos_combustivel||[]).length) return '';
-  const okEq = (eq, m)=>{
-    if(!empFiltro.length && !eqFiltro.length) return true;
-    const emp = String((m && m.empresa_id) || (eq && eq.empresa_id) || '');
-    return (empFiltro.length && empFiltro.includes(emp)) || (eqFiltro.length && eq && eqFiltro.includes(String(eq.id)));
-  };
-  const prev = _poaPreventivas({});
-  prev.lista = prev.lista.filter(r=>okEq(r.eq));
-  const n = k=>prev.lista.filter(r=>r.nivel===k).length;
-  const ab = _poaAbastecimento({ eqOk: okEq });
-  return `<div class="tv-sec">🛠️ Preventivas <span style="font-weight:500;opacity:.75;font-size:.8em">${n('vencida')} vencida(s) · ${n('vencendo')} vencendo · ${n('atencao')} atenção</span></div>
-    ${_poaPrevHTML(prev, true)}
-    <div class="tv-sec" style="margin-top:18px">⛽ Abastecimento</div>
-    ${_poaAbastHTML(ab, true)}`;
-}
 function _poaFmtL(n){ return (Number(n)||0).toLocaleString('pt-BR')+' L'; }
 function _poaPrevHTML(p, tv){
   const fs = tv ? 1.15 : 1;
@@ -29476,210 +29458,255 @@ function tvEnviarWhatsApp(){
 
 // ── PAINEL PÚBLICO (executado quando a página abre com ?tv=1) ──
 async function tvPainelIniciar(params){
-  const tenant = params.get('t') || _SB_TENANT;
   const statusFiltro = (params.get('st') || 'aberta,pre_os').split(',').map(s=>s.trim()).filter(Boolean);
   const empFiltro = (params.get('emp') || '').split(',').map(s=>s.trim()).filter(Boolean);
   const eqFiltro  = (params.get('eq')  || '').split(',').map(s=>s.trim()).filter(Boolean);
-  const titulo = params.get('tt') || 'Oficina — Ordens de Serviço';
+  const ttParam = (params.get('tt') || '').trim();
+  const titulo = (!ttParam || ttParam === 'Oficina — Ordens de Serviço') ? 'Painel da oficina' : ttParam;
 
-  // Monta o container de tela cheia
-  let host = document.getElementById('tvHost');
-  if(!host){
-    host = document.createElement('div');
-    host.id = 'tvHost';
-    document.body.appendChild(host);
+  // Fonte do painel (IBM Plex: técnica, legível de longe, números tabulares)
+  if(!document.getElementById('tvFonte')){
+    const lk = document.createElement('link');
+    lk.id = 'tvFonte'; lk.rel = 'stylesheet';
+    lk.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap';
+    document.head.appendChild(lk);
   }
+
+  let host = document.getElementById('tvHost');
+  if(!host){ host = document.createElement('div'); host.id = 'tvHost'; document.body.appendChild(host); }
   host.innerHTML = `
     <style>
-      #tvHost{position:fixed;inset:0;background:#0b1220;color:#e8eef7;z-index:100000;
-        font-family:'Segoe UI',system-ui,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+      #tvHost{--fundo:#E4E8EC;--painel:#FFFFFF;--tinta:#1B2430;--tinta2:#5A6573;--linha:#D5DBE1;--zebra:#F5F7F9;
+        --aco:#1D4F7A;--verm:#A3261C;--ambar:#A86A12;--verde:#2E7048;
+        position:fixed;inset:0;z-index:100000;background:var(--fundo);color:var(--tinta);
+        font-family:'IBM Plex Sans',system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums;
+        display:flex;flex-direction:column;overflow:hidden;font-size:clamp(13px,1.02vw,22px)}
       #tvHost *{box-sizing:border-box}
-      .tv-top{display:flex;justify-content:space-between;align-items:center;padding:20px 32px;
-        background:linear-gradient(90deg,#0f4c81,#1d4ed8);box-shadow:0 2px 12px rgba(0,0,0,.4)}
-      .tv-title{font-size:2.2vw;font-weight:800;letter-spacing:.5px}
-      .tv-clock{font-size:1.6vw;font-weight:700;text-align:right;line-height:1.2}
-      .tv-clock small{display:block;font-size:.9vw;font-weight:500;opacity:.8}
-      .tv-body{flex:1;overflow:hidden;padding:18px 24px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
-      .tv-body.sem-lado{grid-template-columns:1fr}
-      #tvSide{--card:#151f33;--text:#e8eef7;--text2:#a9b8d0;--text3:#6b7d99;--border:#22304a;color:#e8eef7;overflow:hidden;max-height:100%}
-      #tvSide:empty{display:none}
-      .tv-sec{font-size:1.25vw;font-weight:800;margin:4px 0 10px;color:#fff}
-      .tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
-      .tv-card{background:#151f33;border-radius:14px;padding:16px 18px;border-left:6px solid #2b7fff;
-        box-shadow:0 4px 14px rgba(0,0,0,.35)}
-      .tv-card.st-aberta{border-left-color:#f59e0b}
-      .tv-card.st-pre_os{border-left-color:#3b82f6}
-      .tv-card.st-concluida{border-left-color:#22c55e}
-      .tv-card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
-      .tv-num{font-size:1.3vw;font-weight:800;color:#fff}
-      .tv-badge{font-size:.85vw;font-weight:800;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
-      .tv-badge.aberta{background:#f59e0b;color:#1a1200}
-      .tv-badge.pre_os{background:#3b82f6;color:#00122e}
-      .tv-badge.concluida{background:#22c55e;color:#00200c}
-      .tv-eq{font-size:1.25vw;font-weight:700;color:#dbe7ff;margin-bottom:6px}
-      .tv-desc{font-size:1vw;color:#a9b8d0;line-height:1.35;max-height:3.6em;overflow:hidden}
-      .tv-meta{display:flex;justify-content:space-between;margin-top:10px;font-size:.9vw;color:#8296b3}
-      .tv-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#5a6b85}
-      .tv-empty i{font-size:5vw;margin-bottom:16px;opacity:.4}
-      .tv-empty p{font-size:1.6vw}
-      .tv-foot{padding:8px 24px;background:#0a1019;font-size:.8vw;color:#5a6b85;display:flex;justify-content:space-between}
-      .tv-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:6px;animation:tvpulse 1.6s infinite}
-      @keyframes tvpulse{0%,100%{opacity:1}50%{opacity:.3}}
-
-      /* ── VERSÃO MOBILE (celular/tablet estreito) ── */
-      @media (max-width: 768px){
-        #tvHost{overflow-y:auto}
-        .tv-top{padding:14px 16px;flex-wrap:wrap;gap:6px}
-        .tv-title{font-size:19px;line-height:1.25;flex:1 1 100%}
-        .tv-clock{font-size:14px;text-align:left}
-        .tv-clock small{font-size:11px}
-        .tv-body{padding:12px;overflow:visible;grid-template-columns:1fr}
-        .tv-sec{font-size:17px}
-        .tv-grid{grid-template-columns:1fr;gap:12px}
-        .tv-card{padding:14px}
-        .tv-num{font-size:16px}
-        .tv-badge{font-size:11px;padding:3px 9px}
-        .tv-eq{font-size:15px}
-        .tv-desc{font-size:13px;max-height:none}
-        .tv-meta{font-size:12px;flex-wrap:wrap}
-        .tv-empty i{font-size:48px}
-        .tv-empty p{font-size:16px}
-        .tv-foot{padding:8px 14px;font-size:11px;flex-direction:column;gap:4px;text-align:center}
+      .tvh-top{display:flex;justify-content:space-between;align-items:flex-end;padding:1.1em 1.6em .9em;background:var(--painel);border-bottom:4px solid var(--aco)}
+      .tvh-titulo{font-size:2.15em;font-weight:700;letter-spacing:-.01em;line-height:1.05}
+      .tvh-sub{color:var(--tinta2);font-size:1em;margin-top:.3em}
+      .tvh-relogio{text-align:right}
+      .tvh-hora{font-size:2.6em;font-weight:600;line-height:1}
+      .tvh-data{color:var(--tinta2);margin-top:.25em}
+      .tvh-kpis{display:grid;grid-template-columns:repeat(5,1fr);background:var(--painel);border-bottom:1px solid var(--linha)}
+      .tvh-kpi{padding:.75em 1.6em .8em;border-right:1px solid var(--linha)}
+      .tvh-kpi:last-child{border-right:0}
+      .tvh-kpi b{display:block;font-size:2.3em;font-weight:600;line-height:1.05}
+      .tvh-kpi span{color:var(--tinta2)}
+      .tvh-kpi.alerta b{color:var(--verm)} .tvh-kpi.aviso b{color:var(--ambar)}
+      .tvh-corpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:1.2em;padding:1.2em 1.6em}
+      .tvh-col{min-height:0;display:flex;flex-direction:column;gap:1.2em}
+      .tvh-painel{background:var(--painel);border:1px solid var(--linha);display:flex;flex-direction:column;min-height:0}
+      .tvh-painel.cresce{flex:1}
+      .tvh-painel.ajusta{flex:0 1 auto;max-height:52%}
+      .tvh-ptit{display:flex;justify-content:space-between;align-items:baseline;padding:.75em 1em .6em;border-bottom:2px solid var(--tinta)}
+      .tvh-ptit h2{margin:0;font-size:1.3em;font-weight:700}
+      .tvh-ptit small{color:var(--tinta2);font-size:.95em}
+      .tvh-tab{flex:1;min-height:0;overflow:hidden}
+      .tvh-tab table{width:100%;border-collapse:collapse}
+      #tvHost .tvh-tab th{font-family:'IBM Plex Sans Condensed',sans-serif;font-weight:600;font-size:.92em;color:var(--tinta2);text-align:left;
+        text-transform:none;letter-spacing:0;background:transparent;padding:.5em 1em;border:0;border-bottom:1px solid var(--linha);white-space:nowrap}
+      #tvHost .tvh-tab td{font-size:1em;color:var(--tinta);padding:.5em 1em;border:0;border-bottom:1px solid var(--linha);vertical-align:middle;background:transparent}
+      #tvHost .tvh-tab tbody tr:hover td{background:inherit}
+      #tvHost .tvh-tab thead{background:var(--painel)!important;border-bottom:0}
+      #tvHost .tvh-tab tbody tr:nth-child(even) td{background:var(--zebra)}
+      .tvh-tab td.num,.tvh-tab th.num{text-align:right}
+      #tvHost .tvh-tab td.desc{max-width:0;width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #tvHost .tvh-tab .s-verm{color:var(--verm)} #tvHost .tvh-tab .s-ambar{color:var(--ambar)} #tvHost .tvh-tab .s-verde{color:var(--verde)} #tvHost .tvh-tab .s-aco{color:var(--aco)} #tvHost .tvh-tab .s-neutro{color:var(--tinta2)}
+      .tvh-placa{display:inline-block;min-width:6.4em;text-align:center;background:#fff;border:2px solid var(--tinta);border-radius:5px;
+        font-family:'IBM Plex Sans Condensed',sans-serif;font-weight:700;font-size:1.08em;letter-spacing:.08em;line-height:1.15;padding:.32em .45em .12em;
+        position:relative;overflow:hidden}
+      .tvh-placa::before{content:'';position:absolute;left:0;right:0;top:0;height:.3em;background:#1F4FA8}
+      .tvh-mod{display:block;color:var(--tinta2);font-size:.82em;margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:14em}
+      .tvh-sit{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap;font-weight:600}
+      .tvh-sit::before{content:'';width:.65em;height:.65em;background:currentColor;flex:none}
+      .s-verm{color:var(--verm)} .s-ambar{color:var(--ambar)} .s-verde{color:var(--verde)} .s-aco{color:var(--aco)} .s-neutro{color:var(--tinta2)}
+      .tvh-mais{padding:.55em 1em;color:var(--tinta2);border-top:1px solid var(--linha);display:none}
+      .tvh-vazio{padding:1.4em 1em;color:var(--tinta2)}
+      .tvh-resumo{display:flex;gap:2em;padding:.7em 1em;border-bottom:1px solid var(--linha)}
+      .tvh-resumo div b{font-size:1.5em;font-weight:600;display:block;line-height:1.1}
+      .tvh-resumo div span{color:var(--tinta2)}
+      .tvh-rod{display:flex;justify-content:space-between;padding:.55em 1.6em;color:var(--tinta2);background:var(--painel);border-top:1px solid var(--linha);font-size:.9em}
+      @media (max-width: 900px){
+        #tvHost{overflow-y:auto;font-size:14px}
+        .tvh-top{flex-wrap:wrap;gap:.6em;align-items:flex-start}
+        .tvh-relogio{text-align:left}
+        .tvh-kpis{grid-template-columns:repeat(2,1fr)}
+        .tvh-kpi{border-bottom:1px solid var(--linha)}
+        #tvHost{display:block}
+        .tvh-corpo{display:block;padding:1em}
+        .tvh-col{display:block}
+        .tvh-painel,.tvh-painel.ajusta{max-height:none;margin-bottom:1em}
+        .tvh-tab{overflow-x:auto;overflow-y:visible}
+        .tvh-resumo{gap:1.2em}
+        .tvh-rod{flex-direction:column;gap:.3em}
+        .tvh-tab td.desc{display:none} .tvh-tab th.desc{display:none}
       }
     </style>
-    <div class="tv-top">
-      <div class="tv-title">🔧 ${esc(titulo)}</div>
-      <div class="tv-clock"><span id="tvClock">--:--</span><small id="tvDate"></small></div>
-    </div>
-    <div class="tv-body sem-lado" id="tvBody"><div id="tvGrid" class="tv-grid"></div><div id="tvSide"></div></div>
-    <div class="tv-foot">
-      <span><span class="tv-dot"></span>Atualização automática a cada 60s</span>
-      <span id="tvStatus">Carregando…</span>
-    </div>`;
+    <header class="tvh-top">
+      <div><div class="tvh-titulo">${esc(titulo)}</div><div class="tvh-sub">Ordens de serviço, preventivas e abastecimento</div></div>
+      <div class="tvh-relogio"><div class="tvh-hora" id="tvClock">--:--</div><div class="tvh-data" id="tvDate"></div></div>
+    </header>
+    <section class="tvh-kpis" id="tvKpis"></section>
+    <main class="tvh-corpo">
+      <div class="tvh-col">
+        <section class="tvh-painel cresce"><div class="tvh-ptit"><h2>Ordens de serviço</h2><small id="tvOsQtd"></small></div>
+          <div class="tvh-tab" id="tvOsTab"></div><div class="tvh-mais" id="tvOsMais"></div></section>
+      </div>
+      <div class="tvh-col" id="tvSide"></div>
+    </main>
+    <footer class="tvh-rod"><span id="tvStatus">Carregando…</span><span>FrotaManager</span></footer>`;
 
   function tick(){
     const now = new Date();
     const c = document.getElementById('tvClock'); if(c) c.textContent = now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-    const d = document.getElementById('tvDate'); if(d) d.textContent = now.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+    const d = document.getElementById('tvDate'); if(d){ const t = now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}); d.textContent = t.charAt(0).toUpperCase()+t.slice(1); }
   }
   tick(); setInterval(tick, 30000);
 
   async function carregar(){
     try{
-      // Equipamentos (para descrição placa/modelo) e OS
       // Dados vêm de uma função segura que valida o código do link (?k=)
       const _tvRes = await _sb.rpc('pub_tv_os', { p_token: params.get('k') || '' });
       if(_tvRes.error){ if(_fmErroDeLink(_tvRes.error)){ _fmLinkErroPublico(_tvRes.error); return; } throw _tvRes.error; }
-      const eqR = { data: (_tvRes.data && _tvRes.data.equipamentos) || [] };
-      const osR = { data: (_tvRes.data && _tvRes.data.ordens_servico) || [] };
-      // preventivas e abastecimento (mesma análise do Painel da Oficina)
-      try{
-        db.equipamentos = eqR.data;
-        db.ordens_servico = osR.data;
-        db.planos_manutencao = (_tvRes.data && _tvRes.data.planos_manutencao) || [];
-        db.movimentos_combustivel = (_tvRes.data && _tvRes.data.movimentos_combustivel) || [];
-        const _side = document.getElementById('tvSide'), _body = document.getElementById('tvBody');
-        const _html = (typeof _tvExtrasHTML==='function') ? _tvExtrasHTML(empFiltro, eqFiltro) : '';
-        if(_side) _side.innerHTML = _html;
-        if(_body) _body.classList.toggle('sem-lado', !_html);
-      }catch(e){ console.warn('[TV] preventivas/abastecimento:', e && e.message); }
-      const eqs = eqR.data || [];
-      const eqMap = {}; eqs.forEach(e=> eqMap[String(e.id)] = e);
-
-      // ── Classificação idêntica à do app (não pode divergir do sistema) ──
-      const _norm = v => String(v==null?'':v).toLowerCase().trim();
-      const _isExcl = o => !!(o && (o.excluido===true || o.excluido==='true' || o.excluido===1 || o.excluido==='1'));
-      const _isPre = o => {
-        const a=_norm(o.tipo_abertura), st=_norm(o.status), tp=_norm(o.tipo);
-        return a==='pre-os'||a==='pre_os'||st==='pre_os'||tp==='pré-os'||tp==='pre-os'||tp==='pre_os';
-      };
-      const _isConcl = o => ['concluida','concluída','encerrada'].includes(_norm(o.status));
-      const _isCanc  = o => _norm(o.status)==='cancelada';
-      // Categoria normalizada usada para filtro e para o rótulo do card
-      const _categoria = o => {
-        if(_isCanc(o)) return 'cancelada';
-        if(_isConcl(o)) return 'concluida';
-        if(_isPre(o)) return 'pre_os';            // pré-OS ainda não concluída
-        const st=_norm(o.status);
-        if(st==='aberta'||st==='em_andamento'||st==='oficina_externa') return 'aberta';
-        return st || 'aberta';
+      const dados = _tvRes.data || {};
+      db.equipamentos = dados.equipamentos || [];
+      db.ordens_servico = dados.ordens_servico || [];
+      db.planos_manutencao = dados.planos_manutencao || [];
+      db.movimentos_combustivel = dados.movimentos_combustivel || [];
+      const eqMap = {}; db.equipamentos.forEach(e=> eqMap[String(e.id)] = e);
+      const okEq = (eq, m)=>{
+        if(!empFiltro.length && !eqFiltro.length) return true;
+        const emp = String((m && m.empresa_id) || (eq && eq.empresa_id) || '');
+        return (empFiltro.length && empFiltro.includes(emp)) || (eqFiltro.length && eq && eqFiltro.includes(String(eq.id)));
       };
 
-      // Remove QUALQUER registro apagado (soft-delete) — blindagem principal do bug 0107.
-      let os = (osR.data || []).filter(o=> o && !_isExcl(o));
-      // Anexa a categoria calculada a cada OS
-      os.forEach(o=>{ o._cat = _categoria(o); });
+      const os = _tvListaOS(db.ordens_servico, eqMap, statusFiltro, okEq, today());
+      const prev = _poaPreventivas({}); prev.lista = prev.lista.filter(r=>okEq(r.eq));
+      const ab = _poaAbastecimento({ eqOk: okEq });
 
-      // Filtro de status (usa a categoria calculada, igual ao app)
-      if(statusFiltro.length) os = os.filter(o=> statusFiltro.includes(o._cat));
-
-      // Filtro empresa/equipamento (OR): se nada selecionado, mostra tudo
-      if(empFiltro.length || eqFiltro.length){
-        os = os.filter(o=>{
-          const eq = eqMap[String(o.equipamento_id)];
-          const empId = String(o.empresa_id || (eq && eq.empresa_id) || '');
-          const okEmp = empFiltro.length && empFiltro.includes(empId);
-          const okEq  = eqFiltro.length && eqFiltro.includes(String(o.equipamento_id));
-          return okEmp || okEq;
-        });
-      }
-
-      // Ordena: abertas primeiro, depois pré-os, depois por data de abertura desc
-      const ordem = { aberta:0, pre_os:1, concluida:2, cancelada:3 };
-      os.sort((a,b)=>{
-        const oa = ordem[a._cat]??9, ob = ordem[b._cat]??9;
-        if(oa!==ob) return oa-ob;
-        return String(b.data_abertura||'').localeCompare(String(a.data_abertura||''));
-      });
-
-      const grid = document.getElementById('tvGrid');
-      const stCount = os.length;
-      const stLblMap = { aberta:'Aberta', pre_os:'Pré-OS', concluida:'Concluída', cancelada:'Cancelada' };
-      const fmtD = d=>{ if(!d) return '—'; try{ return new Date(d+'T12:00:00').toLocaleDateString('pt-BR'); }catch(e){ return d; } };
-
-      if(stCount === 0){
-        grid.innerHTML = `<div class="tv-empty"><i class="fas fa-clipboard-check"></i><p>Nenhuma OS no momento</p></div>`;
-      } else {
-        grid.innerHTML = os.map(o=>{
-          const eq = eqMap[String(o.equipamento_id)];
-          const eqTxt = eq ? `${eq.placa||''} ${eq.modelo||''}`.trim() : 'Equipamento —';
-          const st = o._cat||'';
-          const urg = (o.urgencia||'').toLowerCase();
-          const urgTag = (urg==='alta'||urg==='urgente'||urg==='critica') ? ` <span style="color:#ff6b6b">⚠️ ${esc(o.urgencia)}</span>` : '';
-          const hoje = new Date().toISOString().slice(0,10);
-          const atrasada = o.data_previsao && st!=='concluida' && st!=='cancelada' && o.data_previsao < hoje;
-          const prevHtml = o.data_previsao
-            ? `<span style="${atrasada?'color:#ff6b6b;font-weight:800':''}">🗓️ Previsão: ${fmtD(o.data_previsao)}${atrasada?' ⚠️ ATRASADA':''}</span>`
-            : '';
-          return `<div class="tv-card st-${esc(st)}">
-            <div class="tv-card-head">
-              <span class="tv-num">OS ${esc(o.numero||('#'+o.id))}</span>
-              <span class="tv-badge ${esc(st)}">${esc(stLblMap[st]||st)}</span>
-            </div>
-            <div class="tv-eq">${esc(eqTxt)}</div>
-            <div class="tv-desc">${esc(o.descricao||o.tipo||'Sem descrição')}${urgTag}</div>
-            <div class="tv-meta" style="flex-direction:column;align-items:flex-start;gap:3px">
-              <div style="display:flex;justify-content:space-between;width:100%">
-                <span>📅 Abertura: ${fmtD(o.data_abertura)}</span>
-                <span>${o.oficina?('🔧 '+esc(o.oficina)):''}</span>
-              </div>
-              ${prevHtml ? `<div style="width:100%">${prevHtml}</div>` : ''}
-            </div>
-          </div>`;
-        }).join('');
-      }
+      document.getElementById('tvKpis').innerHTML = _tvKpisHTML(os, prev, ab);
+      document.getElementById('tvOsQtd').textContent = os.length === 1 ? '1 em aberto' : `${os.length} em aberto`;
+      document.getElementById('tvOsTab').innerHTML = _tvTabelaOS(os);
+      document.getElementById('tvSide').innerHTML = _tvLadoHTML(prev, ab);
+      _tvAjustarLinhas('tvOsTab', 'tvOsMais', 'ordens de serviço');
+      _tvAjustarLinhas('tvPrevTab', 'tvPrevMais', 'preventivas');
+      _tvAjustarLinhas('tvAbTab', 'tvAbMais', 'abastecimentos');
 
       const stEl = document.getElementById('tvStatus');
-      if(stEl) stEl.textContent = `${stCount} OS · atualizado ${new Date().toLocaleTimeString('pt-BR')}`;
+      if(stEl) stEl.textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}. A tela se atualiza a cada minuto.`;
     }catch(err){
       const stEl = document.getElementById('tvStatus');
-      if(stEl) stEl.textContent = 'Erro ao carregar: ' + (err && err.message || err);
-      console.error('[TV] erro ao carregar OS:', err);
+      if(stEl) stEl.textContent = 'Não foi possível atualizar agora. Nova tentativa em 1 minuto.';
+      console.error('[TV] erro ao carregar:', err);
     }
   }
 
   await carregar();
-  setInterval(carregar, 60000); // auto-refresh 60s
+  setInterval(carregar, 60000);
+  window.addEventListener('resize', ()=>{ clearTimeout(window._tvRz); window._tvRz = setTimeout(carregar, 400); });
+}
+
+// ── Painel TV: dados e tabelas (formato formal) ──
+const TV_ST_LBL = { pre_os:'Pré-OS', aberta:'Aberta', em_andamento:'Em andamento', oficina_externa:'Oficina externa', concluida:'Concluída' };
+function _tvListaOS(lista, eqMap, statusFiltro, okEq, hoje){
+  const norm = v=>String(v==null?'':v).toLowerCase().trim();
+  const excl = o=>!!(o && (o.excluido===true || o.excluido==='true' || o.excluido===1 || o.excluido==='1'));
+  const isPre = o=>{ const a=norm(o.tipo_abertura), st=norm(o.status), tp=norm(o.tipo);
+    return a==='pre-os'||a==='pre_os'||st==='pre_os'||tp==='pré-os'||tp==='pre-os'||tp==='pre_os'; };
+  const cat = o=>{
+    const st = norm(o.status);
+    if(st==='cancelada') return 'cancelada';
+    if(['concluida','concluída','encerrada'].includes(st)) return 'concluida';
+    if(isPre(o)) return 'pre_os';
+    return 'aberta';
+  };
+  const det = o=>{ const st = norm(o.status).replace(/\s+/g,'_'); return cat(o)==='aberta' ? (TV_ST_LBL[st] ? st : 'aberta') : cat(o); };
+  return (lista||[]).filter(o=>o && !excl(o))
+    .map(o=>{
+      const eq = eqMap[String(o.equipamento_id)] || null;
+      const ab = String(o.data_abertura||'').slice(0,10), pv = String(o.data_previsao||'').slice(0,10);
+      const c = cat(o);
+      const dias = ab ? Math.max(0, _poaDiasEntre(ab, hoje)) : 0;
+      const atraso = (pv && c!=='concluida') ? Math.max(0, _poaDiasEntre(pv, hoje)) : 0;
+      return { o, eq, cat:c, st:det(o), dias, atraso, abertura:ab, previsao:pv };
+    })
+    .filter(r=>(!statusFiltro.length || statusFiltro.includes(r.cat)) && okEq(r.eq, r.o))
+    .sort((a,b)=> (b.atraso>0)-(a.atraso>0) || b.dias-a.dias || String(b.o.numero||'').localeCompare(String(a.o.numero||'')));
+}
+function _tvPlaca(eq){ return `<span class="tvh-placa">${esc((eq && eq.placa) || '—')}</span>`; }
+function _tvSit(txt, cls){ return `<span class="tvh-sit ${cls}">${esc(txt)}</span>`; }
+function _tvKpisHTML(os, prev, ab){
+  const atras = os.filter(r=>r.atraso>0 || r.dias>7).length;
+  const venc = prev.lista.filter(r=>r.nivel==='vencida').length;
+  const vcdo = prev.lista.filter(r=>r.nivel==='vencendo').length;
+  const k = (val, txt, cls)=>`<div class="tvh-kpi ${cls||''}"><b>${val}</b><span>${txt}</span></div>`;
+  return k(os.length, os.length===1?'ordem de serviço em aberto':'ordens de serviço em aberto')
+    + k(atras, 'atrasadas ou com mais de 7 dias', atras?'alerta':'')
+    + k(venc, venc===1?'preventiva vencida':'preventivas vencidas', venc?'alerta':'')
+    + k(vcdo, 'preventivas vencendo', vcdo?'aviso':'')
+    + k(_poaFmtL(ab.hojeLitros), `abastecidos hoje (${ab.hojeQtd})`);
+}
+function _tvTabelaOS(os){
+  if(!os.length) return `<div class="tvh-vazio">Nenhuma ordem de serviço em aberto.</div>`;
+  const fd = d=>d ? d.slice(8,10)+'/'+d.slice(5,7) : '—';
+  const sitCls = { pre_os:'s-aco', aberta:'s-neutro', em_andamento:'s-ambar', oficina_externa:'s-neutro', concluida:'s-verde' };
+  return `<table><thead><tr><th>OS</th><th>Veículo</th><th class="desc">Serviço</th><th>Situação</th><th class="num">Aberta há</th><th>Previsão</th></tr></thead><tbody>${os.map(r=>{
+    const eq = r.eq;
+    const prev = !r.previsao ? '<span class="s-neutro">—</span>'
+      : r.atraso>0 ? _tvSit(`${fd(r.previsao)}, atrasada ${r.atraso} d`, 's-verm') : fd(r.previsao);
+    const diasCls = r.dias>7 ? 's-verm' : r.dias>=3 ? 's-ambar' : '';
+    return `<tr><td><b>${esc(String(r.o.numero||r.o.id))}</b></td>
+      <td>${_tvPlaca(eq)}<span class="tvh-mod">${esc((eq && eq.modelo) || '')}</span></td>
+      <td class="desc">${esc(r.o.descricao || r.o.tipo || '')}</td>
+      <td>${_tvSit(TV_ST_LBL[r.st] || r.st, sitCls[r.st] || 's-neutro')}</td>
+      <td class="num"><b class="${diasCls}">${r.dias} ${r.dias===1?'dia':'dias'}</b></td>
+      <td>${prev}</td></tr>`;}).join('')}</tbody></table>`;
+}
+function _tvLadoHTML(prev, ab){
+  const nivelLbl = { vencida:['Vencida','s-verm'], vencendo:['Vencendo','s-ambar'], atencao:['Atenção','s-aco'] };
+  const prevTab = !prev.lista.length ? `<div class="tvh-vazio">Nenhuma preventiva vencida ou próxima do vencimento.</div>`
+    : `<table><thead><tr><th>Veículo</th><th class="desc">Item</th><th>Situação</th><th>OS</th></tr></thead><tbody>${prev.lista.map(r=>{
+      const item = r.item && r.item.p ? (r.item.p.descricao || r.item.p.codigo || 'Item do plano') : 'Item do plano';
+      const saldo = (r.item && r.item.s && typeof _pcmSaldoTxt==='function') ? _pcmSaldoTxt(r.item.s) : '';
+      const [lbl, cls] = nivelLbl[r.nivel] || [r.nivel, 's-neutro'];
+      return `<tr><td>${_tvPlaca(r.eq)}</td>
+        <td class="desc">${esc(item)}${r.itensCriticos>1?` e mais ${r.itensCriticos-1}`:''}${saldo?`<span class="tvh-mod">Saldo ${esc(saldo)}</span>`:''}</td>
+        <td>${_tvSit(lbl, cls)}</td>
+        <td>${r.os ? esc(String(r.os.numero||'')) : '<span class="s-verm">Sem OS</span>'}</td></tr>`;}).join('')}</tbody></table>`;
+  const fd = d=>d ? d.slice(8,10)+'/'+d.slice(5,7) : '—';
+  const abTab = !ab.ultimos.length ? `<div class="tvh-vazio">Nenhum abastecimento nos últimos 7 dias.</div>`
+    : `<table><thead><tr><th>Veículo</th><th>Data</th><th class="num">Litros</th></tr></thead><tbody>${ab.ultimos.map(({m,eq})=>
+      `<tr><td>${_tvPlaca(eq)}</td><td>${fd(String(m.data||'').slice(0,10))}${m.hora?' às '+esc(String(m.hora).slice(0,5)):''}</td>
+        <td class="num"><b>${(Math.round((Number(m.litros)||0)*10)/10).toLocaleString('pt-BR')}</b></td></tr>`).join('')}
+      ${ab.alertas.map(({eq,t})=>`<tr><td>${_tvPlaca(eq)}</td><td colspan="2" class="s-verm">Consumo de ${(Math.round(t.consumo*100)/100).toLocaleString('pt-BR')} ${esc(t.un)}, o padrão é ${(Math.round(t.padrao*100)/100).toLocaleString('pt-BR')}</td></tr>`).join('')}
+      </tbody></table>`;
+  const nPrev = prev.lista.length;
+  return `<section class="tvh-painel ajusta"><div class="tvh-ptit"><h2>Preventivas</h2><small>${nPrev===1?'1 veículo':nPrev+' veículos'} para programar</small></div>
+      <div class="tvh-tab" id="tvPrevTab">${prevTab}</div><div class="tvh-mais" id="tvPrevMais"></div></section>
+    <section class="tvh-painel cresce"><div class="tvh-ptit"><h2>Abastecimento</h2><small>últimos 7 dias</small></div>
+      <div class="tvh-resumo">
+        <div><b>${_poaFmtL(ab.hojeLitros)}</b><span>hoje</span></div>
+        <div><b>${_poaFmtL(ab.semanaLitros)}</b><span>em 7 dias</span></div>
+        <div><b class="${ab.pendentes?'s-ambar':''}">${ab.pendentes}</b><span>a conferir</span></div>
+      </div>
+      <div class="tvh-tab" id="tvAbTab">${abTab}</div><div class="tvh-mais" id="tvAbMais"></div></section>`;
+}
+// Na TV não há rolagem: mostra as linhas que cabem e avisa quantas ficaram de fora
+function _tvAjustarLinhas(tabId, maisId, nome){
+  const box = document.getElementById(tabId), mais = document.getElementById(maisId);
+  if(!box || !mais) return;
+  mais.style.display = 'none';
+  const linhas = [...box.querySelectorAll('tbody tr')];
+  linhas.forEach(l=>{ l.style.display = ''; });
+  if(window.matchMedia && window.matchMedia('(max-width: 900px)').matches) return;
+  const cabe = ()=>box.scrollHeight <= box.clientHeight + 1;
+  let fora = 0;
+  for(let i = linhas.length - 1; i > 0 && !cabe(); i--){
+    linhas[i].style.display = 'none'; fora++;
+    mais.style.display = 'block';
+    mais.textContent = `Mais ${fora} ${nome} não ${fora===1?'cabe':'cabem'} na tela.`;
+  }
 }
 
 // ══════════════════════════════════════════════════════════════

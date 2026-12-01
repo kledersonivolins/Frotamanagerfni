@@ -85,7 +85,25 @@ assert.match(sqlTv, /'parametros', jsonb_build_object\('km', fm_pub_json\(e\.par
 assert.match(sqlTv, /revoke all on function public\.fm_pub_json\(text\) from public, anon, authenticated;/);
 assert.match(sqlTv, /grant execute on function public\.pub_tv_os\(text\) to anon, authenticated;/);
 const tvb = extrair('tvPainelIniciar');
-assert.match(tvb, /db\.planos_manutencao = \(_tvRes\.data && _tvRes\.data\.planos_manutencao\) \|\| \[\];/);
-assert.match(tvb, /_tvExtrasHTML\(empFiltro, eqFiltro\)/);
-assert.match(extrair('_tvExtrasHTML'), /_poaPreventivas\(\{\}\)/); assert.match(extrair('_tvExtrasHTML'), /_poaAbastecimento\(\{ eqOk: okEq \}\)/);
+assert.match(tvb, /db\.planos_manutencao = dados\.planos_manutencao \|\| \[\];/);
+assert.match(tvb, /_poaPreventivas\(\{\}\)/); assert.match(tvb, /_poaAbastecimento\(\{ eqOk: okEq \}\)/);
+assert.match(tvb, /_tvLadoHTML\(prev, ab\)/); assert.match(tvb, /_tvTabelaOS\(os\)/); assert.match(tvb, /_tvKpisHTML\(os, prev, ab\)/);
+assert.doesNotMatch(tvb, /\.from\(['"`]/, 'TV continua sem acesso direto a tabelas');
+// lista de OS da TV: filtro de status, empresa e atraso
+const tvLista = new Function('_poaDiasEntre', `const TV_ST_LBL = { pre_os:'Pré-OS', aberta:'Aberta', em_andamento:'Em andamento', oficina_externa:'Oficina externa', concluida:'Concluída' };\n${extrair('_tvListaOS')}\nreturn _tvListaOS;`)(
+  (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000));
+const eqM = { 1: { id: 1, empresa_id: 10, placa: 'AAA1A11' }, 2: { id: 2, empresa_id: 20, placa: 'BBB2B22' } };
+const osT = [
+  { id: 1, numero: '0001', equipamento_id: 1, status: 'aberta', data_abertura: '2026-11-30' },
+  { id: 2, numero: '0002', equipamento_id: 2, status: 'em_andamento', data_abertura: '2026-11-20', data_previsao: '2026-11-25' },
+  { id: 3, numero: '0003', equipamento_id: 1, status: 'pre_os', data_abertura: '2026-12-01' },
+  { id: 4, numero: '0004', equipamento_id: 1, status: 'concluida', data_abertura: '2026-11-01' },
+  { id: 5, numero: '0005', equipamento_id: 1, status: 'aberta', excluido: true }];
+const todos = () => true;
+let lt = tvLista(osT, eqM, ['aberta', 'pre_os'], todos, '2026-12-01');
+assert.deepEqual(lt.map(r => r.o.numero), ['0002', '0001', '0003'], 'atrasada primeiro, sem concluída/excluída');
+assert.equal(lt[0].atraso, 6); assert.equal(lt[0].st, 'em_andamento'); assert.equal(lt[0].dias, 11);
+lt = tvLista(osT, eqM, ['aberta', 'pre_os'], (eq) => String(eq && eq.empresa_id) === '10', '2026-12-01');
+assert.deepEqual(lt.map(r => r.o.numero), ['0001', '0003'], 'filtro de empresa');
+assert.match(extrair('_tvAjustarLinhas'), /não \$\{fora===1\?'cabe':'cabem'\} na tela/);
 console.log('links-publicos OK');
