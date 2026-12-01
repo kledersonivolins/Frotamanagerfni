@@ -3738,7 +3738,7 @@ function _realtimeAtualizarTela(table, eventType){
   const tabelaPagina = {
     equipamentos: ['equipamentos','dashboard'],
     chamados: ['chamados','dashboard'],
-    ordens_servico: ['os','dashboard'],
+    ordens_servico: ['os','dashboard','painel_os_abertas'],
     manutencoes: ['manutencao','dashboard'],
     movimentos_combustivel: ['combustivel','dashboard'],
     operacoes: ['operacoes'],
@@ -4378,6 +4378,7 @@ const MENU = [
     { page:'custo_por_placa', icon:'fa-dollar-sign', label:'Custo por Placa', min:'operador' },
     { page:'relatorios_os', icon:'fa-chart-bar', label:'Relatórios de OS', min:'visualizador' },
     { page:'relatorios_remonta', icon:'fa-oil-can', label:'Relatório de Remonta', min:'visualizador' },
+    { page:'painel_os_abertas', icon:'fa-display', label:'Painel de OS Abertas', min:'visualizador' },
     { page:'painel_tv_os', icon:'fa-tv', label:'Painel TV / Compartilhar', min:'operador' },
   ]},
 
@@ -4509,7 +4510,8 @@ function _moduloLiberado(page){
   // Outros níveis: checar modulos_liberados primeiro
   const mods = _getModulosLiberados();
   if(mods !== null){
-    const chave = page==='emprestimos_agenda' ? 'emprestimos_lista' : page;
+    // painel de OS abertas: quem já tem Ordens de Serviço liberado também vê o painel
+    const chave = page==='emprestimos_agenda' ? 'emprestimos_lista' : page==='painel_os_abertas' ? 'os' : page;
     // Formato novo: objeto { page: 'editar'|'visualizar' }
     if(!Array.isArray(mods) && typeof mods === 'object') return page in mods || chave in mods;
     // Formato antigo: array de strings
@@ -5346,6 +5348,7 @@ const PAGE_TITLES = {
   usuarios:'👥 Usuários & Níveis de Acesso', combustivel:'⛽ Movimentos de Combustível',
   manutencao:'🔧 Histórico de Manutenção', agendar_manutencao:'🗓️ Agendar Manutenção', agendamentos_externos:'📅 Agendamentos Externos', operacoes:'⚙️ Controle de Operações',
   os:'📋 Ordens de Serviço', relatorios:'📈 Relatórios Gerenciais',
+  painel_os_abertas:'🖥️ Painel de OS Abertas',
   painel_tv_os:'📺 Painel TV da Oficina / Compartilhar',
   mecanicos:'👷 Cadastro de Mecânicos',
   chamados:'🔔 Chamados de Campo',
@@ -5585,6 +5588,7 @@ var _TODOS_MODULOS = [
   ["manutencao",              "Histórico de Manutenção"],
   ["planos",                  "Planos de Manutenção"],
   ["painel_pcm",              "Painel PCM"],
+  ["painel_os_abertas",       "Painel de OS Abertas"],
   ["lavagem",                 "Lavagem"],
   ["homem_hora",              "Homem-Hora"],
   ["relatorios_manutencao",   "Relatórios de Manutenção"],
@@ -6597,6 +6601,7 @@ const PAGE_FNS = {
   tanque_tv: renderTanqueTV,
   ocorrencias: renderOcorrencias,
   relatorios_ocorrencias: renderRelatoriosOcorrencias,
+  painel_os_abertas: renderPainelOSAbertas,
   painel_tv_os: renderPainelTvOs,
   fornecedores: renderFornecedores
 };
@@ -6604,7 +6609,7 @@ const PAGE_FNS = {
 function _skeletonFor(pg){
   const stat=function(n){return Array(n).fill('<div class="sk-block sk-stat"></div>').join('');};
   const rows=function(n,cls){cls=cls||'sk-row';return Array(n).fill('<div class="sk-block '+cls+'"></div>').join('');};
-  const dashPages=['dashboard','painel_pcm','gestao_master','quadro_operacional','disponibilidade',
+  const dashPages=['dashboard','painel_pcm','painel_os_abertas','gestao_master','quadro_operacional','disponibilidade',
     'dashboard_os','dashboard_combustivel','relatorios','relatorios_os',
     'relatorios_combustivel','relatorios_manutencao','relatorios_financeiro',
     'custos_extras','relatorios_despesas','despesas_dashboard'];
@@ -12002,7 +12007,7 @@ function openModalUsuario(idx=null){
   const _MOD_GRUPOS = [
     { titulo: 'Dashboard', paginas: ['dashboard'] },
     { titulo: 'Equipamentos', paginas: ['equipamentos','modelos','modelos_pneus','mapa_chassi','disponibilidade','pneus','documentos'] },
-    { titulo: 'Manutenção / OS', paginas: ['os','manutencao','planos','painel_pcm','lavagem','homem_hora','relatorios_manutencao','relatorios_os','relatorios_remonta','dashboard_os'] },
+    { titulo: 'Manutenção / OS', paginas: ['os','manutencao','planos','painel_pcm','painel_os_abertas','lavagem','homem_hora','relatorios_manutencao','relatorios_os','relatorios_remonta','dashboard_os'] },
     { titulo: 'Combustível', paginas: ['combustivel','tanque','dashboard_combustivel','relatorios_combustivel'] },
     { titulo: 'Operações', paginas: ['operacoes','quadro_operacional','relatorios_operacoes','checklist_diario','chamados','ocorrencias','relatorios_ocorrencias'] },
     { titulo: 'Almoxarifado', paginas: ['almoxarifado','almox_movimentos','relatorios_almoxarifado'] },
@@ -28937,6 +28942,187 @@ async function ceDeletar(idx){
 // ══════════════════════════════════════════════════════════════
 
 // Status que o painel pode exibir
+// ═══════════════════════════════════════════════
+//  PAINEL DE OS ABERTAS — página no menu + "Modo TV" (tela cheia, atualiza sozinho)
+//  Só para usuário logado (os links públicos de TV ficaram fechados).
+// ═══════════════════════════════════════════════
+const POA_STATUS = {
+  pre_os:          { lbl:'Pré-OS',          cor:'#7e57c2' },
+  aberta:          { lbl:'Aberta',          cor:'#1976d2' },
+  em_andamento:    { lbl:'Em andamento',    cor:'#f57c00' },
+  oficina_externa: { lbl:'Oficina externa', cor:'#6d4c41' }
+};
+const POA_ATUALIZA_MS = 60000;
+function _poaStatus(o){
+  const s = String(o?.status||'').toLowerCase().trim().replace(/\s+/g,'_');
+  if(s==='pre_os' || s==='pre-os' || s==='pré-os') return 'pre_os';
+  return s;
+}
+// dias corridos entre duas datas 'AAAA-MM-DD' (b - a)
+function _poaDiasEntre(a, b){
+  const da = String(a||'').slice(0,10), db_ = String(b||'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(da) || !/^\d{4}-\d{2}-\d{2}$/.test(db_)) return 0;
+  return Math.round((Date.parse(db_+'T12:00:00Z') - Date.parse(da+'T12:00:00Z')) / 86400000);
+}
+function _poaMecanico(o){
+  const direto = String(o?.mecanico_os || o?.responsavel || '').trim();
+  if(direto) return direto;
+  const nomes = [...new Set((db.apontamentos||[]).filter(a=>String(a.os_id)===String(o.id) && a.mecanico_nome).map(a=>String(a.mecanico_nome).trim()))];
+  return nomes.join(', ');
+}
+// semáforo: critico = previsão vencida ou mais de 7 dias aberta; alerta = 3 a 7 dias
+function _poaNivel(r){
+  if(r.atraso > 0 || r.dias > 7) return 'critico';
+  if(r.dias >= 3) return 'alerta';
+  return 'ok';
+}
+function _poaLista(osBase, f, hoje){
+  f = f || {};
+  hoje = hoje || today();
+  const eqs = {}; (db.equipamentos||[]).forEach(e=>{ eqs[String(e.id)] = e; });
+  const emps = {}; (db.empresas||[]).forEach(e=>{ emps[String(e.id)] = e; });
+  return (osBase||[]).filter(o=>{
+      const s = _poaStatus(o);
+      if(!POA_STATUS[s]) return false;
+      if(f.status && f.status.length && !f.status.includes(s)) return false;
+      if(f.empresa){
+        const eid = o.empresa_id || eqs[String(o.equipamento_id)]?.empresa_id;
+        if(String(eid||'') !== String(f.empresa)) return false;
+      }
+      return true;
+    })
+    .map(o=>{
+      const eq = eqs[String(o.equipamento_id)] || {};
+      const empId = o.empresa_id || eq.empresa_id;
+      const r = {
+        os:o, status:_poaStatus(o), numero:String(o.numero||''),
+        placa: eq.placa||'', modelo: eq.modelo||'',
+        empresa: emps[String(empId)]?.nome || eq.empresa || '',
+        mecanico: _poaMecanico(o),
+        abertura: String(o.data_abertura||o.data_entrada||'').slice(0,10),
+        previsao: String(o.data_previsao||'').slice(0,10),
+        descricao: String(o.descricao||'')
+      };
+      r.dias = r.abertura ? Math.max(0, _poaDiasEntre(r.abertura, hoje)) : 0;
+      r.atraso = r.previsao ? Math.max(0, _poaDiasEntre(r.previsao, hoje)) : 0;
+      r.nivel = _poaNivel(r);
+      return r;
+    })
+    .sort((a,b)=> b.dias - a.dias || b.atraso - a.atraso || (Number(b.numero)||0) - (Number(a.numero)||0));
+}
+function _poaFiltro(){
+  return { empresa: window._poaEmpresa || '', status: window._poaStatusSel || [] };
+}
+function _poaCardHTML(r, tv){
+  const st = POA_STATUS[r.status];
+  const cores = { critico:'#c62828', alerta:'#ef8f00', ok:'#2e7d32' };
+  const cor = cores[r.nivel];
+  const fs = tv ? 1.25 : 1;
+  const prev = r.previsao
+    ? (r.atraso>0 ? `<span style="color:#c62828;font-weight:800">⚠ Atrasada ${r.atraso} dia${r.atraso>1?'s':''}</span>` : `Previsão ${fmtDt(r.previsao)}`)
+    : '<span style="color:var(--text3)">Sem previsão</span>';
+  const clique = tv ? '' : ` onclick="poaVerOS('${esc(String(r.os.id))}')" style="cursor:pointer;`;
+  return `<div class="poa-card"${clique?clique:' style="'}border-left:7px solid ${cor};background:var(--card,#fff);border-radius:12px;padding:${12*fs}px ${14*fs}px;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:${4*fs}px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span style="font-weight:900;font-size:${15*fs}px">OS #${esc(r.numero)}</span>
+      <span style="background:${st.cor};color:#fff;border-radius:20px;padding:2px 10px;font-size:${11*fs}px;font-weight:800;white-space:nowrap">${st.lbl}</span>
+    </div>
+    <div style="font-weight:900;font-size:${20*fs}px;letter-spacing:.5px">${esc(r.placa||'—')}</div>
+    <div style="font-size:${12.5*fs}px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.modelo||'')}${r.empresa?' · '+esc(r.empresa):''}</div>
+    ${r.descricao?`<div style="font-size:${12*fs}px;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(r.descricao)}</div>`:''}
+    <div style="font-size:${12.5*fs}px"><i class="fas fa-user-cog" style="color:var(--text3)"></i> ${r.mecanico?esc(r.mecanico):'<span style="color:var(--text3)">Sem mecânico</span>'}</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:2px">
+      <span style="font-size:${12*fs}px">${prev}</span>
+      <span style="text-align:right;line-height:1"><b style="font-size:${26*fs}px;color:${cor}">${r.dias}</b><span style="font-size:${11*fs}px;color:var(--text2)"> dia${r.dias===1?'':'s'}<br>aberta</span></span>
+    </div>
+  </div>`;
+}
+function _poaGradeHTML(lista, tv){
+  if(!lista.length) return `<div class="empty" style="padding:40px"><i class="fas fa-circle-check" style="color:#2e7d32"></i><p>Nenhuma OS aberta 🎉</p></div>`;
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${tv?300:250}px,1fr));gap:${tv?16:12}px">${lista.map(r=>_poaCardHTML(r,tv)).join('')}</div>`;
+}
+function _poaLegendaHTML(lista){
+  const n = k => lista.filter(r=>r.nivel===k).length;
+  return `<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text2);align-items:center">
+    <span><b style="font-size:18px;color:var(--text)">${lista.length}</b> OS abertas</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#2e7d32"></span> até 2 dias (${n('ok')})</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#ef8f00"></span> 3 a 7 dias (${n('alerta')})</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#c62828"></span> mais de 7 dias ou previsão vencida (${n('critico')})</span>
+  </div>`;
+}
+function renderPainelOSAbertas(){
+  const f = _poaFiltro();
+  const lista = _poaLista(_osDaEmpresa(), f);
+  const empresas = (db.empresas||[]).filter(e=>e && e.nome && !e.excluido);
+  const optsEmp = empresas.map(e=>`<option value="${e.id}" ${String(f.empresa)===String(e.id)?'selected':''}>${esc(e.nome)}</option>`).join('');
+  const chips = Object.entries(POA_STATUS).map(([k,s])=>{
+    const on = !f.status.length || f.status.includes(k);
+    return `<button class="btn btn-sm ${on?'':'btn-o'}" style="${on?`background:${s.cor};color:#fff;border-color:${s.cor}`:''}" onclick="poaToggleStatus('${k}')">${s.lbl}</button>`;
+  }).join('');
+  return `
+  <div class="card">
+    <div class="frow" style="align-items:end">
+      <div class="fg"><label>Empresa</label><select class="fs" onchange="window._poaEmpresa=this.value;loadPage('painel_os_abertas')"><option value="">Todas</option>${optsEmp}</select></div>
+      <div class="fg"><label>Status</label><div style="display:flex;gap:4px;flex-wrap:wrap">${chips}</div></div>
+      <div class="row10"><button class="btn btn-p" onclick="poaModoTV()"><i class="fas fa-tv"></i> Modo TV</button></div>
+    </div>
+    <div style="margin-top:10px">${_poaLegendaHTML(lista)}</div>
+  </div>
+  <div class="card">${_poaGradeHTML(lista,false)}</div>`;
+}
+function poaToggleStatus(k){
+  let sel = (window._poaStatusSel||[]).slice();
+  if(!sel.length) sel = Object.keys(POA_STATUS);
+  sel = sel.includes(k) ? sel.filter(x=>x!==k) : sel.concat(k);
+  if(sel.length===Object.keys(POA_STATUS).length) sel = [];
+  window._poaStatusSel = sel;
+  loadPage('painel_os_abertas');
+}
+function poaVerOS(id){
+  const i = (db.ordens_servico||[]).findIndex(o=>String(o.id)===String(id));
+  if(i>=0 && typeof verOS==='function') verOS(i);
+}
+// ── Modo TV: sobreposição em tela cheia, relógio e atualização automática ──
+function _poaTVConteudo(){
+  const lista = _poaLista(_osDaEmpresa(), _poaFiltro());
+  const emp = window._poaEmpresa ? ((db.empresas||[]).find(e=>String(e.id)===String(window._poaEmpresa))?.nome||'') : '';
+  const agora = new Date();
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap;padding-right:90px">
+      <div><div style="font-size:30px;font-weight:900">🔧 OS em aberto${emp?' — '+esc(emp):''}</div>${_poaLegendaHTML(lista)}</div>
+      <div style="text-align:right"><div style="font-size:40px;font-weight:900;line-height:1">${agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
+        <div style="font-size:13px;color:var(--text2)">${agora.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})} · atualiza a cada minuto</div></div>
+    </div>${_poaGradeHTML(lista,true)}`;
+}
+async function _poaTVAtualizar(recarregar){
+  const box = document.getElementById('poaTVConteudo');
+  if(!box) return;
+  if(recarregar && typeof _sbMode!=='undefined' && _sbMode==='supabase' && typeof _sb!=='undefined' && _sb){
+    try{ await _sbCarregarUmaTabela('ordens_servico'); }catch(e){}
+  }
+  if(document.getElementById('poaTVConteudo')) box.innerHTML = _poaTVConteudo();
+}
+function poaModoTV(){
+  poaSairTV();
+  const ov = document.createElement('div');
+  ov.id = 'poaTV';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99990;background:var(--bg,#edeae3);overflow:auto;padding:22px 26px;box-sizing:border-box';
+  ov.innerHTML = `<button onclick="poaSairTV()" title="Sair do modo TV" style="position:fixed;top:14px;right:14px;z-index:2;border:0;border-radius:20px;padding:8px 14px;background:rgba(0,0,0,.55);color:#fff;font-weight:700;cursor:pointer"><i class="fas fa-xmark"></i> Sair</button><div id="poaTVConteudo"></div>`;
+  document.body.appendChild(ov);
+  _poaTVAtualizar(false);
+  window._poaTVTimer = setInterval(()=>_poaTVAtualizar(true), POA_ATUALIZA_MS);
+  window._poaTVTecla = e=>{ if(e.key==='Escape') poaSairTV(); };
+  document.addEventListener('keydown', window._poaTVTecla);
+  try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){}
+  try{ navigator.wakeLock && navigator.wakeLock.request('screen').then(w=>{ window._poaTVWake=w; }).catch(()=>{}); }catch(e){}
+}
+function poaSairTV(){
+  if(window._poaTVTimer){ clearInterval(window._poaTVTimer); window._poaTVTimer=null; }
+  if(window._poaTVTecla){ document.removeEventListener('keydown', window._poaTVTecla); window._poaTVTecla=null; }
+  if(window._poaTVWake){ try{ window._poaTVWake.release(); }catch(e){} window._poaTVWake=null; }
+  const ov = document.getElementById('poaTV'); if(ov) ov.remove();
+  try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }catch(e){}
+}
+
 const _TV_STATUS_OPCOES = [
   { v:'aberta',   lbl:'Abertas' },
   { v:'pre_os',   lbl:'Pré-OS' },
