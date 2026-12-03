@@ -29529,6 +29529,21 @@ async function tvPainelIniciar(params){
       .tvh-resumo div b{font-size:1.5em;font-weight:600;display:block;line-height:1.1}
       .tvh-resumo div span{color:var(--tinta2)}
       .tvh-rod{display:flex;justify-content:space-between;padding:.55em 1.6em;color:var(--tinta2);background:var(--painel);border-top:1px solid var(--linha);font-size:.9em}
+      /* modo compacto: muitas OS — cabeçalho e indicadores baixos para a tabela caber inteira */
+      #tvHost.tvh-denso .tvh-top{padding:.5em 1.6em .45em;align-items:center}
+      #tvHost.tvh-denso .tvh-titulo{font-size:1.5em}
+      #tvHost.tvh-denso .tvh-sub{display:none}
+      #tvHost.tvh-denso .tvh-hora{font-size:1.7em}
+      #tvHost.tvh-denso .tvh-data{display:none}
+      #tvHost.tvh-denso .tvh-kpi{padding:.35em 1.4em .4em;display:flex;align-items:baseline;gap:.45em}
+      #tvHost.tvh-denso .tvh-kpi b{display:inline;font-size:1.55em}
+      #tvHost.tvh-denso .tvh-corpo{padding:.7em 1.2em;gap:.8em}
+      #tvHost.tvh-denso .tvh-ptit{padding:.45em .8em .35em}
+      #tvHost.tvh-denso .tvh-ptit h2{font-size:1.1em}
+      #tvHost.tvh-denso .tvh-rod{padding:.3em 1.6em}
+      #tvHost.tvh-ultra .tvh-veic .tvh-mod{display:none}
+      #tvHost.tvh-ultra .tvh-tab th{padding:.3em .8em}
+      #tvHost.tvh-ultra .tvh-tab td{padding:.16em .7em}
       @media (max-width: 900px){
         #tvHost{overflow-y:auto;font-size:14px}
         .tvh-top{flex-wrap:wrap;gap:.6em;align-items:flex-start}
@@ -29706,10 +29721,19 @@ function _tvAjustarLinhas(tabId, maisId, nome, reduzir){
   linhas.forEach(l=>{ l.style.display = ''; });
   mais.style.display = 'none';
   box.style.fontSize = '';
+  const host = document.getElementById('tvHost');
+  if(reduzir && host) host.classList.remove('tvh-denso', 'tvh-ultra');
   if(window.matchMedia && window.matchMedia('(max-width: 900px)').matches) return;
   const cabe = ()=>box.scrollHeight <= box.clientHeight + 1;
-  // primeiro tenta caber tudo numa tela só, diminuindo a letra até 70% (de 20px vai a 14px numa TV Full HD)
-  if(reduzir){ for(let pct = 95; !cabe() && pct >= 70; pct -= 5) box.style.fontSize = (pct / 100) + 'em'; }
+  // Tenta mostrar TODAS as linhas numa tela só, em etapas:
+  // 1) letra da tabela até 85%; 2) modo compacto (cabeçalho/indicadores baixos) e letra até 62%;
+  // 3) sem o modelo ao lado da placa e linhas mais justas, letra até 55%. Só então pagina.
+  if(reduzir){
+    const encolher = min=>{ for(let pct = 95; !cabe() && pct >= min; pct -= 5) box.style.fontSize = (pct / 100) + 'em'; };
+    encolher(85);
+    if(!cabe() && host){ host.classList.add('tvh-denso'); box.style.fontSize = ''; encolher(62); }
+    if(!cabe() && host){ host.classList.add('tvh-ultra'); box.style.fontSize = ''; encolher(55); }
+  }
   if(cabe() || linhas.length < 2) return;
   // reserva a linha do rodapé e descobre quantas linhas cabem por página
   mais.style.display = 'block'; mais.textContent = 'Página 1 de 1';

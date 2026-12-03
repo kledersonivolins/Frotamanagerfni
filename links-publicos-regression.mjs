@@ -106,5 +106,8 @@ assert.equal(lt[0].atraso, 6); assert.equal(lt[0].st, 'em_andamento'); assert.eq
 lt = tvLista(osT, eqM, ['aberta', 'pre_os'], (eq) => String(eq && eq.empresa_id) === '10', '2026-12-01');
 assert.deepEqual(lt.map(r => r.o.numero), ['0001', '0003'], 'filtro de empresa');
 assert.match(extrair('_tvAjustarLinhas'), /setInterval\(/, 'páginas trocam sozinhas');
+assert.match(extrair('_tvAjustarLinhas'), /host\.classList\.add\('tvh-denso'\)/, 'modo compacto antes de paginar');
+assert.match(extrair('_tvAjustarLinhas'), /host\.classList\.add\('tvh-ultra'\)/);
+assert.match(html, /#tvHost\.tvh-denso \.tvh-kpi\{/);
 assert.match(extrair('_tvAjustarLinhas'), /clearInterval\(window\._tvPagTimer\[tabId\]\)/, 'não acumula timers a cada atualização');
 console.log('links-publicos OK');
