@@ -109,5 +109,8 @@ assert.match(extrair('_tvAjustarLinhas'), /setInterval\(/, 'páginas trocam sozi
 assert.match(extrair('_tvAjustarLinhas'), /host\.classList\.add\('tvh-denso'\)/, 'modo compacto antes de paginar');
 assert.match(extrair('_tvAjustarLinhas'), /host\.classList\.add\('tvh-ultra'\)/);
 assert.match(html, /#tvHost\.tvh-denso \.tvh-kpi\{/);
+assert.match(html, /function _tvRelayout\(\)/); assert.match(html, /document\.fonts\.ready\.then\(\(\)=>_relayoutDepois\(50\)\)/, 'refaz o encaixe quando a fonte carrega');
+assert.match(html, /new ResizeObserver\(/, 'refaz o encaixe quando a tela muda');
+assert.match(extrair('_tvAjustarLinhas'), /if\(reduzir === true && host\)/, 'tabelas laterais não desfazem o modo compacto');
 assert.match(extrair('_tvAjustarLinhas'), /clearInterval\(window\._tvPagTimer\[tabId\]\)/, 'não acumula timers a cada atualização');
 console.log('links-publicos OK');

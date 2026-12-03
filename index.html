@@ -29480,7 +29480,7 @@ async function tvPainelIniciar(params){
         --aco:#1D4F7A;--verm:#A3261C;--ambar:#A86A12;--verde:#2E7048;
         position:fixed;inset:0;z-index:100000;background:var(--fundo);color:var(--tinta);
         font-family:'IBM Plex Sans',system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums;
-        display:flex;flex-direction:column;overflow:hidden;font-size:clamp(13px,1.02vw,22px)}
+        display:flex;flex-direction:column;overflow:hidden;font-size:clamp(15px,1.18vw,26px)}
       #tvHost *{box-sizing:border-box}
       .tvh-top{display:flex;justify-content:space-between;align-items:flex-end;padding:1.1em 1.6em .9em;background:var(--painel);border-bottom:4px solid var(--aco)}
       .tvh-titulo{font-size:2.15em;font-weight:700;letter-spacing:-.01em;line-height:1.05}
@@ -29494,36 +29494,37 @@ async function tvPainelIniciar(params){
       .tvh-kpi b{display:block;font-size:2.3em;font-weight:600;line-height:1.05}
       .tvh-kpi span{color:var(--tinta2)}
       .tvh-kpi.alerta b{color:var(--verm)} .tvh-kpi.aviso b{color:var(--ambar)}
-      .tvh-corpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:1.2em;padding:1.2em 1.6em}
+      .tvh-corpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:1.2em;padding:1.2em 1.6em}
       .tvh-col{min-height:0;display:flex;flex-direction:column;gap:1.2em}
       .tvh-painel{background:var(--painel);border:1px solid var(--linha);display:flex;flex-direction:column;min-height:0}
       .tvh-painel.cresce{flex:1}
       .tvh-painel.ajusta{flex:0 1 auto;max-height:52%}
+      #tvSide{font-size:.88em}
       .tvh-ptit{display:flex;justify-content:space-between;align-items:baseline;padding:.75em 1em .6em;border-bottom:2px solid var(--tinta)}
       .tvh-ptit h2{margin:0;font-size:1.3em;font-weight:700}
       .tvh-ptit small{color:var(--tinta2);font-size:.95em}
       .tvh-tab{flex:1;min-height:0;overflow:hidden}
       #tvHost .tvh-tab table{width:100%;font-size:1em;border-collapse:collapse!important;border-spacing:0!important;border-radius:0!important;background:transparent!important;overflow:visible!important}
-      #tvHost .tvh-tab th{font-family:'IBM Plex Sans Condensed',sans-serif;font-weight:600;font-size:.92em;color:var(--tinta2);text-align:left;
+      #tvHost .tvh-tab th{font-family:'IBM Plex Sans Condensed',sans-serif!important;font-weight:600!important;font-size:.85em!important;color:var(--tinta2)!important;letter-spacing:0!important;text-align:left;
         text-transform:none;letter-spacing:0;background:transparent;padding:.5em 1em;border:0;border-bottom:1px solid var(--linha);white-space:nowrap}
-      #tvHost .tvh-tab td{font-size:1em;color:var(--tinta);padding:.24em .9em;border:0;border-bottom:1px solid var(--linha);vertical-align:middle;background:transparent}
+      #tvHost .tvh-tab td{font-size:1em;color:var(--tinta);padding:.18em .7em;border:0;border-bottom:1px solid var(--linha);vertical-align:middle;background:transparent}
       #tvHost .tvh-tab tbody tr:hover td{background:inherit}
       #tvHost .tvh-tab thead{background:var(--painel)!important;border-bottom:0}
       #tvHost .tvh-tab tbody tr:nth-child(even) td{background:var(--zebra)}
       .tvh-tab td.num,.tvh-tab th.num{text-align:right}
       #tvHost .tvh-tab td.desc{max-width:0;width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       #tvHost .tvh-tab .s-verm{color:var(--verm)} #tvHost .tvh-tab .s-ambar{color:var(--ambar)} #tvHost .tvh-tab .s-verde{color:var(--verde)} #tvHost .tvh-tab .s-aco{color:var(--aco)} #tvHost .tvh-tab .s-neutro{color:var(--tinta2)}
-      .tvh-placa{display:inline-block;min-width:6.4em;text-align:center;background:#fff;border:1.5px solid var(--tinta);border-radius:4px;
-        font-family:'IBM Plex Sans Condensed',sans-serif;font-weight:700;font-size:1.05em;letter-spacing:.08em;line-height:1.05;padding:.22em .45em .1em;
+      .tvh-placa{display:inline-block;min-width:6.4em;text-align:center;background:#fff;border:1.5px solid var(--tinta);border-radius:3px;
+        font-family:'IBM Plex Sans Condensed',sans-serif;font-weight:700;font-size:1em;letter-spacing:.07em;line-height:1;padding:.2em .4em .04em;
         position:relative;overflow:hidden}
-      .tvh-placa::before{content:'';position:absolute;left:0;right:0;top:0;height:.22em;background:#1F4FA8}
+      .tvh-placa::before{content:'';position:absolute;left:0;right:0;top:0;height:.17em;background:#1F4FA8}
       .tvh-mod{display:block;color:var(--tinta2);font-size:.82em;margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:14em}
       .tvh-veic{display:flex;align-items:center;gap:.6em;min-width:0}
       .tvh-veic .tvh-mod{display:inline-block;margin-top:0;max-width:9em}
       .tvh-sit{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap;font-weight:600}
       .tvh-sit::before{content:'';width:.65em;height:.65em;background:currentColor;flex:none}
       .s-verm{color:var(--verm)} .s-ambar{color:var(--ambar)} .s-verde{color:var(--verde)} .s-aco{color:var(--aco)} .s-neutro{color:var(--tinta2)}
-      .tvh-mais{padding:.55em 1em;color:var(--tinta2);border-top:1px solid var(--linha);display:none}
+      .tvh-mais{padding:.35em 1em;color:var(--tinta2);border-top:1px solid var(--linha);display:none;font-size:.85em}
       .tvh-vazio{padding:1.4em 1em;color:var(--tinta2)}
       .tvh-resumo{display:flex;gap:2em;padding:.7em 1em;border-bottom:1px solid var(--linha)}
       .tvh-resumo div b{font-size:1.5em;font-weight:600;display:block;line-height:1.1}
@@ -29535,13 +29536,14 @@ async function tvPainelIniciar(params){
       #tvHost.tvh-denso .tvh-sub{display:none}
       #tvHost.tvh-denso .tvh-hora{font-size:1.7em}
       #tvHost.tvh-denso .tvh-data{display:none}
-      #tvHost.tvh-denso .tvh-kpi{padding:.35em 1.4em .4em;display:flex;align-items:baseline;gap:.45em}
+      #tvHost.tvh-denso .tvh-kpi{padding:.35em 1.2em .4em;display:flex;align-items:baseline;gap:.45em;white-space:nowrap;overflow:hidden}
+      #tvHost.tvh-denso .tvh-kpi span{font-size:.85em;overflow:hidden;text-overflow:ellipsis}
       #tvHost.tvh-denso .tvh-kpi b{display:inline;font-size:1.55em}
       #tvHost.tvh-denso .tvh-corpo{padding:.7em 1.2em;gap:.8em}
       #tvHost.tvh-denso .tvh-ptit{padding:.45em .8em .35em}
       #tvHost.tvh-denso .tvh-ptit h2{font-size:1.1em}
       #tvHost.tvh-denso .tvh-rod{padding:.3em 1.6em}
-      #tvHost.tvh-ultra .tvh-veic .tvh-mod{display:none}
+      #tvHost.tvh-ultra .tvh-veic .tvh-mod,#tvHost.tvh-estreito .tvh-veic .tvh-mod{display:none}
       #tvHost.tvh-ultra .tvh-tab th{padding:.3em .8em}
       #tvHost.tvh-ultra .tvh-tab td{padding:.16em .7em}
       @media (max-width: 900px){
@@ -29606,9 +29608,7 @@ async function tvPainelIniciar(params){
       document.getElementById('tvOsQtd').textContent = os.length === 1 ? '1 em aberto' : `${os.length} em aberto`;
       document.getElementById('tvOsTab').innerHTML = _tvTabelaOS(os);
       document.getElementById('tvSide').innerHTML = _tvLadoHTML(prev, ab);
-      _tvAjustarLinhas('tvOsTab', 'tvOsMais', 'ordens de serviço', true);
-      _tvAjustarLinhas('tvPrevTab', 'tvPrevMais', 'preventivas');
-      _tvAjustarLinhas('tvAbTab', 'tvAbMais', 'abastecimentos');
+      _tvRelayout();
 
       const stEl = document.getElementById('tvStatus');
       if(stEl) stEl.textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}. A tela se atualiza a cada minuto.`;
@@ -29621,7 +29621,20 @@ async function tvPainelIniciar(params){
 
   await carregar();
   setInterval(carregar, 60000);
-  window.addEventListener('resize', ()=>{ clearTimeout(window._tvRz); window._tvRz = setTimeout(carregar, 400); });
+  // Recalcula o encaixe (sem buscar dados de novo) quando a tela ou a fonte mudam:
+  // a medida feita antes da fonte carregar ou da janela maximizar deixava linhas de fora.
+  const _relayoutDepois = ms=>{ clearTimeout(window._tvRz); window._tvRz = setTimeout(_tvRelayout, ms); };
+  window.addEventListener('resize', ()=>_relayoutDepois(250));
+  try{ document.fonts && document.fonts.ready && document.fonts.ready.then(()=>_relayoutDepois(50)); }catch(e){}
+  try{ if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', ()=>_relayoutDepois(50)); }catch(e){}
+  try{
+    if(window.ResizeObserver){
+      let _ultAlt = 0;
+      new ResizeObserver(ents=>{ const h = Math.round(ents[0].contentRect.height); if(Math.abs(h - _ultAlt) > 4){ _ultAlt = h; _relayoutDepois(150); } })
+        .observe(document.getElementById('tvHost'));
+    }
+  }catch(e){}
+  setTimeout(_tvRelayout, 1500); setTimeout(_tvRelayout, 4000);
 }
 
 // ── Painel TV: dados e tabelas (formato formal) ──
@@ -29709,6 +29722,13 @@ function _tvLadoHTML(prev, ab){
       </div>
       <div class="tvh-tab" id="tvAbTab">${abTab}</div><div class="tvh-mais" id="tvAbMais"></div></section>`;
 }
+// Refaz o encaixe das três tabelas com os dados já carregados
+function _tvRelayout(){
+  if(!document.getElementById('tvOsTab')) return;
+  _tvAjustarLinhas('tvOsTab', 'tvOsMais', 'ordens de serviço', true);
+  _tvAjustarLinhas('tvPrevTab', 'tvPrevMais', 'preventivas', 'fonte');
+  _tvAjustarLinhas('tvAbTab', 'tvAbMais', 'abastecimentos', 'fonte');
+}
 // Na TV não há rolagem: o que não cabe vira páginas que trocam sozinhas (todas as linhas aparecem)
 const TV_PAGINA_MS = 15000;
 function _tvAjustarLinhas(tabId, maisId, nome, reduzir){
@@ -29722,14 +29742,15 @@ function _tvAjustarLinhas(tabId, maisId, nome, reduzir){
   mais.style.display = 'none';
   box.style.fontSize = '';
   const host = document.getElementById('tvHost');
-  if(reduzir && host) host.classList.remove('tvh-denso', 'tvh-ultra');
+  if(reduzir === true && host){ host.classList.remove('tvh-denso', 'tvh-ultra'); host.classList.toggle('tvh-estreito', box.clientWidth < 820); }
   if(window.matchMedia && window.matchMedia('(max-width: 900px)').matches) return;
   const cabe = ()=>box.scrollHeight <= box.clientHeight + 1;
   // Tenta mostrar TODAS as linhas numa tela só, em etapas:
   // 1) letra da tabela até 85%; 2) modo compacto (cabeçalho/indicadores baixos) e letra até 62%;
   // 3) sem o modelo ao lado da placa e linhas mais justas, letra até 55%. Só então pagina.
-  if(reduzir){
-    const encolher = min=>{ for(let pct = 95; !cabe() && pct >= min; pct -= 5) box.style.fontSize = (pct / 100) + 'em'; };
+  const encolher = min=>{ for(let pct = 95; !cabe() && pct >= min; pct -= 5) box.style.fontSize = (pct / 100) + 'em'; };
+  if(reduzir === 'fonte') encolher(70);
+  if(reduzir === true){
     encolher(85);
     if(!cabe() && host){ host.classList.add('tvh-denso'); box.style.fontSize = ''; encolher(62); }
     if(!cabe() && host){ host.classList.add('tvh-ultra'); box.style.fontSize = ''; encolher(55); }
@@ -29746,7 +29767,7 @@ function _tvAjustarLinhas(tabId, maisId, nome, reduzir){
     const pag = (window._tvPagIdx[tabId] || 0) % paginas;
     linhas.forEach((l, i)=>{ l.style.display = Math.floor(i / porPagina) === pag ? '' : 'none'; });
     const ini = pag * porPagina + 1, fim = Math.min(linhas.length, (pag + 1) * porPagina);
-    mais.textContent = `Página ${pag + 1} de ${paginas}: ${nome} ${ini} a ${fim} de ${linhas.length}. A página troca a cada ${TV_PAGINA_MS/1000} segundos.`;
+    mais.textContent = `Página ${pag + 1} de ${paginas} (${ini} a ${fim} de ${linhas.length}), troca a cada ${TV_PAGINA_MS/1000} s`;
   };
   mostrar();
   window._tvPagTimer[tabId] = setInterval(()=>{ window._tvPagIdx[tabId] = ((window._tvPagIdx[tabId] || 0) + 1) % paginas; mostrar(); }, TV_PAGINA_MS);
