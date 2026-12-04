@@ -89,6 +89,13 @@ const tvb = extrair('tvPainelIniciar');
 // painel da TV: só OS (preventivas e abastecimento saíram, a pedido), com o logo da Ferro Norte
 assert.doesNotMatch(tvb, /_tvLadoHTML|_poaPreventivas|_poaAbastecimento|id="tvSide"/);
 assert.match(tvb, /_tvTabelaOS\(os\)/); assert.match(tvb, /_tvKpisHTML\(os\)/);
+// sem coluna de previsão; linha clicável abre os detalhes da OS (fecha sozinha)
+assert.doesNotMatch(extrair('_tvTabelaOS'), /Previsão/);
+assert.match(extrair('_tvTabelaOS'), /class="tvh-linha" data-os=/);
+assert.match(tvb, /_tvAbrirOS\(tr\.dataset\.os\)/);
+assert.match(extrair('_tvAbrirOS'), /campo\('Previsão', prev\)/);
+assert.match(extrair('_tvAbrirOS'), /setTimeout\(_tvFecharOS, TV_DET_MS\)/);
+assert.match(extrair('_tvFecharOS'), /clearTimeout\(window\._tvDetTimer\)/);
 assert.match(tvb, /<img class="tvh-logo" src="assets\/logo-fni\.webp"/);
 assert.doesNotMatch(tvb, /\.from\(['"`]/, 'TV continua sem acesso direto a tabelas');
 // lista de OS da TV: filtro de status, empresa e atraso
