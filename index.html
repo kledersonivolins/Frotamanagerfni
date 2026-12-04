@@ -29480,7 +29480,7 @@ async function tvPainelIniciar(params){
         --aco:#1D4F7A;--verm:#A3261C;--ambar:#A86A12;--verde:#2E7048;
         position:fixed;inset:0;z-index:100000;background:var(--fundo);color:var(--tinta);
         font-family:'IBM Plex Sans',system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums;
-        display:flex;flex-direction:column;overflow:hidden;font-size:clamp(15px,1.18vw,26px)}
+        display:flex;flex-direction:column;overflow:hidden;font-size:clamp(14px,1.06vw,23px)}
       #tvHost *{box-sizing:border-box}
       .tvh-top{display:flex;justify-content:space-between;align-items:flex-end;padding:1.1em 1.6em .9em;background:var(--painel);border-bottom:4px solid var(--aco)}
       .tvh-titulo{font-size:2.15em;font-weight:700;letter-spacing:-.01em;line-height:1.05}
@@ -29740,20 +29740,22 @@ function _tvAjustarLinhas(tabId, maisId, nome, reduzir){
   const linhas = [...box.querySelectorAll('tbody tr')];
   linhas.forEach(l=>{ l.style.display = ''; });
   mais.style.display = 'none';
-  box.style.fontSize = '';
+  // tabela das OS um pouco menor que o máximo que caberia (pedido: letra um pouco menor)
+  const escala = reduzir === true ? 0.82 : 1;
+  box.style.fontSize = escala === 1 ? '' : escala + 'em';
   const host = document.getElementById('tvHost');
   if(reduzir === true && host){ host.classList.remove('tvh-denso', 'tvh-ultra'); host.classList.toggle('tvh-estreito', box.clientWidth < 820); }
   if(window.matchMedia && window.matchMedia('(max-width: 900px)').matches) return;
   const cabe = ()=>box.scrollHeight <= box.clientHeight + 1;
   // Tenta mostrar TODAS as linhas numa tela só, em etapas:
-  // 1) letra da tabela até 85%; 2) modo compacto (cabeçalho/indicadores baixos) e letra até 62%;
+  // 1) letra da tabela até 95%; 2) modo compacto (cabeçalho/indicadores baixos) e letra até 62%;
   // 3) sem o modelo ao lado da placa e linhas mais justas, letra até 55%. Só então pagina.
-  const encolher = min=>{ for(let pct = 95; !cabe() && pct >= min; pct -= 5) box.style.fontSize = (pct / 100) + 'em'; };
+  const encolher = min=>{ for(let pct = 95; !cabe() && pct >= min; pct -= 5) box.style.fontSize = (pct * escala / 100).toFixed(3) + 'em'; };
   if(reduzir === 'fonte') encolher(70);
   if(reduzir === true){
-    encolher(85);
-    if(!cabe() && host){ host.classList.add('tvh-denso'); box.style.fontSize = ''; encolher(62); }
-    if(!cabe() && host){ host.classList.add('tvh-ultra'); box.style.fontSize = ''; encolher(55); }
+    encolher(95);
+    if(!cabe() && host){ host.classList.add('tvh-denso'); box.style.fontSize = escala + 'em'; encolher(62); }
+    if(!cabe() && host){ host.classList.add('tvh-ultra'); box.style.fontSize = escala + 'em'; encolher(55); }
   }
   if(cabe() || linhas.length < 2) return;
   // reserva a linha do rodapé e descobre quantas linhas cabem por página
