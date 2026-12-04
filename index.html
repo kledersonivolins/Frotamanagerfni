@@ -29483,6 +29483,9 @@ async function tvPainelIniciar(params){
         display:flex;flex-direction:column;overflow:hidden;font-size:clamp(14px,1.06vw,23px)}
       #tvHost *{box-sizing:border-box}
       .tvh-top{display:flex;justify-content:space-between;align-items:flex-end;padding:1.1em 1.6em .9em;background:var(--painel);border-bottom:4px solid var(--aco)}
+      .tvh-marca{display:flex;align-items:center;gap:1em}
+      .tvh-logo{height:3.1em;width:auto;display:block}
+      #tvHost.tvh-denso .tvh-logo{height:2.6em}
       .tvh-titulo{font-size:2.15em;font-weight:700;letter-spacing:-.01em;line-height:1.05}
       .tvh-sub{color:var(--tinta2);font-size:1em;margin-top:.3em}
       .tvh-relogio{text-align:right}
@@ -29494,7 +29497,7 @@ async function tvPainelIniciar(params){
       .tvh-kpi b{display:block;font-size:2.3em;font-weight:600;line-height:1.05}
       .tvh-kpi span{color:var(--tinta2)}
       .tvh-kpi.alerta b{color:var(--verm)} .tvh-kpi.aviso b{color:var(--ambar)}
-      .tvh-corpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:1.2em;padding:1.2em 1.6em}
+      .tvh-corpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:1.2em;padding:1.2em 1.6em}
       .tvh-col{min-height:0;display:flex;flex-direction:column;gap:1.2em}
       .tvh-painel{background:var(--painel);border:1px solid var(--linha);display:flex;flex-direction:column;min-height:0}
       .tvh-painel.cresce{flex:1}
@@ -29563,7 +29566,8 @@ async function tvPainelIniciar(params){
       }
     </style>
     <header class="tvh-top">
-      <div><div class="tvh-titulo">${esc(titulo)}</div><div class="tvh-sub">Ordens de serviço, preventivas e abastecimento</div></div>
+      <div class="tvh-marca"><img class="tvh-logo" src="assets/logo-fni.webp" alt="Ferro Norte" onerror="this.style.display='none'">
+        <div><div class="tvh-titulo">${esc(titulo)}</div><div class="tvh-sub">Ordens de serviço em aberto</div></div></div>
       <div class="tvh-relogio"><div class="tvh-hora" id="tvClock">--:--</div><div class="tvh-data" id="tvDate"></div></div>
     </header>
     <section class="tvh-kpis" id="tvKpis"></section>
@@ -29572,7 +29576,6 @@ async function tvPainelIniciar(params){
         <section class="tvh-painel cresce"><div class="tvh-ptit"><h2>Ordens de serviço</h2><small id="tvOsQtd"></small></div>
           <div class="tvh-tab" id="tvOsTab"></div><div class="tvh-mais" id="tvOsMais"></div></section>
       </div>
-      <div class="tvh-col" id="tvSide"></div>
     </main>
     <footer class="tvh-rod"><span id="tvStatus">Carregando…</span><span>FrotaManager</span></footer>`;
 
@@ -29601,13 +29604,10 @@ async function tvPainelIniciar(params){
       };
 
       const os = _tvListaOS(db.ordens_servico, eqMap, statusFiltro, okEq, today());
-      const prev = _poaPreventivas({}); prev.lista = prev.lista.filter(r=>okEq(r.eq));
-      const ab = _poaAbastecimento({ eqOk: okEq });
 
-      document.getElementById('tvKpis').innerHTML = _tvKpisHTML(os, prev, ab);
+      document.getElementById('tvKpis').innerHTML = _tvKpisHTML(os);
       document.getElementById('tvOsQtd').textContent = os.length === 1 ? '1 em aberto' : `${os.length} em aberto`;
       document.getElementById('tvOsTab').innerHTML = _tvTabelaOS(os);
-      document.getElementById('tvSide').innerHTML = _tvLadoHTML(prev, ab);
       _tvRelayout();
 
       const stEl = document.getElementById('tvStatus');
@@ -29666,22 +29666,23 @@ function _tvListaOS(lista, eqMap, statusFiltro, okEq, hoje){
 }
 function _tvPlaca(eq){ return `<span class="tvh-placa">${esc((eq && eq.placa) || '—')}</span>`; }
 function _tvSit(txt, cls){ return `<span class="tvh-sit ${cls}">${esc(txt)}</span>`; }
-function _tvKpisHTML(os, prev, ab){
-  const atras = os.filter(r=>r.atraso>0 || r.dias>7).length;
-  const venc = prev.lista.filter(r=>r.nivel==='vencida').length;
-  const vcdo = prev.lista.filter(r=>r.nivel==='vencendo').length;
+function _tvKpisHTML(os){
+  const atras = os.filter(r=>r.atraso>0).length;
+  const velhas = os.filter(r=>r.dias>7).length;
+  const ext = os.filter(r=>r.st==='oficina_externa').length;
+  const pre = os.filter(r=>r.cat==='pre_os').length;
   const k = (val, txt, cls)=>`<div class="tvh-kpi ${cls||''}"><b>${val}</b><span>${txt}</span></div>`;
   return k(os.length, os.length===1?'ordem de serviço em aberto':'ordens de serviço em aberto')
-    + k(atras, 'atrasadas ou com mais de 7 dias', atras?'alerta':'')
-    + k(venc, venc===1?'preventiva vencida':'preventivas vencidas', venc?'alerta':'')
-    + k(vcdo, 'preventivas vencendo', vcdo?'aviso':'')
-    + k(_poaFmtL(ab.hojeLitros), `abastecidos hoje (${ab.hojeQtd})`);
+    + k(atras, 'com previsão vencida', atras?'alerta':'')
+    + k(velhas, 'abertas há mais de 7 dias', velhas?'aviso':'')
+    + k(ext, 'em oficina externa')
+    + k(pre, 'Pré-OS aguardando');
 }
 function _tvTabelaOS(os){
   if(!os.length) return `<div class="tvh-vazio">Nenhuma ordem de serviço em aberto.</div>`;
   const fd = d=>d ? d.slice(8,10)+'/'+d.slice(5,7) : '—';
   const sitCls = { pre_os:'s-aco', aberta:'s-neutro', em_andamento:'s-ambar', oficina_externa:'s-neutro', concluida:'s-verde' };
-  return `<table><thead><tr><th>OS</th><th>Veículo</th><th class="desc">Serviço</th><th>Situação</th><th class="num">Aberta há</th><th>Previsão (atraso)</th></tr></thead><tbody>${os.map(r=>{
+  return `<table><thead><tr><th>OS</th><th>Veículo</th><th class="desc">Serviço</th><th>Situação</th><th>Abertura</th><th class="num">Aberta há</th><th>Previsão (atraso)</th></tr></thead><tbody>${os.map(r=>{
     const eq = r.eq;
     const prev = !r.previsao ? '<span class="s-neutro">—</span>'
       : r.atraso>0 ? _tvSit(`${fd(r.previsao)} (${r.atraso} d)`, 's-verm') : fd(r.previsao);
@@ -29690,6 +29691,7 @@ function _tvTabelaOS(os){
       <td><div class="tvh-veic">${_tvPlaca(eq)}<span class="tvh-mod">${esc((eq && eq.modelo) || '')}</span></div></td>
       <td class="desc">${esc(r.o.descricao || r.o.tipo || '')}</td>
       <td>${_tvSit(TV_ST_LBL[r.st] || r.st, sitCls[r.st] || 's-neutro')}</td>
+      <td style="white-space:nowrap">${fd(r.abertura)}</td>
       <td class="num" style="white-space:nowrap"><b class="${diasCls}">${r.dias} ${r.dias===1?'dia':'dias'}</b></td>
       <td>${prev}</td></tr>`;}).join('')}</tbody></table>`;
 }

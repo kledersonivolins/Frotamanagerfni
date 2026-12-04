@@ -85,9 +85,11 @@ assert.match(sqlTv, /'parametros', jsonb_build_object\('km', fm_pub_json\(e\.par
 assert.match(sqlTv, /revoke all on function public\.fm_pub_json\(text\) from public, anon, authenticated;/);
 assert.match(sqlTv, /grant execute on function public\.pub_tv_os\(text\) to anon, authenticated;/);
 const tvb = extrair('tvPainelIniciar');
-assert.match(tvb, /db\.planos_manutencao = dados\.planos_manutencao \|\| \[\];/);
-assert.match(tvb, /_poaPreventivas\(\{\}\)/); assert.match(tvb, /_poaAbastecimento\(\{ eqOk: okEq \}\)/);
-assert.match(tvb, /_tvLadoHTML\(prev, ab\)/); assert.match(tvb, /_tvTabelaOS\(os\)/); assert.match(tvb, /_tvKpisHTML\(os, prev, ab\)/);
+
+// painel da TV: só OS (preventivas e abastecimento saíram, a pedido), com o logo da Ferro Norte
+assert.doesNotMatch(tvb, /_tvLadoHTML|_poaPreventivas|_poaAbastecimento|id="tvSide"/);
+assert.match(tvb, /_tvTabelaOS\(os\)/); assert.match(tvb, /_tvKpisHTML\(os\)/);
+assert.match(tvb, /<img class="tvh-logo" src="assets\/logo-fni\.webp"/);
 assert.doesNotMatch(tvb, /\.from\(['"`]/, 'TV continua sem acesso direto a tabelas');
 // lista de OS da TV: filtro de status, empresa e atraso
 const tvLista = new Function('_poaDiasEntre', `const TV_ST_LBL = { pre_os:'Pré-OS', aberta:'Aberta', em_andamento:'Em andamento', oficina_externa:'Oficina externa', concluida:'Concluída' };\n${extrair('_tvListaOS')}\nreturn _tvListaOS;`)(
