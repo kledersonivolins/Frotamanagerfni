@@ -105,5 +105,12 @@ assert.deepEqual(lt.map(r => r.o.numero), ['0002', '0001', '0003'], 'atrasada pr
 assert.equal(lt[0].atraso, 6); assert.equal(lt[0].st, 'em_andamento'); assert.equal(lt[0].dias, 11);
 lt = tvLista(osT, eqM, ['aberta', 'pre_os'], (eq) => String(eq && eq.empresa_id) === '10', '2026-12-01');
 assert.deepEqual(lt.map(r => r.o.numero), ['0001', '0003'], 'filtro de empresa');
-assert.match(extrair('_tvAjustarLinhas'), /não \$\{fora===1\?'cabe':'cabem'\} na tela/);
+assert.match(extrair('_tvAjustarLinhas'), /setInterval\(/, 'páginas trocam sozinhas');
+assert.match(extrair('_tvAjustarLinhas'), /host\.classList\.add\('tvh-denso'\)/, 'modo compacto antes de paginar');
+assert.match(extrair('_tvAjustarLinhas'), /host\.classList\.add\('tvh-ultra'\)/);
+assert.match(html, /#tvHost\.tvh-denso \.tvh-kpi\{/);
+assert.match(html, /function _tvRelayout\(\)/); assert.match(html, /document\.fonts\.ready\.then\(\(\)=>_relayoutDepois\(50\)\)/, 'refaz o encaixe quando a fonte carrega');
+assert.match(html, /new ResizeObserver\(/, 'refaz o encaixe quando a tela muda');
+assert.match(extrair('_tvAjustarLinhas'), /if\(reduzir === true && host\)/, 'tabelas laterais não desfazem o modo compacto');
+assert.match(extrair('_tvAjustarLinhas'), /clearInterval\(window\._tvPagTimer\[tabId\]\)/, 'não acumula timers a cada atualização');
 console.log('links-publicos OK');
