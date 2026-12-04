@@ -29527,6 +29527,21 @@ async function tvPainelIniciar(params){
       .tvh-sit{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap;font-weight:600}
       .tvh-sit::before{content:'';width:.65em;height:.65em;background:currentColor;flex:none}
       .s-verm{color:var(--verm)} .s-ambar{color:var(--ambar)} .s-verde{color:var(--verde)} .s-aco{color:var(--aco)} .s-neutro{color:var(--tinta2)}
+      #tvHost .tvh-linha{cursor:pointer}
+      #tvHost .tvh-linha:hover td,#tvHost .tvh-linha:focus td{background:#E7EEF6!important}
+      #tvHost .tvh-linha:focus{outline:2px solid var(--aco);outline-offset:-2px}
+      .tvh-det-fundo{position:absolute;inset:0;background:rgba(27,36,48,.45);display:flex;align-items:center;justify-content:center;z-index:5;padding:2em}
+      .tvh-det{background:var(--painel);width:min(46em,100%);max-height:100%;overflow:auto;border-top:6px solid var(--aco);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+      .tvh-det-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1em;padding:1.1em 1.4em .9em;border-bottom:1px solid var(--linha)}
+      .tvh-det-top h3{margin:0;font-size:1.7em;font-weight:700}
+      .tvh-det-top .tvh-mod{font-size:.95em;max-width:none;margin-top:.3em}
+      .tvh-det-fechar{border:1px solid var(--linha);background:#fff;color:var(--tinta);font:inherit;font-weight:600;padding:.45em 1em;cursor:pointer}
+      .tvh-det-corpo{padding:1em 1.4em 1.3em}
+      .tvh-det-desc{font-size:1.15em;line-height:1.45;margin:0 0 1em;white-space:pre-wrap}
+      .tvh-det dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9em 1.4em;margin:0}
+      .tvh-det dt{color:var(--tinta2);font-size:.85em}
+      .tvh-det dd{margin:.15em 0 0;font-weight:600;font-size:1.05em}
+      .tvh-det-rod{padding:.6em 1.4em;color:var(--tinta2);font-size:.85em;border-top:1px solid var(--linha)}
       .tvh-mais{padding:.35em 1em;color:var(--tinta2);border-top:1px solid var(--linha);display:none;font-size:.85em}
       .tvh-vazio{padding:1.4em 1em;color:var(--tinta2)}
       .tvh-resumo{display:flex;gap:2em;padding:.7em 1em;border-bottom:1px solid var(--linha)}
@@ -29607,7 +29622,11 @@ async function tvPainelIniciar(params){
 
       document.getElementById('tvKpis').innerHTML = _tvKpisHTML(os);
       document.getElementById('tvOsQtd').textContent = os.length === 1 ? '1 em aberto' : `${os.length} em aberto`;
-      document.getElementById('tvOsTab').innerHTML = _tvTabelaOS(os);
+      window._tvOsLista = os;
+      const _tab = document.getElementById('tvOsTab');
+      _tab.innerHTML = _tvTabelaOS(os);
+      _tab.onclick = e=>{ const tr = e.target.closest && e.target.closest('tr[data-os]'); if(tr) _tvAbrirOS(tr.dataset.os); };
+      _tab.onkeydown = e=>{ if(e.key==='Enter'){ const tr = e.target.closest && e.target.closest('tr[data-os]'); if(tr) _tvAbrirOS(tr.dataset.os); } };
       _tvRelayout();
 
       const stEl = document.getElementById('tvStatus');
@@ -29682,18 +29701,15 @@ function _tvTabelaOS(os){
   if(!os.length) return `<div class="tvh-vazio">Nenhuma ordem de serviço em aberto.</div>`;
   const fd = d=>d ? d.slice(8,10)+'/'+d.slice(5,7) : '—';
   const sitCls = { pre_os:'s-aco', aberta:'s-neutro', em_andamento:'s-ambar', oficina_externa:'s-neutro', concluida:'s-verde' };
-  return `<table><thead><tr><th>OS</th><th>Veículo</th><th class="desc">Serviço</th><th>Situação</th><th>Abertura</th><th class="num">Aberta há</th><th>Previsão (atraso)</th></tr></thead><tbody>${os.map(r=>{
+  return `<table><thead><tr><th>OS</th><th>Veículo</th><th class="desc">Serviço</th><th>Situação</th><th>Abertura</th><th class="num">Aberta há</th></tr></thead><tbody>${os.map(r=>{
     const eq = r.eq;
-    const prev = !r.previsao ? '<span class="s-neutro">—</span>'
-      : r.atraso>0 ? _tvSit(`${fd(r.previsao)} (${r.atraso} d)`, 's-verm') : fd(r.previsao);
     const diasCls = r.dias>7 ? 's-verm' : r.dias>=3 ? 's-ambar' : '';
-    return `<tr><td><b>${esc(String(r.o.numero||r.o.id))}</b></td>
+    return `<tr class="tvh-linha" data-os="${esc(String(r.o.id))}" tabindex="0" title="Ver detalhes da OS"><td><b>${esc(String(r.o.numero||r.o.id))}</b></td>
       <td><div class="tvh-veic">${_tvPlaca(eq)}<span class="tvh-mod">${esc((eq && eq.modelo) || '')}</span></div></td>
       <td class="desc">${esc(r.o.descricao || r.o.tipo || '')}</td>
       <td>${_tvSit(TV_ST_LBL[r.st] || r.st, sitCls[r.st] || 's-neutro')}</td>
       <td style="white-space:nowrap">${fd(r.abertura)}</td>
-      <td class="num" style="white-space:nowrap"><b class="${diasCls}">${r.dias} ${r.dias===1?'dia':'dias'}</b></td>
-      <td>${prev}</td></tr>`;}).join('')}</tbody></table>`;
+      <td class="num" style="white-space:nowrap"><b class="${diasCls}">${r.dias} ${r.dias===1?'dia':'dias'}</b></td></tr>`;}).join('')}</tbody></table>`;
 }
 function _tvLadoHTML(prev, ab){
   const nivelLbl = { vencida:['Vencida','s-verm'], vencendo:['Vencendo','s-ambar'], atencao:['Atenção','s-aco'] };
@@ -29723,6 +29739,54 @@ function _tvLadoHTML(prev, ab){
         <div><b class="${ab.pendentes?'s-ambar':''}">${ab.pendentes}</b><span>a conferir</span></div>
       </div>
       <div class="tvh-tab" id="tvAbTab">${abTab}</div><div class="tvh-mais" id="tvAbMais"></div></section>`;
+}
+// Detalhes da OS ao clicar na linha (fecha no botão, fora da janela, Esc ou sozinha em 30 s)
+const TV_DET_MS = 30000;
+function _tvAbrirOS(id){
+  const r = (window._tvOsLista || []).find(x=>String(x.o.id)===String(id));
+  const host = document.getElementById('tvHost');
+  if(!r || !host) return;
+  _tvFecharOS();
+  const o = r.o, eq = r.eq || {};
+  const fdl = d=>d ? d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4) : '—';
+  const sitCls = { pre_os:'s-aco', aberta:'s-neutro', em_andamento:'s-ambar', oficina_externa:'s-neutro', concluida:'s-verde' };
+  const prev = !r.previsao ? 'Sem previsão'
+    : r.atraso>0 ? `<span class="s-verm">${fdl(r.previsao)}, atrasada ${r.atraso} ${r.atraso===1?'dia':'dias'}</span>` : fdl(r.previsao);
+  const campo = (rot, val)=>`<div><dt>${rot}</dt><dd>${val}</dd></div>`;
+  const tipo = [o.tipo, o.tipo_abertura && o.tipo_abertura!=='OS' ? o.tipo_abertura : ''].filter(Boolean).join(' · ');
+  const fundo = document.createElement('div');
+  fundo.className = 'tvh-det-fundo'; fundo.id = 'tvDet';
+  fundo.innerHTML = `<div class="tvh-det" role="dialog" aria-modal="true" aria-label="Detalhes da OS ${esc(String(o.numero||o.id))}">
+    <div class="tvh-det-top">
+      <div><h3>OS ${esc(String(o.numero||o.id))}</h3><div style="display:flex;align-items:center;gap:.7em;margin-top:.5em">${_tvPlaca(eq)}<span class="tvh-mod">${esc([eq.modelo, eq.fabricante].filter(Boolean).join(' · '))}</span></div></div>
+      <button class="tvh-det-fechar" onclick="_tvFecharOS()">Fechar</button>
+    </div>
+    <div class="tvh-det-corpo">
+      <p class="tvh-det-desc">${esc(o.descricao || 'Sem descrição.')}</p>
+      <dl>
+        ${campo('Situação', _tvSit(TV_ST_LBL[r.st] || r.st, sitCls[r.st] || 's-neutro'))}
+        ${campo('Aberta em', fdl(r.abertura))}
+        ${campo('Aberta há', `${r.dias} ${r.dias===1?'dia':'dias'}`)}
+        ${campo('Previsão', prev)}
+        ${campo('Tipo', esc(tipo || '—'))}
+        ${campo('Urgência', esc(o.urgencia || 'Normal'))}
+        ${o.oficina ? campo('Oficina', esc(o.oficina)) : ''}
+        ${eq.empresa ? campo('Empresa', esc(eq.empresa)) : ''}
+      </dl>
+    </div>
+    <div class="tvh-det-rod">Esta janela fecha sozinha em 30 segundos.</div>
+  </div>`;
+  fundo.addEventListener('click', e=>{ if(e.target===fundo) _tvFecharOS(); });
+  host.appendChild(fundo);
+  const bt = fundo.querySelector('.tvh-det-fechar'); if(bt) bt.focus();
+  window._tvDetTecla = e=>{ if(e.key==='Escape') _tvFecharOS(); };
+  document.addEventListener('keydown', window._tvDetTecla);
+  window._tvDetTimer = setTimeout(_tvFecharOS, TV_DET_MS);
+}
+function _tvFecharOS(){
+  const el = document.getElementById('tvDet'); if(el) el.remove();
+  if(window._tvDetTimer){ clearTimeout(window._tvDetTimer); window._tvDetTimer = null; }
+  if(window._tvDetTecla){ document.removeEventListener('keydown', window._tvDetTecla); window._tvDetTecla = null; }
 }
 // Refaz o encaixe das três tabelas com os dados já carregados
 function _tvRelayout(){
