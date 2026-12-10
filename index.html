@@ -29604,9 +29604,10 @@ function _pfComVivo(retrato, vivo){
     for(const t of String(v.id||'').split('-')) if(t.length>=2 && idx[t]) return idx[t];
     return null;
   };
+  const casou=new Map();
   const veiculos=retrato.veiculos.map(v0=>{
     const x=acha(v0); if(!x) return v0;
-    const v=Object.assign({}, v0, {vivo:true});
+    const v=Object.assign({}, v0, {vivo:true}); casou.set(x, v);
     if(Array.isArray(x.os) && x.os.length) v.os=x.os;
     if(x.ab) v.abSis=String(x.ab).slice(0,10);
     const med=+x.med||0, dt=x.dt?String(x.dt).slice(0,10):null;
@@ -29617,8 +29618,19 @@ function _pfComVivo(retrato, vivo){
     }
     return v;
   });
-  return Object.assign({}, retrato, {veiculos, vivo:true});
+  // todas as OS abertas do sistema (inclusive de equipamentos sem ficha), mais antigas primeiro
+  const osLista=[];
+  for(const x of vivo){ if(!x || !Array.isArray(x.os)) continue;
+    for(const o of x.os) if(o && o.n) osLista.push(Object.assign({}, o, {pl:String(x.pl||''), mod:x.mod||'', v:casou.get(x)||null})); }
+  osLista.sort((a,b)=>String(a.dt||'').localeCompare(String(b.dt||'')) || String(a.n).localeCompare(String(b.n)));
+  return Object.assign({}, retrato, {veiculos, vivo:true, osLista});
 }
+const PF_OS_ST = { pre_os:'Pré-OS', aberta:'Aberta', em_andamento:'Em andamento', oficina_externa:'Externa' };
+function _pfOsDoFiltro(retrato, vs, f){
+  const filtrando = !!(f && (f.grupo || f.unidade));
+  return (retrato && retrato.osLista || []).filter(o=>!filtrando || (o.v && vs.indexOf(o.v)>=0));
+}
+function _pfPlacaOs(o){ if(o.v) return _pfPlacaTxt(o.v); const p=o.pl||''; return /^[A-Z]{3}\d/.test(p) && p.length===7 ? p.slice(0,3)+' '+p.slice(3) : p; }
 const PF_OS_NA_OFICINA = ['aberta','em_andamento','oficina_externa'];
 function _pfOsAberta(v){ return (v.os||[]).filter(o=>PF_OS_NA_OFICINA.indexOf(o.st)>=0); }
 function _pfMesFechado(hoje){ const d=new Date(hoje.getFullYear(), hoje.getMonth()-1, 1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
@@ -29644,7 +29656,7 @@ const PF_CSS = `
 .pfp-kpi.k-verm b{color:var(--verm)} .pfp-kpi.k-ouro b{color:var(--ouro)} .pfp-kpi.k-verde b{color:var(--verde)}
 .pfp-grade{display:grid;gap:.9em;margin-top:.9em}
 .pfp-l1{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.pfp-l2{grid-template-columns:minmax(0,.85fr) minmax(0,1fr) minmax(0,1.25fr)}
+.pfp-l2{grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr) minmax(0,1.15fr) minmax(0,.85fr)}
 .pfp-box{border:1px solid var(--linha);padding:.7em .9em .6em;display:flex;flex-direction:column;min-height:0;min-width:0}
 .pfp-bt{display:flex;justify-content:space-between;align-items:baseline;gap:1em;flex-wrap:wrap}
 .pfp-bt h3{font-family:'Source Serif 4',Georgia,serif;font-size:1.55em;font-weight:700;margin:0;line-height:1.15}
@@ -29735,8 +29747,9 @@ function pfPainelHTML(retrato, f, modo){
   const semLanc=vs.filter(v=>v.ultData && _pfDiasDesde(v.ultData,hoje)>PF_DIAS_SEM_LANC).length;
   const comMed=vs.filter(v=>v.ultData).length;
   const ocs=_pfOcorrencias(vs);
-  const naOficina=vs.filter(v=>_pfOsAberta(v).length).length;
-  const preOs=vs.filter(v=>(v.os||[]).some(o=>o.st==='pre_os')).length;
+  const osL=_pfOsDoFiltro(retrato, vs, f);
+  const naOficina=new Set(osL.filter(o=>PF_OS_NA_OFICINA.indexOf(o.st)>=0).map(o=>o.pl)).size;
+  const preOs=osL.filter(o=>o.st==='pre_os').length;
   const grupos=[...new Set(todos.map(v=>v.grupo))].sort();
   const unidades=[...new Set(todos.map(v=>v.unidade||'Indústria'))].sort();
   const mfNome=PF_MES_ABR[+mf.slice(5,7)-1].toUpperCase()+'/'+mf.slice(2,4);
@@ -29763,6 +29776,14 @@ function pfPainelHTML(retrato, f, modo){
   const linhasCompra = compras.map(c=>`<tr><td class="tx ${c.ref==='sem referência'?'mut':''}">${_pfEsc(c.ref)}</td><td class="n pl ${c.vencida?'':''}">${_pfFmt(c.qtd, c.oleo && c.qtd%1 ? 1 : 0)} ${c.oleo?'L':'un'}</td><td class="mut">${_pfEsc(c.placas.slice(0,3).join(', '))}${c.placas.length>3?' +'+(c.placas.length-3):''}</td></tr>`).join('');
   const linhasCusto = (cs.linhas.length? `<tr class="tot" data-fixa="1"><td>TOTAL</td><td class="n">${_pfFmt(cs.tot.pecas)}</td><td class="n">${_pfFmt(cs.tot.serv)}</td><td class="n">${_pfFmt(cs.tot.outros)}</td><td class="n">${_pfFmt(cs.tot.total)}</td></tr>`:'')
     + cs.linhas.map(l=>`<tr><td class="pl">${_pfEsc(_pfPlacaTxt(l.v))}</td><td class="n">${l.pecas?_pfFmt(l.pecas):'—'}</td><td class="n">${l.serv?_pfFmt(l.serv):'—'}</td><td class="n">${l.outros?_pfFmt(l.outros):'—'}</td><td class="n pl">${_pfFmt(l.total)}</td></tr>`).join('');
+  const linhasOs = osL.map(o=>{
+    const d=_pfDiasDesde(o.dt, hoje), ext=o.st==='oficina_externa' || /EXTERNA/i.test(o.of||'');
+    const stTxt = ext && o.st!=='pre_os' ? 'Externa' : (PF_OS_ST[o.st]||o.st);
+    const cor = o.st==='pre_os' ? 'mut' : ext ? 'c-ouro' : '';
+    return `<tr><td class="pl" title="${_pfEsc(o.mod||'')}">${_pfEsc(_pfPlacaOs(o))}</td><td class="n">${_pfEsc(o.n)}</td>
+      <td class="tx" title="${_pfEsc((o.ds||'')+(o.mec?' · '+o.mec:''))}">${_pfEsc(o.ds||o.tp||'—')}</td>
+      <td class="n ${d!=null&&d>7?'c-verm':''}">${d==null?'—':d+' d'}</td><td class="n st ${cor}">${_pfEsc(stTxt)}</td></tr>`;
+  }).join('');
   const linhasOc = ocs.map(o=>`<li><span class="oc"><span class="pl">${_pfEsc(_pfPlacaTxt(o.v))}</span> <span class="mut">${o.m.slice(5,7)}/${o.m.slice(2,4)}</span> — ${_pfEsc(o.t)}</span></li>`).join('');
 
   const semPrev=vs.filter(v=>!v.itens||!v.itens.length).length;
@@ -29788,6 +29809,11 @@ function pfPainelHTML(retrato, f, modo){
       </div>
     </div>
     <div class="pfp-grade pfp-l2">
+      <div class="pfp-box" data-fit="1">
+        <div class="pfp-bt"><h3>OS abertas</h3><span class="pfp-fora" data-fora></span></div>
+        <div class="pfp-nota"><span class="pfp-vivo">●</span> Ao vivo do sistema, mais antigas primeiro · dias desde a abertura (<b>vermelho</b> = mais de 7).</div>
+        <div class="pfp-fit"><table><thead><tr><th>Placa</th><th class="n">OS</th><th>Serviço</th><th class="n">Dias</th><th class="n">Status</th></tr></thead><tbody>${linhasOs||`<tr><td colspan="5" class="mut">${retrato.vivo?'Nenhuma OS aberta.':'Sem dados do sistema.'}</td></tr>`}</tbody></table></div>
+      </div>
       <div class="pfp-box" data-fit="1">
         <div class="pfp-bt"><h3>Compra de óleos e filtros</h3><span class="pfp-fora" data-fora></span></div>
         <div class="pfp-nota">Itens das trocas vencidas e próximas, quantidade da ficha.</div>

@@ -141,6 +141,13 @@ console.log('painel-frota OK');
   assert.equal(absurdo.veiculos[0].atual, v.atual, 'ignora leitura absurda');
   const tv = P.pfPainelHTML(vv, {}, 'tv');
   assert.match(tv, /Na oficina/); assert.match(tv, /sistema ao vivo/);
+  assert.equal(vv.osLista.length, 1, 'lista de OS abertas');
+  assert.match(tv, /OS abertas/); assert.match(tv, /<td class="n">0330<\/td>/);
+  const soSis = P._pfComVivo(base, [{ pl: 'ABC1D23', mod: 'X', os: [{ n: '0400', st: 'pre_os', dt: '2026-12-01', ds: 'TESTE' }] }]);
+  assert.equal(soSis.osLista[0].v, null, 'OS de equipamento sem ficha entra na lista');
+  assert.match(P.pfPainelHTML(soSis, {}, 'tv'), /ABC 1D23[\s\S]*Pré-OS/);
+  const osql = fs.readFileSync(new URL('./supabase/migrations/20261210170000_painel_frota_os_abertas.sql', import.meta.url), 'utf8');
+  assert.match(osql, /revoke all on function public\.painel_frota_vivo\(text\) from public, anon, authenticated/);
   assert.match(html, /const antigo=window\._pfRetratoBruto;/, 'somar pasta usa o retrato sem dados ao vivo');
 }
 console.log('painel-frota vivo OK');
