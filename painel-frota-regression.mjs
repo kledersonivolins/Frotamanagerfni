@@ -33,7 +33,7 @@ assert.ok(ini > 0 && fim > ini, 'bloco do painel da frota');
 const bloco = html.slice(ini, fim);
 const P = new Function(`const window = {};
 ${bloco}
-  return { pfLerFicha, pfMontarRetrato, _pfMesAno, _pfPlaca, _pfGrupo, _pfPreventivas, _pfCompras, _pfAbastecimento, _pfCustos, pfPainelHTML, _pfNomeItem };`)();
+  return { pfLerFicha, pfMontarRetrato, _pfMesAno, _pfPlaca, _pfGrupo, _pfPreventivas, _pfCompras, _pfAbastecimento, _pfCustos, pfPainelHTML, _pfNomeItem, _pfComVivo, _pfPlacaAntiga };`)();
 
 assert.deepEqual(P._pfMesAno('DEZEMBRO 26 F'), { ano: 2026, mes: 12 });
 assert.deepEqual(P._pfMesAno('MAIO F 2026'), { ano: 2026, mes: 5 });
@@ -124,3 +124,23 @@ console.log('painel-frota-regression OK');
   assert.ok(!/\n\s*pfTVIniciar\(_tvParams\);/.test(trecho), 'pfTVIniciar não é chamado direto no sbAutoInit');
 }
 console.log('painel-frota OK');
+
+// ── dados ao vivo do sistema (OS, abastecimentos, KM) ──
+{
+  const vsql = fs.readFileSync(new URL('./supabase/migrations/20261210150000_painel_frota_vivo.sql', import.meta.url), 'utf8');
+  assert.match(vsql, /revoke all on function public\.painel_frota_vivo\(text\) from public, anon, authenticated/, 'função interna fechada');
+  assert.match(vsql, /'vivo', painel_frota_vivo\(p\.tenant\)/, 'painel e TV recebem os dados ao vivo');
+  assert.doesNotMatch(vsql, /\bdelete\s+from\b|\bupdate\s+public\./i, 'só leitura');
+  assert.equal(P._pfPlacaAntiga('OVW3E65'), 'OVW3465', 'placa Mercosul ↔ antiga');
+  const base = P.pfMontarRetrato([v], { fonte: 't' });
+  const vv = P._pfComVivo(base, [{ pl: 'NIL7311', med: (v.atual||0) + 500, dt: '2026-12-09', fonte: 'OS 0330', os: [{ n: '0330', st: 'aberta' }] }]);
+  assert.equal(vv.veiculos[0].atual, (v.atual||0) + 500, 'KM mais recente do sistema');
+  assert.equal(vv.veiculos[0].fonteMed, 'OS 0330');
+  assert.equal(base.veiculos[0].atual, v.atual, 'não altera o retrato das fichas');
+  const absurdo = P._pfComVivo(base, [{ pl: 'NIL7311', med: (v.atual||1) * 10 + 900000, dt: '2026-12-09' }]);
+  assert.equal(absurdo.veiculos[0].atual, v.atual, 'ignora leitura absurda');
+  const tv = P.pfPainelHTML(vv, {}, 'tv');
+  assert.match(tv, /Na oficina/); assert.match(tv, /sistema ao vivo/);
+  assert.match(html, /const antigo=window\._pfRetratoBruto;/, 'somar pasta usa o retrato sem dados ao vivo');
+}
+console.log('painel-frota vivo OK');
