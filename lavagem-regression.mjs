@@ -21,7 +21,7 @@ function extrair(nome) {
 assert.match(html, /\{ page:'lavagem', icon:'fa-soap', label:'Lavagem', min:'operador' \}/, 'menu Manutenção → Lavagem');
 assert.match(html, /lavagem: renderLavagem,/, 'rota da página');
 assert.match(html, /\["lavagem",\s+"Lavagem"\]/, 'aparece na lista de permissões');
-assert.match(html, /paginas: \['os','manutencao','planos','painel_pcm','painel_os_abertas','lavagem',/, 'grupo Manutenção / OS');
+assert.match(html, /paginas: \['os','manutencao','planos','painel_pcm','painel_os_abertas',(?:'painel_frota',)?'lavagem',/, 'grupo Manutenção / OS');
 assert.match(html, /custos_extras: \['centro_custo','lavagem'\]/, 'atualiza a tela quando custos_extras muda');
 // cadastro do equipamento guarda o valor padrão
 assert.match(html, /id="eq_vlav"/);
