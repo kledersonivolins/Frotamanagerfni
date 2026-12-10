@@ -108,6 +108,15 @@ const tela = P.pfPainelHTML(retrato, {}, 'tv');
 for (const t of ['Painel da frota FNI', 'Preventivas', 'Abastecimentos', 'OS abertas', 'Custos por placa', 'Ocorrências nas fichas', 'Lacunas'])
   assert.ok(tela.includes(t), 'seção ' + t);
 assert.ok(!tela.includes('Compra de óleos e filtros'), 'quadro de compra removido');
+{
+  const loja = { ...v, placa: 'ABC1234', rotulo: 'LOJA 01', unidade: 'Lojas', atual: 999999 };
+  const ger = { ...v, placa: 'GER0001', rotulo: 'GERADOR X', grupo: 'Gerador', atual: 999999 };
+  const r2 = P.pfMontarRetrato([v, loja, ger], { fonte: 't' });
+  const t2 = P.pfPainelHTML(r2, {}, 'tv');
+  const prevBox = t2.slice(t2.indexOf('<h3>Preventivas'), t2.indexOf('<h3>Abastecimentos'));
+  assert.match(prevBox, /NIL 7311/, 'fichas feitas entram nas preventivas');
+  assert.ok(!prevBox.includes('LOJA 01') && !prevBox.includes('GERADOR X'), 'lojas/geradores fora das preventivas');
+}
 assert.ok(!tela.includes('Comprar óleo') && !tela.includes('Comprar filtros'), 'indicadores de compra removidos');
 assert.match(tela, /NIL 7311/); assert.match(tela, /PRÓXIMA/);
 assert.match(tela, /pfTVFiltro\('grupo'/, 'filtro de grupo na TV');
