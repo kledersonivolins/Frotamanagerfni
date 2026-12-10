@@ -29353,6 +29353,8 @@ function _pfPlaca(txt){
 }
 function _pfGrupo(nome){
   const s=_pfNorm(nome);
+  if(/CACAMBA|(^|\s)CB-?\s?\d/.test(s)) return 'Caçambas';
+  if(/GERADOR|STEMAC/.test(s)) return 'Gerador';
   if(/RETRO|GUINDASTE|XCMG|JOHN DEERE/.test(s)) return 'Máquinas';
   if(/EMPILHADEIRA|HYSTER|SOCMA|STMA/.test(s)) return 'Empilhadeira';
   if(/CARRETA/.test(s)) return 'Carreta';
@@ -29454,8 +29456,8 @@ function pfLerFicha(wb, nomeArquivo, pasta){
   const ref=fOrd[fOrd.length-1]||null;
   const placa=_pfPlaca(base) || (ref? _pfPlaca(ref.ativo) : '');
   const nomeEq=(ref&&(ref.modelo||ref.equip)) || base;
-  const grupo=_pfGrupo(base+' '+(ref?ref.equip+' '+ref.modelo:''));
-  const horas = grupo==='Empilhadeira' || grupo==='Máquinas';
+  const grupo=_pfGrupo(base+' '+(pasta||'')+' '+(ref?ref.equip+' '+ref.modelo:''));
+  const horas = grupo==='Empilhadeira' || grupo==='Máquinas' || grupo==='Gerador';
   // medição atual e data do último lançamento
   let atual=0, ultData=null;
   for(const f of fOrd){
@@ -29818,21 +29820,22 @@ async function renderPainelFrota(){
   <div class="card" style="padding:12px 14px">
     <div class="row10" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       ${podeAtualizar?`<button class="btn btn-p" onclick="pfEscolherPasta()"><i class="fas fa-folder-open"></i> Atualizar das fichas</button>`:''}
+      ${podeAtualizar&&r&&r.veiculos&&r.veiculos.length?`<button class="btn btn-o" onclick="pfEscolherPasta(true)" title="Soma as fichas de outra pasta (ex.: CAÇAMBAS) às que já estão no painel"><i class="fas fa-folder-plus"></i> Somar outra pasta</button>`:''}
       <button class="btn btn-o" onclick="pfTelaCheia()"><i class="fas fa-tv"></i> Tela cheia</button>
       <button class="btn btn-o" onclick="pfCopiarLinkTV()"><i class="fas fa-link"></i> Link da TV</button>
-      <span style="color:var(--text2);font-size:13px">Escolha a pasta <b>FICHAS FEITAS</b> do OneDrive no computador: o sistema lê as planilhas e atualiza este painel e a TV.${r&&r.criado_por?' Última atualização por '+_pfEsc(r.criado_por)+'.':''}</span>
+      <span style="color:var(--text2);font-size:13px">Escolha a pasta <b>FICHAS FEITAS</b> do OneDrive no computador: o sistema lê as planilhas e atualiza este painel e a TV. Fichas em outra pasta (ex.: <b>CAÇAMBAS</b>): use <b>Somar outra pasta</b>.${r&&r.criado_por?' Última atualização por '+_pfEsc(r.criado_por)+'.':''}</span>
     </div>
   </div>
   <div class="card" style="padding:16px 18px"><div class="pfp pfp-app" id="pfApp">${pfPainelHTML(r, window._pfF, 'app')}</div></div>`;
 }
 function pfFiltro(campo, valor){ window._pfF[campo]=valor; const el=document.getElementById('pfApp'); if(el) el.innerHTML=pfPainelHTML(window._pfRetrato, window._pfF, 'app'); }
-function pfEscolherPasta(){
+function pfEscolherPasta(somar){
   const inp=document.createElement('input');
   inp.type='file'; inp.multiple=true; inp.setAttribute('webkitdirectory',''); inp.setAttribute('directory','');
-  inp.onchange=()=>pfImportarArquivos(inp.files);
+  inp.onchange=()=>pfImportarArquivos(inp.files, !!somar);
   inp.click();
 }
-async function pfImportarArquivos(files){
+async function pfImportarArquivos(files, somar){
   const lista=[...(files||[])].filter(f=>/\.xls[xm]$/i.test(f.name) && !/^~\$/.test(f.name));
   if(!lista.length){ showToast('Nenhuma planilha .xlsx na pasta escolhida','error'); return; }
   if(typeof XLSX==='undefined'){ showToast('O leitor de Excel ainda está carregando. Tente de novo em alguns segundos.','error'); return; }
@@ -29848,8 +29851,13 @@ async function pfImportarArquivos(files){
     }catch(e){ falhas.push(f.name); }
   }
   if(!vs.length){ showToast('Nenhuma ficha reconhecida nessas planilhas','error'); return; }
-  const r=pfMontarRetrato(vs, {fonte:'Pasta das fichas', arquivos:lista.length, falhas:falhas.slice(0,50)});
-  if(!confirm(`Li ${r.veiculos.length} fichas de ${lista.length} planilhas`+(falhas.length?` (${falhas.length} sem formato de ficha)`:'')+`.\n\nSalvar e atualizar o painel e a TV?`)) return;
+  const novos=pfMontarRetrato(vs).veiculos;
+  const antigo=window._pfRetrato;
+  // "Somar outra pasta": mantém as fichas já no painel e troca/acrescenta só as desta pasta
+  const ids=new Set(novos.map(v=>v.id));
+  const mantidos = somar && antigo && Array.isArray(antigo.veiculos) ? antigo.veiculos.filter(v=>!ids.has(v.id)) : [];
+  const r=pfMontarRetrato(mantidos.concat(novos), {fonte:somar?'Pastas das fichas':'Pasta das fichas', arquivos:lista.length+(mantidos.length?(antigo.arquivos||0):0), falhas:falhas.slice(0,50)});
+  if(!confirm(`Li ${novos.length} fichas de ${lista.length} planilhas`+(falhas.length?` (${falhas.length} sem formato de ficha)`:'')+(somar?`, somadas às ${mantidos.length} que já estavam no painel (total ${r.veiculos.length})`:'')+`.\n\nSalvar e atualizar o painel e a TV?`)) return;
   try{
     const { error } = await _sb.rpc('painel_frota_salvar', {p_dados:r, p_origem:'Pasta: '+((lista[0].webkitRelativePath||'').split('/')[0]||'fichas')});
     if(error) throw error;
