@@ -105,8 +105,9 @@ assert.equal(P._pfCustos([v], 2026, '12').linhas.length, 0, 'filtro de mês');
 const retrato = P.pfMontarRetrato([v, { ...v, ultData: '2026-01-01' }], { fonte: 't' });
 assert.equal(retrato.veiculos.length, 1, 'uma ficha por placa (a mais recente)');
 const tela = P.pfPainelHTML(retrato, {}, 'tv');
-for (const t of ['Painel da frota FNI', 'Preventivas', 'Abastecimentos', 'Compra de óleos e filtros', 'Custos por placa', 'Ocorrências nas fichas', 'Lacunas'])
+for (const t of ['Painel da frota FNI', 'Preventivas', 'Abastecimentos', 'OS abertas', 'Custos por placa', 'Ocorrências nas fichas', 'Lacunas'])
   assert.ok(tela.includes(t), 'seção ' + t);
+assert.ok(!tela.includes('Compra de óleos e filtros'), 'quadro de compra removido');
 assert.match(tela, /NIL 7311/); assert.match(tela, /PRÓXIMA/);
 assert.match(tela, /pfTVFiltro\('grupo'/, 'filtro de grupo na TV');
 assert.match(P.pfPainelHTML(retrato, {}, 'app'), /pfFiltro\('grupo'/);

@@ -29656,7 +29656,7 @@ const PF_CSS = `
 .pfp-kpi.k-verm b{color:var(--verm)} .pfp-kpi.k-ouro b{color:var(--ouro)} .pfp-kpi.k-verde b{color:var(--verde)}
 .pfp-grade{display:grid;gap:.9em;margin-top:.9em}
 .pfp-l1{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.pfp-l2{grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr) minmax(0,1.15fr) minmax(0,.85fr)}
+.pfp-l2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.1fr)}
 .pfp-box{border:1px solid var(--linha);padding:.7em .9em .6em;display:flex;flex-direction:column;min-height:0;min-width:0}
 .pfp-bt{display:flex;justify-content:space-between;align-items:baseline;gap:1em;flex-wrap:wrap}
 .pfp-bt h3{font-family:'Source Serif 4',Georgia,serif;font-size:1.55em;font-weight:700;margin:0;line-height:1.15}
@@ -29773,7 +29773,6 @@ function pfPainelHTML(retrato, f, modo){
       <td class="n st ${cor}">${stTxt}</td></tr>`;
   }).join('');
   const linhasAb = ab.linhas.map(l=>`<tr><td class="pl">${_pfEsc(_pfPlacaTxt(l.v))}</td><td class="n">${_pfFmt(l.lit)} L</td><td class="n">${l.kml?_pfFmt(l.kml,2):'—'}</td><td class="n">${l.ult?_pfDM(l.ult):'—'}</td></tr>`).join('');
-  const linhasCompra = compras.map(c=>`<tr><td class="tx ${c.ref==='sem referência'?'mut':''}">${_pfEsc(c.ref)}</td><td class="n pl ${c.vencida?'':''}">${_pfFmt(c.qtd, c.oleo && c.qtd%1 ? 1 : 0)} ${c.oleo?'L':'un'}</td><td class="mut">${_pfEsc(c.placas.slice(0,3).join(', '))}${c.placas.length>3?' +'+(c.placas.length-3):''}</td></tr>`).join('');
   const linhasCusto = (cs.linhas.length? `<tr class="tot" data-fixa="1"><td>TOTAL</td><td class="n">${_pfFmt(cs.tot.pecas)}</td><td class="n">${_pfFmt(cs.tot.serv)}</td><td class="n">${_pfFmt(cs.tot.outros)}</td><td class="n">${_pfFmt(cs.tot.total)}</td></tr>`:'')
     + cs.linhas.map(l=>`<tr><td class="pl">${_pfEsc(_pfPlacaTxt(l.v))}</td><td class="n">${l.pecas?_pfFmt(l.pecas):'—'}</td><td class="n">${l.serv?_pfFmt(l.serv):'—'}</td><td class="n">${l.outros?_pfFmt(l.outros):'—'}</td><td class="n pl">${_pfFmt(l.total)}</td></tr>`).join('');
   const linhasOs = osL.map(o=>{
@@ -29813,11 +29812,6 @@ function pfPainelHTML(retrato, f, modo){
         <div class="pfp-bt"><h3>OS abertas</h3><span class="pfp-fora" data-fora></span></div>
         <div class="pfp-nota"><span class="pfp-vivo">●</span> Ao vivo do sistema, mais antigas primeiro · dias desde a abertura (<b>vermelho</b> = mais de 7).</div>
         <div class="pfp-fit"><table><thead><tr><th>Placa</th><th class="n">OS</th><th>Serviço</th><th class="n">Dias</th><th class="n">Status</th></tr></thead><tbody>${linhasOs||`<tr><td colspan="5" class="mut">${retrato.vivo?'Nenhuma OS aberta.':'Sem dados do sistema.'}</td></tr>`}</tbody></table></div>
-      </div>
-      <div class="pfp-box" data-fit="1">
-        <div class="pfp-bt"><h3>Compra de óleos e filtros</h3><span class="pfp-fora" data-fora></span></div>
-        <div class="pfp-nota">Itens das trocas vencidas e próximas, quantidade da ficha.</div>
-        <div class="pfp-fit"><table><thead><tr><th>Referência</th><th class="n">Qtd</th><th>Placas</th></tr></thead><tbody>${linhasCompra||'<tr><td colspan="3" class="mut">Nada a comprar agora.</td></tr>'}</tbody></table></div>
       </div>
       <div class="pfp-box" data-fit="1">
         <div class="pfp-bt"><h3>Custos por placa</h3><span class="pfp-fora" data-fora></span></div>
