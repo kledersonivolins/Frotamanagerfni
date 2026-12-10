@@ -29647,7 +29647,7 @@ const PF_CSS = `
 .pfp-titulo{font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:2.15em;line-height:1;margin:0}
 .pfp-ctrl{display:flex;align-items:center;gap:.8em;color:var(--tinta2);flex-wrap:wrap}
 .pfp-ctrl select{font:inherit;padding:.3em .6em;border:1px solid var(--linha);background:#fff;color:var(--tinta)}
-.pfp-kpis{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border-bottom:1px solid var(--linha)}
+.pfp-kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--linha)}
 .pfp-kpi{padding:.7em .9em .8em;border-right:1px solid var(--linha);min-width:0}
 .pfp-kpi:last-child{border-right:0}
 .pfp-kpi b{display:block;font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:2.1em;line-height:1.1;white-space:nowrap}
@@ -29736,8 +29736,6 @@ function pfPainelHTML(retrato, f, modo){
   const vs=_pfFiltrar(retrato, f);
   const prevs=_pfPreventivas(vs);
   const venc=prevs.filter(p=>p.g.st==='vencida').length, prox=prevs.filter(p=>p.g.st==='proxima').length;
-  const compras=_pfCompras(prevs);
-  const oleoL=compras.filter(c=>c.oleo).reduce((s,c)=>s+c.qtd,0), filtUn=compras.filter(c=>!c.oleo).reduce((s,c)=>s+c.qtd,0);
   const ab=_pfAbastecimento(vs, ano);
   const mf=_pfMesFechado(hoje);
   const dieselMf=vs.reduce((s,v)=>s+((v.mensal&&v.mensal[mf]&&v.mensal[mf].diesel)||0),0);
@@ -29836,8 +29834,6 @@ function pfPainelHTML(retrato, f, modo){
     ${kpi(prox,'Próximas','Perto do limite de troca', prox?'k-ouro':'')}
     ${kpi(_pfFmt(dieselMf)+' L','Diesel '+mfNome,'Último mês fechado (fichas)')}
     ${kpi(_pfFmt(ab.total)+' L','Diesel '+ano,'Soma jan–dez (fichas)')}
-    ${kpi(_pfFmt(oleoL,oleoL%1?1:0)+' L','Comprar óleo','Vencidas e próximas')}
-    ${kpi(_pfFmt(filtUn)+' un','Comprar filtros','Vencidas e próximas')}
     ${kpi('R$ '+_pfFmt(csAno.tot.total/1000,0)+' mil','Custo '+ano,'Peças, serviços e óleo/filtros')}
     ${kpi(semLanc+'/'+comMed,'Sem lançamento','Mais de '+PF_DIAS_SEM_LANC+' dias sem KM/hora', semLanc?'k-verm':'k-verde')}
   </div>

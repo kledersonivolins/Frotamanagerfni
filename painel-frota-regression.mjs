@@ -108,6 +108,7 @@ const tela = P.pfPainelHTML(retrato, {}, 'tv');
 for (const t of ['Painel da frota FNI', 'Preventivas', 'Abastecimentos', 'OS abertas', 'Custos por placa', 'Ocorrências nas fichas', 'Lacunas'])
   assert.ok(tela.includes(t), 'seção ' + t);
 assert.ok(!tela.includes('Compra de óleos e filtros'), 'quadro de compra removido');
+assert.ok(!tela.includes('Comprar óleo') && !tela.includes('Comprar filtros'), 'indicadores de compra removidos');
 assert.match(tela, /NIL 7311/); assert.match(tela, /PRÓXIMA/);
 assert.match(tela, /pfTVFiltro\('grupo'/, 'filtro de grupo na TV');
 assert.match(P.pfPainelHTML(retrato, {}, 'app'), /pfFiltro\('grupo'/);
