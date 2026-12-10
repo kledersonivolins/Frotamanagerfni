@@ -46,6 +46,13 @@ assert.equal(P._pfPlaca('EMPILHADEIRA STMA FD400'), '');
 assert.equal(P._pfGrupo('EMPILHADEIRA socma 70 - S3'), 'Empilhadeira');
 assert.equal(P._pfGrupo('GUINDASTE XCMG QY70 EMPILHADEIRA'), 'Máquinas');
 assert.equal(P._pfGrupo('QRZ 9H19 FICHA MB 2644'), 'Mercedes');
+assert.equal(P._pfGrupo('CB-005 VW 26 260'), 'Caçambas', 'caçamba antes de VW');
+assert.equal(P._pfGrupo('VW 24.280 CAÇAMBAS'), 'Caçambas', 'pela pasta');
+assert.equal(P._pfGrupo('GERADOR STEMAC RUAN'), 'Gerador');
+assert.equal(P._pfGrupo('VW 13 190 TOCO'), 'VW');
+// "Somar outra pasta" mantém as fichas que já estão no painel
+assert.match(html, /onclick="pfEscolherPasta\(true\)"/, 'botão somar outra pasta');
+assert.match(html, /antigo\.veiculos\.filter\(v=>!ids\.has\(v\.id\)\)/, 'soma sem duplicar placas');
 
 // planilha falsa no formato SheetJS
 const col = n => { let s = ''; n++; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
