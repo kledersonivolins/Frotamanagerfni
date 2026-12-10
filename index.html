@@ -29517,8 +29517,8 @@ function _pfNomeItem(it){
   if(/\d+W-?\d+/.test(r)) return 'Óleo motor';
   return it.ref.slice(0,26);
 }
-// quadro de preventivas: só a pasta FICHAS FEITAS (raiz) e CAÇAMBAS — fora Lojas, Tela Norte e geradores
-function _pfNaPreventiva(v){ return (v.unidade||'Indústria')==='Indústria' && v.grupo!=='Gerador'; }
+// quadro de preventivas: só a frota da Ferro Norte (pasta FICHAS FEITAS) — fora caçambas, Lojas, Tela Norte e geradores
+function _pfNaPreventiva(v){ return (v.unidade||'Indústria')==='Indústria' && v.grupo!=='Gerador' && v.grupo!=='Caçambas' && !/CA[ÇC]AMBA/i.test(v.pasta||''); }
 function _pfFiltrar(retrato, f){
   return (retrato && retrato.veiculos || []).filter(v=>
     (!f.grupo || v.grupo===f.grupo) && (!f.unidade || (v.unidade||'Indústria')===f.unidade));
@@ -29795,8 +29795,8 @@ function pfPainelHTML(retrato, f, modo){
     <div class="pfp-grade pfp-l1">
       <div class="pfp-box" data-fit="1">
         <div class="pfp-bt"><h3>Preventivas</h3><span><span class="pfp-fora" data-fora></span> <span class="pfp-leg"><span><i style="background:var(--verm)"></i>Vencida</span><span><i style="background:var(--ouro)"></i>Próxima</span><span><i style="background:var(--verde)"></i>OK</span></span></span></div>
-        <div class="pfp-nota">Fichas feitas e caçambas · Falta = próxima troca da ficha − última leitura · Últ. medição = último KM/hora lançado na ficha ou <span class="pfp-vivo">●</span> no sistema (OS, abastecimento, checklist) · <b>vermelho</b> = mais de ${PF_DIAS_SEM_LANC} dias sem lançamento.</div>
-        <div class="pfp-fit"><table><thead><tr><th>Placa</th><th>Item</th><th class="n">Falta</th><th class="n">Últ. medição</th><th class="n">Status</th></tr></thead><tbody>${linhasPrev||'<tr><td colspan="5" class="mut">Nenhuma preventiva das fichas feitas e caçambas neste filtro.</td></tr>'}</tbody></table></div>
+        <div class="pfp-nota">Frota Ferro Norte (fichas feitas) · Falta = próxima troca da ficha − última leitura · Últ. medição = último KM/hora lançado na ficha ou <span class="pfp-vivo">●</span> no sistema (OS, abastecimento, checklist) · <b>vermelho</b> = mais de ${PF_DIAS_SEM_LANC} dias sem lançamento.</div>
+        <div class="pfp-fit"><table><thead><tr><th>Placa</th><th>Item</th><th class="n">Falta</th><th class="n">Últ. medição</th><th class="n">Status</th></tr></thead><tbody>${linhasPrev||'<tr><td colspan="5" class="mut">Nenhuma preventiva da frota Ferro Norte neste filtro.</td></tr>'}</tbody></table></div>
       </div>
       <div class="pfp-box" data-fit="1">
         <div class="pfp-bt"><h3>Abastecimentos</h3><span class="pfp-fora" data-fora></span></div>

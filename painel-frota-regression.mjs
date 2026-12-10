@@ -111,11 +111,12 @@ assert.ok(!tela.includes('Compra de óleos e filtros'), 'quadro de compra removi
 {
   const loja = { ...v, placa: 'ABC1234', rotulo: 'LOJA 01', unidade: 'Lojas', atual: 999999 };
   const ger = { ...v, placa: 'GER0001', rotulo: 'GERADOR X', grupo: 'Gerador', atual: 999999 };
-  const r2 = P.pfMontarRetrato([v, loja, ger], { fonte: 't' });
+  const cb = { ...v, placa: '', id: 'CB-005', rotulo: 'CB 005 VW 26 260', grupo: 'Caçambas', pasta: 'CAÇAMBAS', atual: 999999 };
+  const r2 = P.pfMontarRetrato([v, loja, ger, cb], { fonte: 't' });
   const t2 = P.pfPainelHTML(r2, {}, 'tv');
   const prevBox = t2.slice(t2.indexOf('<h3>Preventivas'), t2.indexOf('<h3>Abastecimentos'));
   assert.match(prevBox, /NIL 7311/, 'fichas feitas entram nas preventivas');
-  assert.ok(!prevBox.includes('LOJA 01') && !prevBox.includes('GERADOR X'), 'lojas/geradores fora das preventivas');
+  assert.ok(!prevBox.includes('LOJA 01') && !prevBox.includes('GERADOR X') && !prevBox.includes('CB 005'), 'lojas/geradores/caçambas fora das preventivas');
 }
 assert.ok(!tela.includes('Comprar óleo') && !tela.includes('Comprar filtros'), 'indicadores de compra removidos');
 assert.match(tela, /NIL 7311/); assert.match(tela, /PRÓXIMA/);
