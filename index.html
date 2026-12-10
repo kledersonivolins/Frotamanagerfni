@@ -4194,11 +4194,11 @@ const _EMPRESTIMOS_TENANT = 'oficinafni';
 // Todos os acessos sem login (painéis TV, frentista, motorista, portaria, chamado,
 // agendamento externo, checklists, links de OS...) foram desligados por segurança:
 // o banco não libera mais dados para quem não está logado.
-const FM_LINKS_PUBLICOS = ['tvos','tv','motorista','frentista','painel_geral','rastreio','agendamento',
+const FM_LINKS_PUBLICOS = ['tvos','tvfrota','tv','motorista','frentista','painel_geral','rastreio','agendamento',
   'ck','checklist_emp','painel','os_mecanico','portaria','os','chamado'];
 // Links reativados: só passam com o código secreto do link (parâmetro indicado). O banco valida
 // o código nas funções pub_* — os demais continuam desligados.
-const FM_LINKS_REATIVADOS = { tvos:'k', motorista:'k', frentista:'k', agendamento:'k', os_mecanico:'token', chamado:'chamado' };
+const FM_LINKS_REATIVADOS = { tvos:'k', tvfrota:'k', motorista:'k', frentista:'k', agendamento:'k', os_mecanico:'token', chamado:'chamado' };
 function _fmLinkPublicoSolicitado(search){
   const p = new URLSearchParams(search || '');
   const k = FM_LINKS_PUBLICOS.find(k => p.has(k) && p.get(k) !== '') || null;
@@ -4242,6 +4242,18 @@ function _fmMostrarLinkDesativado(msg){
   // Usa ?tvos=1 (o ?tv=1 já é o painel de combustível/tanque existente).
   try{
     const _tvParams = new URLSearchParams(window.location.search);
+    if(_tvParams.get('tvfrota') === '1'){
+      window._fmModoTV = true;
+      ['sbConfigScreen','appLayout','loginScreen','syncBar','splashScreen'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+      try{ _sb = window._sbInstance = supabase.createClient(_SB_URL, _SB_KEY, { auth:{ persistSession:false, autoRefreshToken:false, detectSessionInUrl:false } }); }catch(e){}
+      _sbMode = 'supabase';
+      _sbTenant = _SB_TENANT;
+      // Adia até o script inteiro carregar (PF_CSS e demais constantes ficam mais abaixo).
+      const _pfIni = ()=>pfTVIniciar(_tvParams);
+      if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _pfIni, {once:true});
+      else setTimeout(_pfIni, 0);
+      return;
+    }
     if(_tvParams.get('tvos') === '1'){
       window._fmModoTV = true;
       const _cfg = document.getElementById('sbConfigScreen'); if(_cfg) _cfg.style.display='none';
@@ -4395,6 +4407,7 @@ const MENU = [
     { page:'relatorios_os', icon:'fa-chart-bar', label:'Relatórios de OS', min:'visualizador' },
     { page:'relatorios_remonta', icon:'fa-oil-can', label:'Relatório de Remonta', min:'visualizador' },
     { page:'painel_os_abertas', icon:'fa-display', label:'Painel da Oficina', min:'visualizador' },
+    { page:'painel_frota', icon:'fa-chart-column', label:'Painel da Frota (fichas)', min:'visualizador' },
     { page:'painel_tv_os', icon:'fa-tv', label:'Painel TV / Compartilhar', min:'operador' },
   ]},
 
@@ -4527,7 +4540,7 @@ function _moduloLiberado(page){
   const mods = _getModulosLiberados();
   if(mods !== null){
     // painel de OS abertas: quem já tem Ordens de Serviço liberado também vê o painel
-    const chave = page==='emprestimos_agenda' ? 'emprestimos_lista' : page==='painel_os_abertas' ? 'os' : page;
+    const chave = page==='emprestimos_agenda' ? 'emprestimos_lista' : (page==='painel_os_abertas' || page==='painel_frota') ? 'os' : page;
     // Formato novo: objeto { page: 'editar'|'visualizar' }
     if(!Array.isArray(mods) && typeof mods === 'object') return page in mods || chave in mods;
     // Formato antigo: array de strings
@@ -5365,6 +5378,7 @@ const PAGE_TITLES = {
   manutencao:'🔧 Histórico de Manutenção', agendar_manutencao:'🗓️ Agendar Manutenção', agendamentos_externos:'📅 Agendamentos Externos', operacoes:'⚙️ Controle de Operações',
   os:'📋 Ordens de Serviço', relatorios:'📈 Relatórios Gerenciais',
   painel_os_abertas:'🖥️ Painel da Oficina — OS, Preventivas e Abastecimento',
+  painel_frota:'📊 Painel da Frota — fichas do OneDrive',
   painel_tv_os:'📺 Painel TV da Oficina / Compartilhar',
   mecanicos:'👷 Cadastro de Mecânicos',
   chamados:'🔔 Chamados de Campo',
@@ -5605,6 +5619,7 @@ var _TODOS_MODULOS = [
   ["planos",                  "Planos de Manutenção"],
   ["painel_pcm",              "Painel PCM"],
   ["painel_os_abertas",       "Painel da Oficina"],
+  ["painel_frota",            "Painel da Frota (fichas)"],
   ["lavagem",                 "Lavagem"],
   ["homem_hora",              "Homem-Hora"],
   ["relatorios_manutencao",   "Relatórios de Manutenção"],
@@ -6618,6 +6633,7 @@ const PAGE_FNS = {
   ocorrencias: renderOcorrencias,
   relatorios_ocorrencias: renderRelatoriosOcorrencias,
   painel_os_abertas: renderPainelOSAbertas,
+  painel_frota: renderPainelFrota,
   painel_tv_os: renderPainelTvOs,
   fornecedores: renderFornecedores
 };
@@ -6625,7 +6641,7 @@ const PAGE_FNS = {
 function _skeletonFor(pg){
   const stat=function(n){return Array(n).fill('<div class="sk-block sk-stat"></div>').join('');};
   const rows=function(n,cls){cls=cls||'sk-row';return Array(n).fill('<div class="sk-block '+cls+'"></div>').join('');};
-  const dashPages=['dashboard','painel_pcm','painel_os_abertas','gestao_master','quadro_operacional','disponibilidade',
+  const dashPages=['dashboard','painel_pcm','painel_os_abertas','painel_frota','gestao_master','quadro_operacional','disponibilidade',
     'dashboard_os','dashboard_combustivel','relatorios','relatorios_os',
     'relatorios_combustivel','relatorios_manutencao','relatorios_financeiro',
     'custos_extras','relatorios_despesas','despesas_dashboard'];
@@ -12023,7 +12039,7 @@ function openModalUsuario(idx=null){
   const _MOD_GRUPOS = [
     { titulo: 'Dashboard', paginas: ['dashboard'] },
     { titulo: 'Equipamentos', paginas: ['equipamentos','modelos','modelos_pneus','mapa_chassi','disponibilidade','pneus','documentos'] },
-    { titulo: 'Manutenção / OS', paginas: ['os','manutencao','planos','painel_pcm','painel_os_abertas','lavagem','homem_hora','relatorios_manutencao','relatorios_os','relatorios_remonta','dashboard_os'] },
+    { titulo: 'Manutenção / OS', paginas: ['os','manutencao','planos','painel_pcm','painel_os_abertas','painel_frota','lavagem','homem_hora','relatorios_manutencao','relatorios_os','relatorios_remonta','dashboard_os'] },
     { titulo: 'Combustível', paginas: ['combustivel','tanque','dashboard_combustivel','relatorios_combustivel'] },
     { titulo: 'Operações', paginas: ['operacoes','quadro_operacional','relatorios_operacoes','checklist_diario','chamados','ocorrencias','relatorios_ocorrencias'] },
     { titulo: 'Almoxarifado', paginas: ['almoxarifado','almox_movimentos','relatorios_almoxarifado'] },
@@ -29292,6 +29308,617 @@ function poaSairTV(){
   if(window._poaTVWake){ try{ window._poaTVWake.release(); }catch(e){} window._poaTVWake=null; }
   const ov = document.getElementById('poaTV'); if(ov) ov.remove();
   try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }catch(e){}
+}
+
+// ═════════ PAINEL DA FROTA — dados das fichas (planilhas do OneDrive "FICHAS FEITAS") ═════════
+const PF_MESES = {JANEIRO:1,FEVEREIRO:2,MARCO:3,ABRIL:4,MAIO:5,JUNHO:6,JULHO:7,AGOSTO:8,SETEMBRO:9,OUTUBRO:10,NOVEMBRO:11,DEZEMBRO:12};
+function _pfNorm(s){ return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim(); }
+function _pfNum(v){
+  if(typeof v==='number') return isFinite(v)?v:null;
+  if(typeof v==='string'){ const s=v.trim().replace(/\./g,'').replace(',','.'); if(/^-?\d+(\.\d+)?$/.test(s)) return +s; }
+  return null;
+}
+function _pfColNum(c){ let n=0; for(const ch of c) n=n*26+(ch.charCodeAt(0)-64); return n-1; }
+function _pfColStr(n){ let s=''; n++; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; }
+function _pfV(ws,c,r){ const cell=ws[_pfColStr(c)+(r+1)]; return cell? (cell.t==='e'? null : cell.v) : null; }
+function _pfTxt(ws,c,r){ const v=_pfV(ws,c,r); return v==null?'':String(v).trim(); }
+// "DEZEMBRO 26 F", "MAIO F 2026", "DEZEMBRO26 F", "NOVEMBRO 2026 F" → {ano,mes}
+function _pfMesAno(txt, anoPadrao){
+  const s=_pfNorm(txt);
+  let mes=0; for(const k in PF_MESES){ if(s.indexOf(k)>=0){ mes=PF_MESES[k]; break; } }
+  if(!mes) return null;
+  let ano=0; const m4=s.match(/(20\d\d)/); if(m4) ano=+m4[1];
+  else { const m2=s.match(/(?:^|[^\d])(\d\d)(?:[^\d]|$)/) || s.match(/[A-Z](\d\d)(?:[^\d]|$)/); if(m2) ano=2000+(+m2[1]); }
+  if(!ano) ano=anoPadrao||new Date().getFullYear();
+  return {ano, mes};
+}
+function _pfDataTxt(v){
+  if(v instanceof Date) return {ano:v.getFullYear(), mes:v.getMonth()+1, dia:v.getDate()};
+  if(typeof v==='number' && v>30000 && v<60000){ const d=new Date(Math.round((v-25569)*864e5)); return {ano:d.getUTCFullYear(),mes:d.getUTCMonth()+1,dia:d.getUTCDate()}; }
+  const m=String(v||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if(m){ let a=+m[3]; if(a<100) a+=2000; return {ano:a, mes:+m[2], dia:+m[1]}; }
+  return null;
+}
+function _pfTipoFolha(ws){
+  for(let r=0;r<3;r++) for(let c=0;c<3;c++){ if(_pfNorm(_pfV(ws,c,r)).indexOf('SERVICO(S) EXECUTADO')>=0) return 'V'; }
+  for(let r=15;r<30;r++){ if(_pfNorm(_pfV(ws,0,r)).indexOf('PERIODO TROCA')>=0) return 'F'; }
+  if(_pfNorm(_pfV(ws,7,0)).indexOf('CUSTEIO')>=0) return 'F';
+  return null;
+}
+// Placa a partir do nome do arquivo (OVW 3E65 volvo..., QRZ 9H19..., PIA1131...) ou da célula ATIVO FIXO
+function _pfPlaca(txt){
+  const s=_pfNorm(txt).replace(/^FICHA\s+/,'');
+  const m=s.match(/(?:^|[^A-Z])([A-Z]{3})\s?-?(\d[A-Z0-9]\d\d)(?:[^\dA-Z]|$)/);
+  return m? m[1]+m[2] : '';
+}
+function _pfGrupo(nome){
+  const s=_pfNorm(nome);
+  if(/RETRO|GUINDASTE|XCMG|JOHN DEERE/.test(s)) return 'Máquinas';
+  if(/EMPILHADEIRA|HYSTER|SOCMA|STMA/.test(s)) return 'Empilhadeira';
+  if(/CARRETA/.test(s)) return 'Carreta';
+  if(/VOLVO/.test(s)) return 'Volvo';
+  if(/SCANIA/.test(s)) return 'Scania';
+  if(/DAF/.test(s)) return 'DAF';
+  if(/HYUNDAI/.test(s)) return 'Hyundai';
+  if(/FORD|CARGO|F-350|F350/.test(s)) return 'Ford';
+  if(/(^|\s)MB(\s|$)|MERCEDES|ATEGO|ACCELO/.test(s)) return 'Mercedes';
+  if(/(^|\s)VW(\s|$)|TITAN|VOLKS|DELIVERY/.test(s)) return 'VW';
+  return 'Outros';
+}
+function _pfEhOleo(ref, comp){
+  const s=_pfNorm(ref+' '+comp);
+  if(/FILTRO|ELEMENTO|SECADOR/.test(_pfNorm(comp))) return false;
+  return /\d+W-?\d+|ATF|GL-?\d|HIDRAUL|OLEO|LUBRAX|TURBO|ARREFEC|GRAXA|AW\s?\d+|ISO\s?\d+|SAE|MOTOR|CAIXA|CX |DIFEREN|DIRECAO|REDUTOR|MERITOR|EATON|CUMMINS|ZF |TRANSMISS/.test(s);
+}
+function _pfFolhaF(ws, nome){
+  const r = {tipo:'F', nome};
+  const ma = _pfMesAno(nome) || _pfMesAno(_pfTxt(ws,20,1));
+  if(!ma) return null;
+  r.ano=ma.ano; r.mes=ma.mes;
+  r.equip=_pfTxt(ws,28,1); r.ativo=_pfTxt(ws,38,1); r.modelo=_pfTxt(ws,31,3); r.anoFab=_pfTxt(ws,39,3);
+  // linhas por rótulo na coluna E
+  let rTrab=-1, rLeit=-1, rCab=-1;
+  for(let i=0;i<30;i++){
+    const e=_pfNorm(_pfV(ws,4,i));
+    if(rTrab<0 && e.indexOf('TRABALHADOS')>=0) rTrab=i;
+    if(rLeit<0 && e.indexOf('LEITURAS')>=0) rLeit=i;
+    if(rCab<0 && _pfNorm(_pfV(ws,0,i)).indexOf('PERIODO TROCA')>=0) rCab=i;
+  }
+  if(rLeit<0) rLeit=9; if(rTrab<0) rTrab=7; if(rCab<0) rCab=20;
+  // leituras diárias (H..AL = dias 1..31)
+  r.leituras=[]; let ini=_pfNum(_pfV(ws,6,rLeit));
+  for(let d=1; d<=31; d++){ const v=_pfNum(_pfV(ws,6+d,rLeit)); if(v!=null && v>0) r.leituras.push([d,v]); }
+  r.leituraIni = ini && ini>0 ? ini : null;
+  let trab=0; for(let d=1; d<=31; d++){ const v=_pfNum(_pfV(ws,6+d,rTrab)); if(v!=null && v>0 && v<5000) trab+=v; }
+  r.km=trab;
+  // itens / diesel / arla
+  r.itens=[]; r.diesel=0; r.arla=0; r.diasDiesel=[]; r.oleoFiltrosR$=0;
+  for(let i=rCab+1; i<rCab+30; i++){
+    if(_pfNorm(_pfV(ws,39,i)).indexOf('CUSTO DE')>=0 || _pfNorm(_pfV(ws,39,i)).indexOf('VALOR TOTAL')>=0) break;
+    const d=_pfNorm(_pfV(ws,3,i)), a0=_pfNorm(_pfV(ws,0,i));
+    if(d==='DIESEL' || (a0.indexOf('DIESEL')>=0 && !d)){
+      for(let k=1;k<=31;k++){ const v=_pfNum(_pfV(ws,6+k,i)); if(v!=null && v>0 && v<2000){ r.diesel+=v; r.diasDiesel.push(k); } }
+      continue;
+    }
+    if(d.indexOf('ARLA')>=0){ for(let k=1;k<=31;k++){ const v=_pfNum(_pfV(ws,6+k,i)); if(v!=null && v>0 && v<500) r.arla+=v; } continue; }
+    const per=_pfNum(_pfV(ws,0,i)), feito=_pfNum(_pfV(ws,1,i)), prox=_pfNum(_pfV(ws,2,i));
+    const ref=_pfTxt(ws,3,i), comp=_pfTxt(ws,5,i), cap=_pfNum(_pfV(ws,6,i));
+    const ao=_pfNum(_pfV(ws,40,i)); if(ao && ao>0 && ao<100000 && (ref||comp)) r.oleoFiltrosR$+=ao;
+    if(per && per>0 && prox && (feito>0 ? prox>feito : prox>per) && (ref||comp)){
+      r.itens.push({per, feito: feito||0, prox, ref, comp, cap: cap||0, oleo:_pfEhOleo(ref,comp)});
+    }
+  }
+  // ocorrências escritas no topo (A1..A6)
+  const oc=[]; for(let i=0;i<6;i++){ const t=_pfTxt(ws,0,i); if(t && !/^O C O R/.test(t)) oc.push(t); }
+  r.obs=oc.join(' ').replace(/\s+/g,' ').trim();
+  if(r.obs.length<20 || !/\s/.test(r.obs) || /^(NUMERO|N[ºO°]|MODELO|SERIE|SÉRIE|TRANSMISS)/i.test(r.obs)) r.obs='';
+  return r;
+}
+function _pfFolhaV(ws, nome){
+  const r={tipo:'V', nome, serv:0, pecas:0, obs:''};
+  let ma=_pfMesAno(nome);
+  for(let i=2;i<60;i++){
+    const a=_pfNorm(_pfV(ws,0,i)), g=_pfNorm(_pfV(ws,6,i));
+    if(a.indexOf('TOTAL SERVICOS')>=0){ r.serv=_pfNum(_pfV(ws,4,i))||0; }
+    if(g.indexOf('TOTAL PECAS')>=0){ r.pecas=_pfNum(_pfV(ws,14,i))||0; }
+    if(g.indexOf('OBSERVA')>=0){
+      const t=[]; for(let j=i;j<i+5;j++){ const x=_pfTxt(ws,8,j)||(j>i?_pfTxt(ws,6,j):''); if(x) t.push(x); }
+      r.obs=t.join(' ').replace(/\s+/g,' ').trim();
+    }
+    if(!ma){ const dt=_pfDataTxt(_pfV(ws,7,i))||_pfDataTxt(_pfV(ws,1,i)); if(dt) ma={ano:dt.ano,mes:dt.mes}; }
+  }
+  if(!r.obs){ // resumo em G (carreta)
+    for(let i=20;i<40;i++){ const t=_pfTxt(ws,6,i); if(t && /NF|KM|\d/.test(t) && _pfNorm(t).indexOf('TOTAL')<0 && _pfNorm(t).indexOf('OBSERVA')<0){ r.obs=t; break; } }
+  }
+  if(!ma) return null;
+  r.ano=ma.ano; r.mes=ma.mes;
+  return r;
+}
+// Lê uma ficha (workbook SheetJS) → veículo
+function pfLerFicha(wb, nomeArquivo, pasta){
+  const base=String(nomeArquivo||'').replace(/\.xls[xm]?$/i,'').trim();
+  const fs=[], vs=[];
+  for(const sn of wb.SheetNames){
+    const ws=wb.Sheets[sn]; if(!ws) continue;
+    const t=_pfTipoFolha(ws);
+    if(t==='F'){ const f=_pfFolhaF(ws,sn); if(f) fs.push(f); }
+    else if(t==='V'){ const v=_pfFolhaV(ws,sn); if(v) vs.push(v); }
+  }
+  if(!fs.length && !vs.length) return null;
+  const chave=x=>x.ano*12+x.mes;
+  const ultLeit=f=>f.leituras.length? f.leituras[f.leituras.length-1][1] : (f.leituraIni||0);
+  // uma folha F por mês (a de maior leitura); V: a de maior valor
+  const fMes={}; for(const f of fs){ const k=chave(f); if(!fMes[k] || ultLeit(f)>ultLeit(fMes[k]) || (ultLeit(f)===ultLeit(fMes[k]) && f.diesel>fMes[k].diesel)) fMes[k]=f; }
+  const vMes={}; for(const v of vs){ const k=chave(v); if(!vMes[k] || (v.serv+v.pecas)>(vMes[k].serv+vMes[k].pecas)) vMes[k]=v; }
+  const fOrd=Object.keys(fMes).map(Number).sort((a,b)=>a-b).map(k=>fMes[k]);
+  const ref=fOrd[fOrd.length-1]||null;
+  const placa=_pfPlaca(base) || (ref? _pfPlaca(ref.ativo) : '');
+  const nomeEq=(ref&&(ref.modelo||ref.equip)) || base;
+  const grupo=_pfGrupo(base+' '+(ref?ref.equip+' '+ref.modelo:''));
+  const horas = grupo==='Empilhadeira' || grupo==='Máquinas';
+  // medição atual e data do último lançamento
+  let atual=0, ultData=null;
+  for(const f of fOrd){
+    if(f.leituras.length){
+      const [d,v]=f.leituras[f.leituras.length-1];
+      if(v>=atual*0.5){ atual=Math.max(atual,v); ultData=`${f.ano}-${String(f.mes).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+    } else if(f.leituraIni && f.leituraIni>atual) atual=f.leituraIni;
+  }
+  // itens de preventiva: da folha mais recente que tenha itens
+  let itens=[]; for(let i=fOrd.length-1;i>=0;i--){ if(fOrd[i].itens.length){ itens=fOrd[i].itens; break; } }
+  const mensal={};
+  const mk=x=>`${x.ano}-${String(x.mes).padStart(2,'0')}`;
+  for(const f of fOrd){ const m=mensal[mk(f)]=mensal[mk(f)]||{}; m.diesel=Math.round(f.diesel*10)/10; m.arla=Math.round(f.arla*10)/10; m.km=f.km; m.abast=f.diasDiesel.length; if(f.diasDiesel.length) m.ud=Math.max(...f.diasDiesel); if(f.oleoFiltrosR$) m.outros=Math.round(f.oleoFiltrosR$*100)/100; }
+  for(const k in vMes){ const v=vMes[k]; const m=mensal[mk(v)]=mensal[mk(v)]||{}; m.pecas=Math.round(v.pecas*100)/100; m.serv=Math.round(v.serv*100)/100; }
+  const obs=[];
+  for(const f of fOrd) if(f.obs) obs.push({m:mk(f), t:f.obs.slice(0,240)});
+  for(const k in vMes){ const v=vMes[k]; if(v.obs) obs.push({m:mk(v), t:v.obs.slice(0,240)}); }
+  obs.sort((a,b)=>a.m<b.m?1:-1);
+  return {
+    unidade: /LOJA/i.test(pasta||'')?'Lojas':/TELA/i.test(pasta||'')?'Tela Norte':'Indústria',
+    rotulo: placa ? placa.slice(0,3)+' '+placa.slice(3) : _pfNorm(base).replace(/^(FICHA|EMPILHADEIRA|GUINDASTE)\s+/,'').replace(/\s*-\s*/g,' ').replace(/\s+/g,' ').slice(0,18),
+    id: placa || _pfNorm(base).replace(/^FICHA\s+/,'').replace(/[^A-Z0-9]+/g,'-'),
+    placa, nome: nomeEq.trim(), arquivo: base, pasta: pasta||'', grupo, medida: horas?'h':'km',
+    atual, ultData, itens, mensal, obs: obs.slice(0,6)
+  };
+}
+// Junta as fichas lidas num retrato (snapshot) para o painel
+function pfMontarRetrato(veics, info){
+  const porId={};
+  for(const v of veics){ if(!v) continue; const o=porId[v.id]; if(!o || (v.ultData||'')>(o.ultData||'')) porId[v.id]=v; }
+  return Object.assign({ versao:1, gerado_em:new Date().toISOString(), veiculos:Object.values(porId).sort((a,b)=>a.id<b.id?-1:1) }, info||{});
+}
+
+// ── Painel: cálculos sobre o retrato ──
+const PF_PROX_FRACAO = 0.15;      // "próxima" quando falta até 15% do período de troca
+const PF_DIAS_SEM_LANC = 15;      // vermelho: mais de 15 dias sem lançar KM/horas
+const PF_TV_ATUALIZA_MS = 5*60*1000;
+const PF_MES_ABR = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function _pfEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function _pfFmt(n, d){ if(n==null || !isFinite(n)) return '—'; return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d||0, maximumFractionDigits:d||0}); }
+function _pfPlacaTxt(v){ return v.rotulo || (v.placa ? v.placa.slice(0,3)+' '+v.placa.slice(3) : v.nome); }
+function _pfDiasDesde(iso, hoje){ if(!iso) return null; const d=new Date(iso+'T12:00:00'); return Math.floor(((hoje||new Date())-d)/864e5); }
+function _pfDM(iso){ return iso ? iso.slice(8,10)+'/'+iso.slice(5,7) : '—'; }
+function _pfCap(s){ s=String(s||'').trim(); return s ? s.charAt(0)+s.slice(1).toLowerCase() : ''; }
+function _pfNomeItem(it){
+  const c=_pfNorm(it.comp), r=_pfNorm(it.ref);
+  if(/COMBUST|SEPARADOR|DIESEL/.test(c)) return 'F. combustível';
+  if(/FILTRO DE AR|AR 1|AR 2|^AR\b/.test(c)) return 'Filtro de ar';
+  if(/SECADOR/.test(c)) return 'F. secador';
+  if(/ARREFEC/.test(c)) return 'Arrefecimento';
+  if(/HIDRAUL/.test(c)) return 'Hidráulico';
+  if(/DIRE/.test(c)) return 'Direção hidráulica';
+  if(/CX |CAIXA|EATON|ZF|TRANS|CAMBIO/.test(c)) return 'Câmbio';
+  if(/MOTOR|CUMMINS|VOLVO D|MWM|OM ?\d|ISB|ISL|SCANIA DC|MAXXFORCE|D13|D11|FPT/.test(c)) return 'Óleo motor';
+  if(/DIFER|MERITOR|DANA|EIXO/.test(c)) return 'Diferencial';
+  if(c) return _pfCap(it.comp).slice(0,26);
+  if(/\d+W-?\d+/.test(r)) return 'Óleo motor';
+  return it.ref.slice(0,26);
+}
+function _pfFiltrar(retrato, f){
+  return (retrato && retrato.veiculos || []).filter(v=>
+    (!f.grupo || v.grupo===f.grupo) && (!f.unidade || (v.unidade||'Indústria')===f.unidade));
+}
+function _pfPreventivas(vs){
+  const ordem={vencida:0, proxima:1, ok:2}, out=[];
+  for(const v of vs){
+    if(!v.itens || !v.itens.length || !v.atual) continue;
+    const grupos={};
+    for(const it of v.itens) (grupos[it.prox]=grupos[it.prox]||[]).push(it);
+    const gs=Object.values(grupos).map(arr=>{
+      const falta=arr[0].prox - v.atual, per=Math.max.apply(null, arr.map(a=>a.per));
+      const st = falta<0 ? 'vencida' : falta <= per*PF_PROX_FRACAO ? 'proxima' : 'ok';
+      const prin = arr.find(a=>a.comp) || arr[0];
+      return {itens:arr, falta, per, st, nome:_pfNomeItem(prin)+(arr.length>1?' +'+(arr.length-1):'')};
+    }).sort((a,b)=>a.falta-b.falta);
+    out.push({v, g:gs[0], grupos:gs});
+  }
+  return out.sort((a,b)=> ordem[a.g.st]-ordem[b.g.st] || (a.g.falta/(a.g.per||1)) - (b.g.falta/(b.g.per||1)));
+}
+function _pfCompras(prevs){
+  const m={};
+  for(const p of prevs) for(const g of p.grupos){
+    if(g.st==='ok') continue;
+    for(const it of g.itens){
+      const ref=(it.ref||it.comp||'sem referência').trim(), k=_pfNorm(ref)+'|'+(it.oleo?'L':'un');
+      const o = m[k] = m[k] || {ref, oleo:it.oleo, qtd:0, placas:[], vencida:false};
+      o.qtd += it.oleo ? (it.cap||0) : (it.cap>0 && it.cap<20 ? it.cap : 1);
+      const pl=_pfPlacaTxt(p.v); if(o.placas.indexOf(pl)<0) o.placas.push(pl);
+      if(g.st==='vencida') o.vencida=true;
+    }
+  }
+  return Object.values(m).sort((a,b)=> (b.vencida-a.vencida) || (b.oleo-a.oleo) || b.qtd-a.qtd);
+}
+function _pfMesesAno(ano){ const a=[]; for(let i=1;i<=12;i++) a.push(ano+'-'+String(i).padStart(2,'0')); return a; }
+function _pfAbastecimento(vs, ano){
+  const meses=_pfMesesAno(ano), porMes=meses.map(()=>0), linhas=[];
+  let total=0, arla=0, abast=0;
+  for(const v of vs){
+    let lit=0, km=0, ult=null;
+    meses.forEach((m,i)=>{ const x=v.mensal&&v.mensal[m]; if(!x) return;
+      const d=x.diesel||0; porMes[i]+=d; lit+=d; arla+=x.arla||0; abast+=x.abast||0;
+      if(v.medida==='km' && d>0) km+=x.km||0;
+      if(x.ud) ult=m+'-'+String(x.ud).padStart(2,'0'); });
+    total+=lit;
+    if(lit>0) linhas.push({v, lit, kml: (v.medida==='km' && km>0) ? km/lit : null, ult});
+  }
+  linhas.sort((a,b)=>b.lit-a.lit);
+  return {porMes, total, arla, abast, linhas};
+}
+function _pfCustos(vs, ano, mes){
+  const linhas=[]; const tot={pecas:0, serv:0, outros:0, total:0};
+  for(const v of vs){
+    let pecas=0, serv=0, outros=0;
+    for(const m in (v.mensal||{})){
+      if(m.slice(0,4)!==String(ano)) continue;
+      if(mes && +m.slice(5,7)!==+mes) continue;
+      const x=v.mensal[m]; pecas+=x.pecas||0; serv+=x.serv||0; outros+=x.outros||0;
+    }
+    const total=pecas+serv+outros;
+    if(total>0){ linhas.push({v,pecas,serv,outros,total}); tot.pecas+=pecas; tot.serv+=serv; tot.outros+=outros; tot.total+=total; }
+  }
+  linhas.sort((a,b)=>b.total-a.total);
+  return {linhas, tot};
+}
+function _pfOcorrencias(vs){
+  const out=[];
+  const lim=new Date(); lim.setMonth(lim.getMonth()-4);
+  const limTxt=lim.getFullYear()+'-'+String(lim.getMonth()+1).padStart(2,'0');
+  for(const v of vs) for(const o of (v.obs||[])) if(o.m>=limTxt && o.t && o.t.length>=15 && /\s/.test(o.t)) out.push({v, m:o.m, t:o.t});
+  return out.sort((a,b)=> a.m<b.m?1:a.m>b.m?-1:0);
+}
+function _pfMesFechado(hoje){ const d=new Date(hoje.getFullYear(), hoje.getMonth()-1, 1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+
+// ── Painel: HTML ──
+const PF_CSS = `
+.pfp{--fundo:#FFFFFF;--tinta:#16191D;--tinta2:#6B7177;--linha:#E3E1DA;--ouro:#B8962E;--ourocl:#E9DDB5;--verm:#D2372B;--ambar:#B8962E;--verde:#2E9A55;
+  background:var(--fundo);color:var(--tinta);font-family:'IBM Plex Sans',system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.pfp *{box-sizing:border-box}
+.pfp .pf-serif{font-family:'Source Serif 4',Georgia,'Times New Roman',serif}
+.pfp-top{display:flex;align-items:flex-end;justify-content:space-between;gap:1em;padding-bottom:.55em;border-bottom:2px solid var(--ouro);flex-wrap:wrap}
+.pfp-marca{display:flex;align-items:baseline;gap:1.1em;flex-wrap:wrap}
+.pfp-kicker{color:var(--ouro);letter-spacing:.32em;font-size:.95em;font-weight:500;text-transform:uppercase}
+.pfp-titulo{font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:2.15em;line-height:1;margin:0}
+.pfp-ctrl{display:flex;align-items:center;gap:.8em;color:var(--tinta2);flex-wrap:wrap}
+.pfp-ctrl select{font:inherit;padding:.3em .6em;border:1px solid var(--linha);background:#fff;color:var(--tinta)}
+.pfp-kpis{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-bottom:1px solid var(--linha)}
+.pfp-kpi{padding:.7em .9em .8em;border-right:1px solid var(--linha);min-width:0}
+.pfp-kpi:last-child{border-right:0}
+.pfp-kpi b{display:block;font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:2.1em;line-height:1.1;white-space:nowrap}
+.pfp-kpi strong{display:block;font-size:.95em;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-top:.1em}
+.pfp-kpi span{display:block;color:var(--tinta2);font-size:.9em;line-height:1.25}
+.pfp-kpi.k-verm b{color:var(--verm)} .pfp-kpi.k-ouro b{color:var(--ouro)} .pfp-kpi.k-verde b{color:var(--verde)}
+.pfp-grade{display:grid;gap:.9em;margin-top:.9em}
+.pfp-l1{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pfp-l2{grid-template-columns:minmax(0,.85fr) minmax(0,1fr) minmax(0,1.25fr)}
+.pfp-box{border:1px solid var(--linha);padding:.7em .9em .6em;display:flex;flex-direction:column;min-height:0;min-width:0}
+.pfp-bt{display:flex;justify-content:space-between;align-items:baseline;gap:1em;flex-wrap:wrap}
+.pfp-bt h3{font-family:'Source Serif 4',Georgia,serif;font-size:1.55em;font-weight:700;margin:0;line-height:1.15}
+.pfp-fora{color:var(--tinta2);font-size:.95em}
+.pfp-leg{display:inline-flex;gap:.9em;color:var(--tinta2);font-size:.95em}
+.pfp-leg i{display:inline-block;width:.7em;height:.7em;margin-right:.3em;vertical-align:baseline}
+.pfp-nota{color:var(--tinta2);font-size:.92em;line-height:1.35;margin:.25em 0 .35em}
+.pfp-nota b{color:var(--verm);font-weight:600}
+.pfp-fit{flex:1;min-height:0;overflow:hidden}
+.pfp table{width:100%;border-collapse:collapse!important;border-spacing:0!important;background:transparent!important;border-radius:0!important;font-size:1em!important}
+.pfp th{font-weight:500!important;font-size:.88em!important;letter-spacing:.12em!important;text-transform:uppercase;color:var(--tinta2)!important;text-align:left;
+  padding:.35em .55em!important;border:0!important;border-bottom:2px solid var(--ouro)!important;background:transparent!important;white-space:nowrap}
+.pfp td{font-size:1em!important;color:var(--tinta);padding:.22em .55em!important;border:0!important;border-bottom:1px solid var(--linha)!important;background:transparent!important;white-space:nowrap}
+.pfp tr:hover td{background:transparent!important}
+.pfp .n{text-align:right}
+.pfp .pl{font-weight:700;letter-spacing:.02em}
+.pfp .mut{color:var(--tinta2)}
+.pfp .tx{max-width:0;width:40%;overflow:hidden;text-overflow:ellipsis}
+.pfp .c-verm{color:var(--verm)} .pfp .c-ouro{color:var(--ouro)} .pfp .c-verde{color:var(--verde)}
+.pfp .st{font-weight:600;letter-spacing:.04em}
+.pfp tr.tot td{color:var(--ouro);font-weight:700}
+.pfp-abast{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em;flex:1;min-height:0}
+.pfp-graf{display:flex;flex-direction:column;min-height:0}
+.pfp-graf .gt{font-size:.88em;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta2);padding:.35em 0;border-bottom:2px solid var(--ouro)}
+.pfp-graf svg{flex:1;width:100%;min-height:9em}
+.pfp-oc{list-style:none;margin:0;padding:0}
+.pfp-oc li{padding:.28em 0;border-bottom:1px solid var(--linha);line-height:1.3}
+.pfp-oc li>span.oc{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pfp-oc .pl{color:var(--verm)}
+.pfp-rod{margin-top:.6em;color:var(--tinta2);font-size:.95em;line-height:1.35}
+.pfp-rod b{color:var(--ouro);font-weight:500}
+.pfp-vazio{color:var(--tinta2);padding:1em 0}
+/* tela cheia / TV: tudo numa tela só */
+.pfp.pfp-tv{position:fixed;inset:0;z-index:100000;overflow:hidden;padding:1.1em 1.6em .8em;display:flex;flex-direction:column;font-size:clamp(11px,.86vw,21px)}
+.pfp.pfp-tv .pfp-grade{flex:1;min-height:0}
+.pfp.pfp-tv .pfp-corpo{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.05fr);gap:.9em;margin-top:.9em}
+.pfp.pfp-tv .pfp-corpo .pfp-grade{margin-top:0}
+.pfp.pfp-tv .pfp-box{overflow:hidden}
+.pfp-sair{position:fixed;top:.6em;right:.8em;z-index:2;border:0;border-radius:2em;padding:.4em .9em;background:rgba(0,0,0,.55);color:#fff;font-weight:600;cursor:pointer;font-size:14px}
+@media (max-width:1100px){ .pfp:not(.pfp-tv) .pfp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))} .pfp:not(.pfp-tv) .pfp-l1,.pfp:not(.pfp-tv) .pfp-l2,.pfp:not(.pfp-tv) .pfp-abast{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:600px){ .pfp:not(.pfp-tv) .pfp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .pfp:not(.pfp-tv) .pfp-kpi:nth-child(2n){border-right:0} }
+`;
+function _pfGarantirEstilo(){
+  if(!document.getElementById('pfFonte')){
+    const lk=document.createElement('link'); lk.id='pfFonte'; lk.rel='stylesheet';
+    lk.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap';
+    document.head.appendChild(lk);
+  }
+  if(!document.getElementById('pfCss')){ const st=document.createElement('style'); st.id='pfCss'; st.textContent=PF_CSS; document.head.appendChild(st); }
+}
+function _pfGrafHTML(porMes, ano, hoje){
+  const W=600, H=230, base=200, topo=26, max=Math.max.apply(null, porMes.concat([1]));
+  const bw=W/12;
+  const mesAtual = hoje.getFullYear()===ano ? hoje.getMonth() : 12;
+  let s='';
+  porMes.forEach((v,i)=>{
+    const h = v>0 ? Math.max(2,(v/max)*(base-topo)) : 0, x=i*bw+bw*.14, w=bw*.72;
+    const parcial = i===mesAtual;
+    if(h) s+=`<rect x="${x.toFixed(1)}" y="${(base-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${parcial?'#E9DDB5':'#C9A43F'}"/>`;
+    const mil=v/1000, rot = v<=0 ? '' : mil>=10 ? _pfFmt(mil,0) : _pfFmt(mil,1);
+    if(rot) s+=`<text x="${(i*bw+bw/2).toFixed(1)}" y="${(base-h-6).toFixed(1)}" text-anchor="middle" font-size="15" fill="#16191D">${rot}</text>`;
+    s+=`<text x="${(i*bw+bw/2).toFixed(1)}" y="${base+21}" text-anchor="middle" font-size="15" fill="#6B7177">${PF_MES_ABR[i]}</text>`;
+  });
+  s+=`<line x1="0" x2="${W}" y1="${base+.5}" y2="${base+.5}" stroke="#E3E1DA"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Diesel por mês">${s}</svg>`;
+}
+function pfPainelHTML(retrato, f, modo){
+  f = f || {};
+  const hoje=new Date(), ano=+(f.ano||hoje.getFullYear());
+  const tv = modo==='tv';
+  if(!retrato || !retrato.veiculos || !retrato.veiculos.length){
+    return `<div class="pfp-vazio">Ainda não há dados das fichas. ${tv?'Peça para atualizar o painel no sistema.':'Clique em <b>Atualizar das fichas</b> e escolha a pasta FICHAS FEITAS (OneDrive) no computador.'}</div>`;
+  }
+  const todos=retrato.veiculos;
+  const vs=_pfFiltrar(retrato, f);
+  const prevs=_pfPreventivas(vs);
+  const venc=prevs.filter(p=>p.g.st==='vencida').length, prox=prevs.filter(p=>p.g.st==='proxima').length;
+  const compras=_pfCompras(prevs);
+  const oleoL=compras.filter(c=>c.oleo).reduce((s,c)=>s+c.qtd,0), filtUn=compras.filter(c=>!c.oleo).reduce((s,c)=>s+c.qtd,0);
+  const ab=_pfAbastecimento(vs, ano);
+  const mf=_pfMesFechado(hoje);
+  const dieselMf=vs.reduce((s,v)=>s+((v.mensal&&v.mensal[mf]&&v.mensal[mf].diesel)||0),0);
+  const cMes = f.custoMes || '';
+  const cs=_pfCustos(vs, ano, cMes);
+  const csAno = cMes ? _pfCustos(vs, ano, '') : cs;
+  const semLanc=vs.filter(v=>v.ultData && _pfDiasDesde(v.ultData,hoje)>PF_DIAS_SEM_LANC).length;
+  const comMed=vs.filter(v=>v.ultData).length;
+  const ocs=_pfOcorrencias(vs);
+  const grupos=[...new Set(todos.map(v=>v.grupo))].sort();
+  const unidades=[...new Set(todos.map(v=>v.unidade||'Indústria'))].sort();
+  const mfNome=PF_MES_ABR[+mf.slice(5,7)-1].toUpperCase()+'/'+mf.slice(2,4);
+  const gerado=retrato.gerado_em ? new Date(retrato.gerado_em) : null;
+  const geradoTxt = gerado ? gerado.toLocaleDateString('pt-BR')+' às '+gerado.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '—';
+  const ns = tv ? 'pfTVFiltro' : 'pfFiltro';
+  const sel = (campo, opts, atual, rotTodos) => `<select onchange="${ns}('${campo}',this.value)"><option value="">${rotTodos}</option>${opts.map(o=>`<option value="${_pfEsc(o)}" ${String(atual)===String(o)?'selected':''}>${_pfEsc(o)}</option>`).join('')}</select>`;
+  const kpi=(val,rot,sub,cls)=>`<div class="pfp-kpi ${cls||''}"><b>${val}</b><strong>${rot}</strong><span>${sub}</span></div>`;
+
+  const linhasPrev = prevs.map(p=>{
+    const v=p.v, g=p.g, dias=_pfDiasDesde(v.ultData,hoje), un=v.medida==='h'?' h':' km';
+    const cor = g.st==='vencida'?'c-verm':g.st==='proxima'?'c-ouro':'c-verde';
+    const stTxt = g.st==='vencida'?'VENCIDA':g.st==='proxima'?'PRÓXIMA':'OK';
+    const nomeCls = g.st==='ok' ? 'mut' : '';
+    return `<tr><td class="pl">${_pfEsc(_pfPlacaTxt(v))}</td><td class="tx ${nomeCls}" title="${_pfEsc(g.itens.map(i=>i.ref||i.comp).join(', '))}">${_pfEsc(g.nome)}</td>
+      <td class="n ${cor}">${g.falta<0?'−':''}${_pfFmt(Math.abs(g.falta))}${un}</td>
+      <td class="n ${dias!=null&&dias>PF_DIAS_SEM_LANC?'c-verm':''}">${v.ultData?_pfDM(v.ultData)+' · '+dias+' d':'—'}</td>
+      <td class="n st ${cor}">${stTxt}</td></tr>`;
+  }).join('');
+  const linhasAb = ab.linhas.map(l=>`<tr><td class="pl">${_pfEsc(_pfPlacaTxt(l.v))}</td><td class="n">${_pfFmt(l.lit)} L</td><td class="n">${l.kml?_pfFmt(l.kml,2):'—'}</td><td class="n">${l.ult?_pfDM(l.ult):'—'}</td></tr>`).join('');
+  const linhasCompra = compras.map(c=>`<tr><td class="tx ${c.ref==='sem referência'?'mut':''}">${_pfEsc(c.ref)}</td><td class="n pl ${c.vencida?'':''}">${_pfFmt(c.qtd, c.oleo && c.qtd%1 ? 1 : 0)} ${c.oleo?'L':'un'}</td><td class="mut">${_pfEsc(c.placas.slice(0,3).join(', '))}${c.placas.length>3?' +'+(c.placas.length-3):''}</td></tr>`).join('');
+  const linhasCusto = (cs.linhas.length? `<tr class="tot" data-fixa="1"><td>TOTAL</td><td class="n">${_pfFmt(cs.tot.pecas)}</td><td class="n">${_pfFmt(cs.tot.serv)}</td><td class="n">${_pfFmt(cs.tot.outros)}</td><td class="n">${_pfFmt(cs.tot.total)}</td></tr>`:'')
+    + cs.linhas.map(l=>`<tr><td class="pl">${_pfEsc(_pfPlacaTxt(l.v))}</td><td class="n">${l.pecas?_pfFmt(l.pecas):'—'}</td><td class="n">${l.serv?_pfFmt(l.serv):'—'}</td><td class="n">${l.outros?_pfFmt(l.outros):'—'}</td><td class="n pl">${_pfFmt(l.total)}</td></tr>`).join('');
+  const linhasOc = ocs.map(o=>`<li><span class="oc"><span class="pl">${_pfEsc(_pfPlacaTxt(o.v))}</span> <span class="mut">${o.m.slice(5,7)}/${o.m.slice(2,4)}</span> — ${_pfEsc(o.t)}</span></li>`).join('');
+
+  const semPrev=vs.filter(v=>!v.itens||!v.itens.length).length;
+  const semDiesel=vs.filter(v=>v.grupo!=='Carreta' && !ab.linhas.some(l=>l.v===v)).length;
+  const semCusto=vs.filter(v=>!csAno.linhas.some(l=>l.v===v)).length;
+  const falhas=(retrato.falhas||[]).length;
+  const mesesOpts=PF_MES_ABR.map((m,i)=>`<option value="${i+1}" ${String(cMes)===String(i+1)?'selected':''}>${m}</option>`).join('');
+
+  const corpo = `
+    <div class="pfp-grade pfp-l1">
+      <div class="pfp-box" data-fit="1">
+        <div class="pfp-bt"><h3>Preventivas</h3><span><span class="pfp-fora" data-fora></span> <span class="pfp-leg"><span><i style="background:var(--verm)"></i>Vencida</span><span><i style="background:var(--ouro)"></i>Próxima</span><span><i style="background:var(--verde)"></i>OK</span></span></span></div>
+        <div class="pfp-nota">Falta = próxima troca da ficha − última leitura · Últ. medição = último KM/hora lançado · <b>vermelho</b> = mais de ${PF_DIAS_SEM_LANC} dias sem lançamento.</div>
+        <div class="pfp-fit"><table><thead><tr><th>Placa</th><th>Item</th><th class="n">Falta</th><th class="n">Últ. medição</th><th class="n">Status</th></tr></thead><tbody>${linhasPrev||'<tr><td colspan="5" class="mut">Nenhuma preventiva lançada nas fichas.</td></tr>'}</tbody></table></div>
+      </div>
+      <div class="pfp-box" data-fit="1">
+        <div class="pfp-bt"><h3>Abastecimentos</h3><span class="pfp-fora" data-fora></span></div>
+        <div class="pfp-nota">Diesel lançado nas fichas por mês (mil L); mês atual parcial. km/L = KM rodado ÷ litros no ano. ${_pfFmt(ab.abast)} abastecimentos · Arla ${_pfFmt(ab.arla)} L · ${ano}.</div>
+        <div class="pfp-abast">
+          <div class="pfp-graf"><div class="gt">Diesel por mês (mil L)</div>${_pfGrafHTML(ab.porMes, ano, hoje)}</div>
+          <div class="pfp-fit"><table><thead><tr><th>Placa</th><th class="n">Litros</th><th class="n">km/L</th><th class="n">Último</th></tr></thead><tbody>${linhasAb||'<tr><td colspan="4" class="mut">Sem diesel lançado no ano.</td></tr>'}</tbody></table></div>
+        </div>
+      </div>
+    </div>
+    <div class="pfp-grade pfp-l2">
+      <div class="pfp-box" data-fit="1">
+        <div class="pfp-bt"><h3>Compra de óleos e filtros</h3><span class="pfp-fora" data-fora></span></div>
+        <div class="pfp-nota">Itens das trocas vencidas e próximas, quantidade da ficha.</div>
+        <div class="pfp-fit"><table><thead><tr><th>Referência</th><th class="n">Qtd</th><th>Placas</th></tr></thead><tbody>${linhasCompra||'<tr><td colspan="3" class="mut">Nada a comprar agora.</td></tr>'}</tbody></table></div>
+      </div>
+      <div class="pfp-box" data-fit="1">
+        <div class="pfp-bt"><h3>Custos por placa</h3><span class="pfp-fora" data-fora></span></div>
+        <div class="pfp-nota"><select onchange="${ns}('custoMes',this.value)" style="font:inherit;padding:.15em .4em;border:1px solid var(--linha);background:#fff"><option value="">Todos os meses</option>${mesesOpts}</select> ${ano} · R$ · Serv. = serviços de terceiros · Óleo/filtros = itens com valor na ficha.</div>
+        <div class="pfp-fit"><table><thead><tr><th>Placa</th><th class="n">Peças</th><th class="n">Serv.</th><th class="n">Óleo/f.</th><th class="n">Total</th></tr></thead><tbody>${linhasCusto||'<tr><td colspan="5" class="mut">Sem custos lançados no período.</td></tr>'}</tbody></table></div>
+      </div>
+      <div class="pfp-box" data-fit="1">
+        <div class="pfp-bt"><h3>Ocorrências nas fichas</h3><span class="pfp-fora" data-fora></span></div>
+        <div class="pfp-nota">O que foi escrito nas fichas (ocorrências e observações), mais recentes primeiro.</div>
+        <div class="pfp-fit"><ul class="pfp-oc">${linhasOc||'<li class="mut">Nenhuma ocorrência escrita.</li>'}</ul></div>
+      </div>
+    </div>`;
+
+  return `
+  <div class="pfp-top">
+    <div class="pfp-marca"><span class="pfp-kicker">Ferro Norte · Oficina</span><h1 class="pfp-titulo">Painel da frota FNI</h1></div>
+    <div class="pfp-ctrl">${unidades.length>1?sel('unidade',unidades,f.unidade,'Todas as unidades'):''}${sel('grupo',grupos,f.grupo,'Todos os grupos')}<span>Fichas lidas em ${geradoTxt}</span></div>
+  </div>
+  <div class="pfp-kpis">
+    ${kpi(venc,'Vencidas','Troca vencida (KM/hora passou)', venc?'k-verm':'')}
+    ${kpi(prox,'Próximas','Perto do limite de troca', prox?'k-ouro':'')}
+    ${kpi(_pfFmt(dieselMf)+' L','Diesel '+mfNome,'Último mês fechado (fichas)')}
+    ${kpi(_pfFmt(ab.total)+' L','Diesel '+ano,'Soma jan–dez (fichas)')}
+    ${kpi(_pfFmt(oleoL,oleoL%1?1:0)+' L','Comprar óleo','Vencidas e próximas')}
+    ${kpi(_pfFmt(filtUn)+' un','Comprar filtros','Vencidas e próximas')}
+    ${kpi('R$ '+_pfFmt(csAno.tot.total/1000,0)+' mil','Custo '+ano,'Peças, serviços e óleo/filtros')}
+    ${kpi(semLanc+'/'+comMed,'Sem lançamento','Mais de '+PF_DIAS_SEM_LANC+' dias sem KM/hora', semLanc?'k-verm':'k-verde')}
+  </div>
+  ${tv ? `<div class="pfp-corpo">${corpo}</div>` : corpo}
+  <div class="pfp-rod"><b>Lacunas:</b> ${semPrev} sem preventiva na ficha · ${semDiesel} sem diesel em ${ano} · ${semCusto} sem custo em ${ano} · ${semLanc} com KM/hora parado · ${vs.length} fichas no filtro${falhas?` · ${falhas} planilha(s) sem formato de ficha`:''}.</div>`;
+}
+// Esconde as linhas que não cabem (TV) e mostra "+N fora da tela"
+function _pfAjustar(raiz){
+  if(!raiz) return;
+  raiz.querySelectorAll('.pfp-box[data-fit]').forEach(box=>{
+    const fit=box.querySelector('.pfp-fit'); if(!fit) return;
+    const itens=[...fit.querySelectorAll('tbody tr, ul.pfp-oc li')];
+    itens.forEach(x=>x.style.display='');
+    let escondidos=0;
+    for(let i=itens.length-1; i>0 && fit.scrollHeight>fit.clientHeight+1; i--){
+      if(itens[i].dataset.fixa) continue;
+      itens[i].style.display='none'; escondidos++;
+    }
+    const lb=box.querySelector('[data-fora]');
+    if(lb) lb.textContent = escondidos ? '+'+escondidos+' fora da tela' : '';
+  });
+}
+
+// ── Página no sistema ──
+window._pfF = window._pfF || {grupo:'', unidade:'', custoMes:''};
+async function _pfCarregarAtual(){
+  try{
+    const { data, error } = await _sb.rpc('painel_frota_atual');
+    if(error) throw error;
+    window._pfRetrato = data && data.dados ? Object.assign({}, data.dados, {gerado_em:data.gerado_em, criado_por:data.criado_por}) : null;
+  }catch(e){ console.warn('[painel frota]', e && e.message); window._pfRetrato = window._pfRetrato || null; window._pfErro = e && e.message; }
+  return window._pfRetrato;
+}
+async function renderPainelFrota(){
+  _pfGarantirEstilo();
+  if(!window._pfRetrato) await _pfCarregarAtual();
+  const r=window._pfRetrato;
+  const podeAtualizar = typeof nivel==='function' ? nivel('operador') : true;
+  return `
+  <div class="card" style="padding:12px 14px">
+    <div class="row10" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      ${podeAtualizar?`<button class="btn btn-p" onclick="pfEscolherPasta()"><i class="fas fa-folder-open"></i> Atualizar das fichas</button>`:''}
+      <button class="btn btn-o" onclick="pfTelaCheia()"><i class="fas fa-tv"></i> Tela cheia</button>
+      <button class="btn btn-o" onclick="pfCopiarLinkTV()"><i class="fas fa-link"></i> Link da TV</button>
+      <span style="color:var(--text2);font-size:13px">Escolha a pasta <b>FICHAS FEITAS</b> do OneDrive no computador: o sistema lê as planilhas e atualiza este painel e a TV.${r&&r.criado_por?' Última atualização por '+_pfEsc(r.criado_por)+'.':''}</span>
+    </div>
+  </div>
+  <div class="card" style="padding:16px 18px"><div class="pfp pfp-app" id="pfApp">${pfPainelHTML(r, window._pfF, 'app')}</div></div>`;
+}
+function pfFiltro(campo, valor){ window._pfF[campo]=valor; const el=document.getElementById('pfApp'); if(el) el.innerHTML=pfPainelHTML(window._pfRetrato, window._pfF, 'app'); }
+function pfEscolherPasta(){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.multiple=true; inp.setAttribute('webkitdirectory',''); inp.setAttribute('directory','');
+  inp.onchange=()=>pfImportarArquivos(inp.files);
+  inp.click();
+}
+async function pfImportarArquivos(files){
+  const lista=[...(files||[])].filter(f=>/\.xls[xm]$/i.test(f.name) && !/^~\$/.test(f.name));
+  if(!lista.length){ showToast('Nenhuma planilha .xlsx na pasta escolhida','error'); return; }
+  if(typeof XLSX==='undefined'){ showToast('O leitor de Excel ainda está carregando. Tente de novo em alguns segundos.','error'); return; }
+  showToast('Lendo '+lista.length+' planilhas...','info');
+  const vs=[], falhas=[];
+  for(const f of lista){
+    try{
+      if(f.size > 15*1024*1024){ falhas.push(f.name); continue; }
+      const wb=XLSX.read(await f.arrayBuffer(), {type:'array', cellDates:true});
+      const pasta=(f.webkitRelativePath||'').split('/').slice(1,-1).join('/');
+      const v=pfLerFicha(wb, f.name, pasta);
+      if(v) vs.push(v); else falhas.push(f.name);
+    }catch(e){ falhas.push(f.name); }
+  }
+  if(!vs.length){ showToast('Nenhuma ficha reconhecida nessas planilhas','error'); return; }
+  const r=pfMontarRetrato(vs, {fonte:'Pasta das fichas', arquivos:lista.length, falhas:falhas.slice(0,50)});
+  if(!confirm(`Li ${r.veiculos.length} fichas de ${lista.length} planilhas`+(falhas.length?` (${falhas.length} sem formato de ficha)`:'')+`.\n\nSalvar e atualizar o painel e a TV?`)) return;
+  try{
+    const { error } = await _sb.rpc('painel_frota_salvar', {p_dados:r, p_origem:'Pasta: '+((lista[0].webkitRelativePath||'').split('/')[0]||'fichas')});
+    if(error) throw error;
+    window._pfRetrato=null; await _pfCarregarAtual();
+    showToast('Painel da frota atualizado com '+r.veiculos.length+' fichas','success');
+    if(typeof loadPage==='function') loadPage('painel_frota');
+  }catch(e){ showToast('Não foi possível salvar: '+(e.message||e),'error'); }
+}
+async function pfCopiarLinkTV(){
+  if(typeof _fmTokensCarregar==='function') await _fmTokensCarregar(false);
+  const tk=(window._fmTokensAtivos||{}).tv_os;
+  if(!tk){ showToast('Ainda não existe código do Painel TV. Um administrador precisa abrir "Painel TV / Compartilhar".','error'); return; }
+  _fmCopiar(_fmBaseUrl()+'?tvfrota=1&k='+encodeURIComponent(tk), 'Link da TV copiado!');
+}
+function _pfAbrirTV(html){
+  let host=document.getElementById('pfTV');
+  if(!host){ host=document.createElement('div'); host.id='pfTV'; document.body.appendChild(host); }
+  host.className='pfp pfp-tv';
+  host.innerHTML=html;
+  _pfAjustar(host);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>_pfAjustar(host));
+  return host;
+}
+function pfTelaCheia(){
+  _pfGarantirEstilo();
+  window._pfTVF = Object.assign({}, window._pfF);
+  _pfAbrirTV(`<button class="pfp-sair" onclick="pfSairTelaCheia()">✕ Sair</button>`+pfPainelHTML(window._pfRetrato, window._pfTVF, 'tv'));
+  window._pfTVSair = true;
+  window._pfTecla = e=>{ if(e.key==='Escape') pfSairTelaCheia(); };
+  document.addEventListener('keydown', window._pfTecla);
+  window._pfRedim = ()=>_pfAjustar(document.getElementById('pfTV'));
+  window.addEventListener('resize', window._pfRedim);
+  try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){}
+}
+function pfSairTelaCheia(){
+  const h=document.getElementById('pfTV'); if(h) h.remove();
+  if(window._pfTecla){ document.removeEventListener('keydown', window._pfTecla); window._pfTecla=null; }
+  if(window._pfRedim){ window.removeEventListener('resize', window._pfRedim); window._pfRedim=null; }
+  window._pfTVSair=false;
+  try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }catch(e){}
+}
+function pfTVFiltro(campo, valor){
+  window._pfTVF = window._pfTVF || {};
+  window._pfTVF[campo]=valor;
+  const sair = window._pfTVSair ? `<button class="pfp-sair" onclick="pfSairTelaCheia()">✕ Sair</button>` : '';
+  _pfAbrirTV(sair+pfPainelHTML(window._pfRetrato, window._pfTVF, 'tv'));
+}
+
+// ── Link público da TV: ?tvfrota=1&k=<código do Painel TV> ──
+async function pfTVIniciar(params){
+  _pfGarantirEstilo();
+  window._pfTVF = {grupo:params.get('g')||'', unidade:params.get('u')||'', custoMes:''};
+  const k = params.get('k')||'';
+  const carregar = async ()=>{
+    try{
+      const { data, error } = await _sb.rpc('pub_painel_frota', {p_token:k});
+      if(error) throw error;
+      window._pfRetrato = data && data.dados ? Object.assign({}, data.dados, {gerado_em:data.gerado_em}) : null;
+      _pfAbrirTV(pfPainelHTML(window._pfRetrato, window._pfTVF, 'tv'));
+    }catch(e){
+      if(_fmErroDeLink(e)){ if(window._pfTVTimer) clearInterval(window._pfTVTimer); _fmLinkErroPublico(e); return; }
+      console.warn('[TV frota]', e && e.message);
+      if(!window._pfRetrato) _pfAbrirTV('<div class="pfp-vazio">Sem conexão com o servidor. Tentando de novo…</div>');
+    }
+  };
+  await carregar();
+  window._pfTVTimer = setInterval(carregar, PF_TV_ATUALIZA_MS);
+  window.addEventListener('resize', ()=>_pfAjustar(document.getElementById('pfTV')));
+  try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){}
 }
 
 const _TV_STATUS_OPCOES = [

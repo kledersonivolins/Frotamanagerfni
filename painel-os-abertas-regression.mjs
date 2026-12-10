@@ -27,7 +27,7 @@ assert.match(html, /painel_os_abertas: renderPainelOSAbertas,/, 'rota');
 assert.match(html, /\["painel_os_abertas",\s+"Painel da Oficina"\]/, 'lista de permissões');
 assert.match(html, /paginas: \['os','manutencao','planos','painel_pcm','painel_os_abertas',/, 'grupo Manutenção / OS');
 assert.match(html, /ordens_servico: \['os','dashboard','painel_os_abertas'\]/, 'atualiza quando OS muda');
-assert.match(extrair('_moduloLiberado'), /page==='painel_os_abertas' \? 'os'/, 'quem tem OS liberado vê o painel');
+assert.match(extrair('_moduloLiberado'), /page==='painel_os_abertas'(?: \|\| page==='painel_frota'\))? \? 'os'/, 'quem tem OS liberado vê o painel');
 
 // ── lógica ──
 const nomes = ['esc', 'fmtDt', '_poaStatus', '_poaDiasEntre', '_poaMecanico', '_poaNivel', '_poaLista', '_poaCardHTML', '_poaGradeHTML', '_poaLegendaHTML'];

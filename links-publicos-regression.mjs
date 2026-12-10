@@ -67,8 +67,9 @@ assert.doesNotMatch(sqlTk, /p_tenant text/, 'tenant sai do token, nunca da URL')
 for (const q of ['', '?reset=1', '?empresa=1775904419008']) assert.equal(solicitado(q), null, `não pode bloquear ${JSON.stringify(q)}`);
 
 // o bloqueio vem antes de qualquer conexão do modo TV / login, e o roteador de links respeita
-const auto = html.slice(html.indexOf('(function sbAutoInit(){'), html.indexOf('(function sbAutoInit(){') + 600);
-assert.ok(auto.indexOf('_fmLinkPublicoSolicitado') < auto.indexOf("get('tvos')"), 'bloqueio antes do modo TV');
+const auto = html.slice(html.indexOf('(function sbAutoInit(){'), html.indexOf('(function sbAutoInit(){') + 1800);
+assert.ok(auto.indexOf("get('tvos')") > 0 && auto.indexOf('_fmLinkPublicoSolicitado') < auto.indexOf("get('tvos')"), 'bloqueio antes do modo TV');
+assert.ok(auto.indexOf("get('tvfrota')") > 0 && auto.indexOf('_fmLinkPublicoSolicitado') < auto.indexOf("get('tvfrota')"), 'bloqueio antes da TV da frota');
 assert.match(extrair('chamadoInicializar'), /^async function chamadoInicializar\(\)\{\s*if\(window\._fmLinkBloqueado\) return;/);
 
 // SQL que fecha o acesso anon
