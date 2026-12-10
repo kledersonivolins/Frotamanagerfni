@@ -33,7 +33,7 @@ assert.ok(ini > 0 && fim > ini, 'bloco do painel da frota');
 const bloco = html.slice(ini, fim);
 const P = new Function(`const window = {};
 ${bloco}
-  return { pfLerFicha, pfMontarRetrato, _pfMesAno, _pfPlaca, _pfGrupo, _pfPreventivas, _pfCompras, _pfAbastecimento, _pfCustos, pfPainelHTML, _pfNomeItem, _pfComVivo, _pfPlacaAntiga };`)();
+  return { pfDetalheHTML, pfLerFicha, pfMontarRetrato, _pfMesAno, _pfPlaca, _pfGrupo, _pfPreventivas, _pfCompras, _pfAbastecimento, _pfCustos, pfPainelHTML, _pfNomeItem, _pfComVivo, _pfPlacaAntiga };`)();
 
 assert.deepEqual(P._pfMesAno('DEZEMBRO 26 F'), { ano: 2026, mes: 12 });
 assert.deepEqual(P._pfMesAno('MAIO F 2026'), { ano: 2026, mes: 5 });
@@ -114,7 +114,7 @@ assert.ok(!tela.includes('Compra de óleos e filtros'), 'quadro de compra removi
   const cb = { ...v, placa: '', id: 'CB-005', rotulo: 'CB 005 VW 26 260', grupo: 'Caçambas', pasta: 'CAÇAMBAS', atual: 999999 };
   const r2 = P.pfMontarRetrato([v, loja, ger, cb], { fonte: 't' });
   const t2 = P.pfPainelHTML(r2, {}, 'tv');
-  const prevBox = t2.slice(t2.indexOf('<h3>Preventivas'), t2.indexOf('<h3>Abastecimentos'));
+  const prevBox = t2.slice(t2.indexOf('>Preventivas</h3>'), t2.indexOf('>Abastecimentos</h3>'));
   assert.match(prevBox, /NIL 7311/, 'fichas feitas entram nas preventivas');
   assert.ok(!prevBox.includes('LOJA 01') && !prevBox.includes('GERADOR X') && !prevBox.includes('CB 005'), 'lojas/geradores/caçambas fora das preventivas');
 }
@@ -163,3 +163,25 @@ console.log('painel-frota OK');
   assert.match(html, /const antigo=window\._pfRetratoBruto;/, 'somar pasta usa o retrato sem dados ao vivo');
 }
 console.log('painel-frota vivo OK');
+
+// ── clique para abrir detalhes; caçambas fora do painel ──
+{
+  const cb = { ...v, placa: '', id: 'CB-005', rotulo: 'CB 005 VW 26 260', grupo: 'Caçambas', pasta: 'CAÇAMBAS' };
+  const r = P._pfComVivo(P.pfMontarRetrato([v, cb], { fonte: 't' }), [{ pl: 'NIL7311', os: [{ n: '0330', st: 'aberta', dt: '2026-12-09', ds: 'VERIFICAR FREIO', of: 'OFICINA CENTRAL' }] }]);
+  const tela = P.pfPainelHTML(r, {}, 'app');
+  assert.ok(!tela.includes('CB 005'), 'caçambas fora do painel inteiro');
+  assert.ok(!/<option[^>]*>Caçambas</.test(tela), 'caçambas fora do filtro de grupo');
+  assert.match(tela, /data-pfk="v:NIL7311"/, 'linha do veículo clicável');
+  assert.match(tela, /data-pfk="os:0330"/, 'linha da OS clicável');
+  assert.match(tela, /data-pfk="k:vencidas"/, 'indicador clicável');
+  assert.match(tela, /data-pfk="q:prev"/, 'título abre a lista completa');
+  const hoje = new Date('2026-12-10T12:00:00');
+  const dv = P.pfDetalheHTML(r, 'v:NIL7311', {}, hoje);
+  for (const t of ['NIL 7311', 'Preventivas', 'Mês a mês', 'Ocorrências', 'OS abertas', 'data-pfx']) assert.ok(dv.includes(t), 'detalhe do veículo: ' + t);
+  const dos = P.pfDetalheHTML(r, 'os:0330', {}, hoje);
+  assert.match(dos, /VERIFICAR FREIO/); assert.match(dos, /data-pfk="v:NIL7311"/, 'OS leva à ficha');
+  assert.match(P.pfDetalheHTML(r, 'k:oficina', {}, hoje), /0330/);
+  assert.ok(!P.pfDetalheHTML(r, 'q:custo', {}, hoje).includes('CB 005'), 'lista completa sem caçambas');
+  assert.doesNotMatch(P.pfDetalheHTML(P.pfMontarRetrato([{ ...v, nome: '<img src=x onerror=alert(1)>' }]), 'v:NIL7311', {}, hoje), /<img src=x/, 'detalhe escapa texto');
+}
+console.log('painel-frota detalhes OK');
