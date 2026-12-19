@@ -82,7 +82,7 @@ if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
   navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(()=>{});
 }
 </script>
-<title>FrotaManager Pro</title>
+<title>FrotaManager Essencial</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style id="fa-subset">
 /* FrotaManager Pro — Font Awesome SUBSET (182 ícones reais usados)
@@ -2572,25 +2572,25 @@ tbody tr:hover{background:#f6f1e4!important}
 <!-- ═══════════════════════════════════════════════ -->
 <div id="mobileNavBar">
   <div class="mob-nav-inner">
-    <button class="mob-nav-btn" id="mnav-dashboard" onclick="_mobNav('dashboard')">
-      <i class="fas fa-th-large"></i>
-      <span>Início</span>
-    </button>
-    <button class="mob-nav-btn" id="mnav-combustivel" onclick="_mobNav('combustivel')">
-      <i class="fas fa-gas-pump"></i>
-      <span>Combustível</span>
-    </button>
-    <button class="mob-nav-btn mob-center" onclick="_mobDrawerOpen()">
-      <i class="fas fa-grip-horizontal"></i>
-    </button>
-    <button class="mob-nav-btn" id="mnav-equipamentos" onclick="_mobNav('equipamentos')">
-      <i class="fas fa-truck"></i>
-      <span>Frota</span>
+    <button class="mob-nav-btn" id="mnav-planos" onclick="_mobNav('planos')">
+      <i class="fas fa-calendar-check"></i>
+      <span>Preventivas</span>
     </button>
     <button class="mob-nav-btn" id="mnav-os" onclick="_mobNav('os')">
       <i class="fas fa-tools"></i>
       <span>OS</span>
       <span class="mob-badge" id="mnav-os-badge" style="display:none">0</span>
+    </button>
+    <button class="mob-nav-btn mob-center" onclick="_mobDrawerOpen()">
+      <i class="fas fa-grip-horizontal"></i>
+    </button>
+    <button class="mob-nav-btn" id="mnav-combustivel" onclick="_mobNav('combustivel')">
+      <i class="fas fa-gas-pump"></i>
+      <span>Abastec.</span>
+    </button>
+    <button class="mob-nav-btn" id="mnav-emprestimos" onclick="_mobNav('emprestimos_lista')">
+      <i class="fas fa-car-side"></i>
+      <span>Empréstimos</span>
     </button>
   </div>
 </div>
@@ -3399,27 +3399,31 @@ Object.defineProperty(window, '_sbSyncing', {
 });
 
 const SB_TABLES = [
+  // versão enxuta: só o que Preventivas, OS, Abastecimentos e Empréstimos usam
   'usuarios',
   'setores',
-  'equipamentos','motoristas','planos_manutencao','planos_manutencao_historico','movimentos_combustivel',
-  'manutencoes','operacoes','ordens_servico','custos_extras','receitas','agendamentos_externos',
-  'pneus','documentos_veiculos','modelos_equipamentos','mecanicos','chamados',
-  'almoxarifado','almoxarifado_movimentos','fichas_diarias','equipamentos','categorias_media','compartimentos',
-  'custos_equipe','logs_auditoria','empresas',
-  'tanque','tanque_movimentos',
-  'centros_custo','obras',
-  'pneus_movimentos','pneus_sulcos','pneus_calibragens','modelos_pneus',
-  'checklist_diario',
-  'checklist_historico',
-  'solicitacoes_pagamento',
-  'rastreio_veiculos',
+  'equipamentos',
+  'motoristas',
+  'planos_manutencao',
+  'planos_manutencao_historico',
+  'movimentos_combustivel',
+  'manutencoes',
+  'ordens_servico',
+  'custos_extras',
+  'agendamentos_externos',
+  'modelos_equipamentos',
+  'mecanicos',
+  'almoxarifado',
+  'almoxarifado_movimentos',
+  'categorias_media',
+  'compartimentos',
+  'empresas',
+  'tanque',
+  'tanque_movimentos',
+  'centros_custo',
+  'obras',
   'emprestimos_veiculos',
-  'despesas','despesas_itens','despesas_rateios',
   'fornecedores',
-  'portaria_qrcodes',
-  'portaria_movimentacoes',
-  'portaria_veiculos',
-  'portaria_pessoas',
   'ocorrencias'
 ];
 
@@ -4349,150 +4353,31 @@ function nivel(n){
 //  MENU POR NÍVEL
 // ═══════════════════════════════════════════════
 const MENU = [
-  // ── DASHBOARD GERENCIAL — desativado temporariamente ──
-  // { section:'', items:[
-  //   { page:'dashboard', icon:'fa-tachometer-alt', label:'Dashboard', min:'visualizador' }
-  // ]},
-
-  // ── OPERACIONAL ──
-  // ── PORTARIA ── (MÓDULO OCULTADO A PEDIDO — ver FM_PORTARIA_OCULTA)
-  /* { section:'Portaria', items:[
-    { page:'portaria_op', icon:'fa-qrcode', label:'Operação da Portaria', min:'portaria' },
-    { page:'portaria_pessoas', icon:'fa-users', label:'Pessoas', min:'portaria' },
-    { page:'portaria_qrcodes', icon:'fa-id-badge', label:'QR Codes', min:'portaria' },
-    { page:'portaria_veiculos', icon:'fa-truck', label:'Veículos da Portaria', min:'portaria' },
-    { page:'portaria_historico', icon:'fa-history', label:'Histórico de Movimentações', min:'portaria' },
-    { page:'portaria_relatorios', icon:'fa-chart-bar', label:'Relatórios da Portaria', min:'portaria' }
-  ]}, */
-
-  /* MÓDULO OCULTADO A PEDIDO — ver escopo_melhorias_sistema.md item 1
-  { section:'Rastreio', items:[
-    { page:'rastreio_painel', icon:'fa-th-large', label:'Painel Geral', min:'visualizador' },
-    { page:'rastreio_cadastro', icon:'fa-map-marker-alt', label:'Acompanhamento', min:'operador' },
-    { page:'rastreio_relatorio', icon:'fa-table', label:'Relatório', min:'visualizador' },
-    { page:'wialon_config', icon:'fa-satellite', label:'Configurar Wialon', min:'super' },
+  // FrotaManager Essencial: só Preventivas, Ordens de Serviço, Abastecimentos e Empréstimos
+  { section:'Manutenção', items:[
+    { page:'planos', icon:'fa-calendar-check', label:'Preventivas', min:'operador' },
+    { page:'os', icon:'fa-clipboard-list', label:'Ordens de Serviço', min:'operador' },
   ]},
-  */
-
+  { section:'Abastecimento', items:[
+    { page:'combustivel', icon:'fa-gas-pump', label:'Abastecimentos', min:'operador' },
+  ]},
   { section:'Empréstimos', items:[
     { page:'emprestimos_lista',      icon:'fa-car-side',       label:'Solicitações',       min:'operador' },
     { page:'emprestimos_novo',       icon:'fa-plus-circle',    label:'Nova Solicitação',   min:'operador' },
     { page:'emprestimos_agenda',     icon:'fa-calendar-alt',   label:'Agenda de Veículos', min:'operador' },
     { page:'emprestimos_historico',  icon:'fa-history',        label:'Histórico',          min:'visualizador' },
   ]},
-
-  { section:'Operacional', items:[
-    { page:'checklist_diario', icon:'fa-clipboard-check', label:'Checklist Diário', min:'operador' },
-    { page:'chamados', icon:'fa-bell', label:'Chamados de Campo', min:'operador' },
-    { page:'ocorrencias', icon:'fa-exclamation-triangle', label:'Ocorrências', min:'operador' },
-    { page:'relatorios_ocorrencias', icon:'fa-chart-bar', label:'Relatórios de Ocorrências', min:'operador' },
-    { page:'operacoes', icon:'fa-route', label:'Controle de Operações', min:'operador' },
-    { page:'quadro_operacional', icon:'fa-table', label:'Quadro Operacional', min:'visualizador' },
-    { page:'relatorios_operacoes', icon:'fa-chart-bar', label:'Relatórios', min:'visualizador' },
-  ]},
-
-  // ── MANUTENÇÃO ──
-  { section:'Manutenção', items:[
-    { page:'agendar_manutencao', icon:'fa-calendar-plus', label:'Agendar Manutenção', min:'operador' },
-    { page:'agendamentos_externos', icon:'fa-calendar-plus', label:'Agendamentos Externos', min:'operador' },
-    { page:'os', icon:'fa-clipboard-list', label:'Ordens de Serviço', min:'operador' },
-    { page:'manutencao', icon:'fa-wrench', label:'Histórico de Manutenção', min:'operador' },
-    { page:'planos', icon:'fa-calendar-check', label:'Planos Preventivos', min:'operador' },
-    { page:'painel_pcm', icon:'fa-gauge-high', label:'Painel PCM', min:'operador' },
-    { page:'lavagem', icon:'fa-soap', label:'Lavagem', min:'operador' },
-    { page:'homem_hora', icon:'fa-user-clock', label:'Homem-Hora', min:'operador' },
-    { page:'relatorios_manutencao', icon:'fa-chart-bar', label:'Relatórios de Manutenção', min:'visualizador' },
-    { page:'apontamento', icon:'fa-hourglass-end', label:'Apontamento', min:'operador' },
-    { page:'custo_por_placa', icon:'fa-dollar-sign', label:'Custo por Placa', min:'operador' },
-    { page:'relatorios_os', icon:'fa-chart-bar', label:'Relatórios de OS', min:'visualizador' },
-    { page:'relatorios_remonta', icon:'fa-oil-can', label:'Relatório de Remonta', min:'visualizador' },
-    { page:'painel_os_abertas', icon:'fa-display', label:'Painel da Oficina', min:'visualizador' },
-    { page:'painel_frota', icon:'fa-chart-column', label:'Painel da Frota (fichas)', min:'visualizador' },
-    { page:'painel_tv_os', icon:'fa-tv', label:'Painel TV / Compartilhar', min:'operador' },
-  ]},
-
-  // ── FROTA ──
-  { section:'Frota', items:[
-    { page:'equipamentos', icon:'fa-truck', label:'Equipamentos', min:'operador' },
-    { page:'mapa_chassi', icon:'fa-drafting-compass', label:'Mapa de Chassi', min:'operador' },
-    { page:'disponibilidade', icon:'fa-clock', label:'Disponibilidade', min:'visualizador' },
-    { page:'pneus', icon:'fa-circle-notch', label:'Pneus', min:'operador' },
-    { page:'documentos', icon:'fa-file-shield', label:'Documentos e Vencimentos', min:'operador' }
-  ]},
-
-  // ── ABASTECIMENTO ──
-  { section:'Abastecimento', items:[
-    { page:'combustivel', icon:'fa-gas-pump', label:'Lançamento de Abastecimento', min:'operador' },
-    { page:'tanque', icon:'fa-oil-can', label:'Tanque / Bomba', min:'operador' },
-    { page:'dashboard_combustivel', icon:'fa-chart-area', label:'Consumo e Análise', min:'operador' },
-    { page:'relatorios_combustivel', icon:'fa-chart-bar', label:'Relatórios', min:'visualizador' },
-  ]},
-
-  // ── ALMOXARIFADO ──
-  { section:'Almoxarifado', items:[
-    { page:'almoxarifado', icon:'fa-boxes', label:'Estoque de Peças', min:'operador' },
-    { page:'almox_movimentos', icon:'fa-exchange-alt', label:'Movimentações', min:'operador' },
-    { page:'relatorios_almoxarifado', icon:'fa-chart-bar', label:'Relatórios', min:'visualizador' },
-  ]},
-
-  // ── FINANCEIRO ──
-  /* MÓDULO OCULTADO A PEDIDO — ver escopo_melhorias_sistema.md item 1
-  { section:'Financeiro', items:[
-    { page:'solicitacoes_pagamento', icon:'fa-file-invoice-dollar', label:'Solicitações de Pagamento', min:'operador' },
-    { page:'relatorios_financeiro', icon:'fa-chart-bar', label:'Relatórios Financeiros', min:'visualizador' },
-  ]},
-  */
-
-  // ── DESPESAS ──
-  { section:'Despesas', items:[
-    { page:'despesas_lista',     icon:'fa-receipt',             label:'Lançamentos',         min:'operador' },
-    { page:'despesas_novo',      icon:'fa-plus-circle',         label:'Nova Despesa',        min:'operador' },
-    { page:'despesas_importar',  icon:'fa-file-import',         label:'Importar MyFrota',    min:'operador' },
-    { page:'despesas_dashboard', icon:'fa-chart-pie',           label:'Dashboard',           min:'visualizador' },
-    { page:'relatorios_despesas',icon:'fa-chart-bar',           label:'Relatórios',          min:'visualizador' },
-  ]},
-
-  // ── RELATÓRIOS GERENCIAIS ──
-  { section:'Relatórios Gerenciais', items:[
-    { page:'relatorios', icon:'fa-chart-bar', label:'Visão Consolidada', min:'visualizador' },
-    { page:'dashboard_os', icon:'fa-chart-pie', label:'Dashboard de OS', min:'operador' },
-    { page:'dashboard_combustivel', icon:'fa-chart-area', label:'Dashboard Abastecimento', min:'operador' },
-    { page:'centro_custo', icon:'fa-coins', label:'Centro de Custo', min:'operador' },
-    { page:'localizacao', icon:'fa-map-marker-alt', label:'Localização por Período', min:'visualizador' }
-  ]},
-
-  // ── CADASTROS ──
-  { section:'Cadastros', items:[
-    { page:'mecanicos', icon:'fa-hard-hat', label:'Mecânicos', min:'operador' },
-    { page:'motoristas', icon:'fa-id-card', label:'Motoristas', min:'operador' },
-    { page:'setores_cad', icon:'fa-users-cog', label:'Setores', min:'operador' },
-    { page:'fornecedores', icon:'fa-truck', label:'Fornecedores', min:'operador' },
-    { page:'custos_equipe', icon:'fa-hand-holding-usd', label:'Custos e Salários', min:'admin' },
-    { page:'centros_custo_cad', icon:'fa-sitemap', label:'Centros de Custo', min:'operador' },
-    { page:'obras_cad', icon:'fa-hard-hat', label:'Obras', min:'operador' },
-    { page:'modelos', icon:'fa-layer-group', label:'Modelos de Equipamentos', min:'operador' },
-    { page:'modelos_pneus', icon:'fa-circle-notch', label:'Modelos de Pneus', min:'operador' }
-  ]},
-
-  // ── PÚBLICOS ──
-  { section:'Públicos', items:[
-    { page:'painel_publico', icon:'fa-share-alt', label:'Painel de OS Abertas', min:'visualizador' }
-  ]},
-
-  // ── SISTEMA ──
-  { section:'Sistema', items:[
-    { page:'gestao_master', icon:'fa-project-diagram', label:'Mapa / Evolução SaaS', min:'admin' },
-    { page:'usuarios', icon:'fa-users', label:'Usuários & Permissões', min:'super' },
-    { page:'empresas', icon:'fa-building', label:'Empresas / Filiais', min:'super' },
-    { page:'importacao', icon:'fa-file-import', label:'Importar / Exportar', min:'admin' },
-    { page:'formulario', icon:'fa-print', label:'Formulário Mecânico', min:'operador' },
-    { page:'licencas', icon:'fa-key', label:'Licenças', min:'super' },
-    { page:'auditoria', icon:'fa-history', label:'Logs de Auditoria', min:'admin' },
-    { page:'tokens_acesso', icon:'fa-key', label:'Links de Acesso Externo', min:'admin' }
-  ]},
-
   { section:'', items:[{ page:'logout', icon:'fa-sign-out-alt', label:'Sair', min:'visualizador' }] }
 ];
+
+// Páginas que existem nesta versão enxuta; qualquer outra cai na primeira liberada
+const FM_ENXUTO_PAGINAS = ['os','planos','combustivel','emprestimos_lista','emprestimos_novo',
+  'emprestimos_agenda','emprestimos_historico','emprestimos_checklist'];
+function _fmEnxutoInicial(){
+  const ordem = ['os','planos','combustivel','emprestimos_lista','emprestimos_historico'];
+  for(const p of ordem){ try{ if(!currentUser || _moduloLiberado(p)) return p; }catch(e){} }
+  return 'os';
+}
 
 // ── SISTEMA DE PERMISSÕES UNIFICADO ──
 // Regra única: se modulos_liberados tem itens, só esses são acessíveis.
@@ -6675,6 +6560,7 @@ function loadPageAdiado(pg){
   window._loadPageAdiadoT = setTimeout(function(){ loadPage(pg); }, 250);
 }
 function loadPage(pg){
+  if(pg !== 'logout' && !FM_ENXUTO_PAGINAS.includes(pg)) pg = _fmEnxutoInicial();
   window._currentPage = pg;
   // Normaliza valores/datas e re-vincula registros antigos antes de qualquer tela usar os dados
   try{ _baseNormalizarVinculos(); }catch(e){ console.warn('normalização de base:', e); }
@@ -38916,7 +38802,11 @@ function _mobUpdateActiveNav(page){
   if(!_isMobile()) return;
   document.querySelectorAll('.mob-nav-btn').forEach(b => b.classList.remove('active'));
   const map = {
-    dashboard: 'mnav-dashboard',
+    planos: 'mnav-planos',
+    emprestimos_lista: 'mnav-emprestimos',
+    emprestimos_novo: 'mnav-emprestimos',
+    emprestimos_agenda: 'mnav-emprestimos',
+    emprestimos_historico: 'mnav-emprestimos',
     dashboard_combustivel: 'mnav-combustivel',
     combustivel: 'mnav-combustivel',
     tanque: 'mnav-combustivel',
@@ -39726,6 +39616,7 @@ async function excluirFornecedor(idx){
 .fbot-ctx-bar{background:#f0f7ff;border-bottom:1px solid #d0e4f7;padding:6px 12px;font-size:10px;color:var(--primary);display:flex;align-items:center;gap:6px;flex-shrink:0}
 </style>
 
+<style>#fbot-fab,#fbot-panel{display:none!important}</style>
 <!-- FAB Button -->
 <button id="fbot-fab" onclick="fbotToggle()" title="FrotaBot IA">
   🤖
@@ -39765,7 +39656,7 @@ async function excluirFornecedor(idx){
 
 <script>
 (function(){
-  const FBOT_KEY = 'sk-371efd841320497b86f6da33caa28987';
+  const FBOT_KEY = ''; // removido na versão enxuta
   const FBOT_MODEL = 'deepseek-chat';
   let fbotHistory = [];
   let fbotAberto = false;
