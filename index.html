@@ -3399,7 +3399,7 @@ Object.defineProperty(window, '_sbSyncing', {
 });
 
 const SB_TABLES = [
-  // versão enxuta: só o que Preventivas, OS, Abastecimentos e Empréstimos usam
+  // versão enxuta: só o que Preventivas, OS, Lavagem, Pneus, Abastecimentos e Empréstimos usam
   'usuarios',
   'setores',
   'equipamentos',
@@ -3423,6 +3423,11 @@ const SB_TABLES = [
   'centros_custo',
   'obras',
   'emprestimos_veiculos',
+  'pneus',
+  'pneus_movimentos',
+  'pneus_sulcos',
+  'pneus_calibragens',
+  'modelos_pneus',
   'fornecedores',
   'ocorrencias'
 ];
@@ -4353,10 +4358,15 @@ function nivel(n){
 //  MENU POR NÍVEL
 // ═══════════════════════════════════════════════
 const MENU = [
-  // FrotaManager Essencial: só Preventivas, Ordens de Serviço, Abastecimentos e Empréstimos
+  // FrotaManager Essencial: Preventivas, Ordens de Serviço, Lavagem, Pneus, Abastecimentos e Empréstimos
   { section:'Manutenção', items:[
     { page:'planos', icon:'fa-calendar-check', label:'Preventivas', min:'operador' },
     { page:'os', icon:'fa-clipboard-list', label:'Ordens de Serviço', min:'operador' },
+    { page:'lavagem', icon:'fa-soap', label:'Lavagem', min:'operador' },
+  ]},
+  { section:'Frota', items:[
+    { page:'pneus', icon:'fa-circle-notch', label:'Pneus', min:'operador' },
+    { page:'modelos_pneus', icon:'fa-circle-notch', label:'Modelos de Pneus', min:'operador' },
   ]},
   { section:'Abastecimento', items:[
     { page:'combustivel', icon:'fa-gas-pump', label:'Abastecimentos', min:'operador' },
@@ -4372,7 +4382,7 @@ const MENU = [
 
 // Páginas que existem nesta versão enxuta; qualquer outra cai na primeira liberada
 const FM_ENXUTO_PAGINAS = ['os','planos','combustivel','emprestimos_lista','emprestimos_novo',
-  'emprestimos_agenda','emprestimos_historico','emprestimos_checklist'];
+  'emprestimos_agenda','emprestimos_historico','emprestimos_checklist','lavagem','pneus','modelos_pneus'];
 function _fmEnxutoInicial(){
   const ordem = ['os','planos','combustivel','emprestimos_lista','emprestimos_historico'];
   for(const p of ordem){ try{ if(!currentUser || _moduloLiberado(p)) return p; }catch(e){} }
