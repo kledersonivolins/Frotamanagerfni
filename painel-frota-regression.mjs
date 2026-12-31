@@ -5,7 +5,7 @@ const html = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const sql = fs.readFileSync(new URL('./supabase/migrations/20261210120000_painel_frota_fichas.sql', import.meta.url), 'utf8');
 
 // ── registro da página e do link da TV ──
-assert.match(html, /\{ page:'painel_frota', icon:'fa-chart-column', label:'Painel da Frota \(fichas\)', min:'visualizador' \}/, 'menu');
+assert.doesNotMatch(html, /\{\s*page:'painel_frota'/, 'fora do menu na versão Essencial');
 assert.match(html, /painel_frota: renderPainelFrota,/, 'rota');
 assert.match(html, /\["painel_frota",\s+"Painel da Frota \(fichas\)"\]/, 'lista de permissões');
 assert.match(html, /\(page==='painel_os_abertas' \|\| page==='painel_frota'\) \? 'os'/, 'quem tem OS liberado vê o painel');
