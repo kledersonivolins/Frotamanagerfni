@@ -155,6 +155,12 @@ chip('vencido', 1); chip('vencendo', 0); chip('atencao', 1); chip('sem_registro'
 assert.ok(out.indexOf('Reaperto de parafusos') < out.indexOf('Inspeção nunca registrada'));
 assert.ok(out.indexOf('Inspeção nunca registrada') < out.indexOf('Item sem intervalo'));
 
+// item desativado ou excluído não aparece nem conta (mesma regra da lista da frota)
+const dbInat = dbBase(); dbInat.planos_manutencao[0].ativo = false; dbInat.planos_manutencao[1].excluido = true;
+out = montarTela(dbInat, { _filtPlanoEq: 1 }).renderPlanos();
+assert.ok(!out.includes('Óleo &lt;b&gt;motor') && !out.includes('Filtro de ar'));
+assert.match(out, /class="pm-chip vencido[^"]*"[^>]*><b>0<\/b>/);
+
 // Review Focus 1: equipamento sem planos
 const db0 = dbBase(); db0.planos_manutencao = [];
 out = montarTela(db0, { _filtPlanoEq: 1 }).renderPlanos();

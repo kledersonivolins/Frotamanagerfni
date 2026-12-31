@@ -68,7 +68,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Versão 1">
 <meta name="application-name" content="FrotaManager">
-<meta name="theme-color" content="#2F3437">
+<meta name="theme-color" content="#16263b">
 <meta name="description" content="Sistema de Gestão de Frota — Versão 1">
 
 <!-- Ícones PWA (Apple) -->
@@ -372,7 +372,7 @@ body{font-family:var(--font-display);background:var(--bg);color:var(--text);font
   content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
   background:
     radial-gradient(ellipse 55% 65% at 65% 48%,rgba(37,99,235,.07),transparent),
-    radial-gradient(ellipse 35% 45% at 12% 85%,rgba(201,168,76,.04),transparent);
+    radial-gradient(ellipse 35% 45% at 12% 85%,rgba(47,109,181,.04),transparent);
 }
 /* Divisor vertical central */
 .login-screen::after{
@@ -446,7 +446,7 @@ body{font-family:var(--font-display);background:var(--bg);color:var(--text);font
   font-size:20px;font-weight:900;color:#fff;
   font-family:'Inter',sans-serif;letter-spacing:-1px;
 }
-.login-logo .logo-icon span em{color:#C9A84C;font-style:normal}
+.login-logo .logo-icon span em{color:#8fbdf0;font-style:normal}
 .login-logo h1{font-size:18px;font-weight:700;letter-spacing:-.3px;color:#111827;margin:0 0 3px}
 .login-logo h1 strong{font-weight:700;color:#111827}
 .login-logo p{color:#6b7280;font-size:13px;margin:0;line-height:1.4}
@@ -484,7 +484,7 @@ body{font-family:var(--font-display);background:var(--bg);color:var(--text);font
 /* ── Ambiente animado — orbs flutuantes sutis ── */
 .login-orb{position:absolute;border-radius:50%;filter:blur(64px);pointer-events:none;z-index:0;opacity:.6}
 .login-orb-1{width:380px;height:380px;top:-130px;right:8%;background:radial-gradient(circle,rgba(37,99,235,.35),transparent 70%);animation:orbFloat1 16s ease-in-out infinite}
-.login-orb-2{width:300px;height:300px;bottom:-110px;left:6%;background:radial-gradient(circle,rgba(201,168,76,.22),transparent 70%);animation:orbFloat2 20s ease-in-out infinite}
+.login-orb-2{width:300px;height:300px;bottom:-110px;left:6%;background:radial-gradient(circle,rgba(47,109,181,.22),transparent 70%);animation:orbFloat2 20s ease-in-out infinite}
 .login-orb-3{width:220px;height:220px;top:38%;left:42%;background:radial-gradient(circle,rgba(37,99,235,.18),transparent 70%);animation:orbFloat3 24s ease-in-out infinite}
 @keyframes orbFloat1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-40px,50px) scale(1.12)}}
 @keyframes orbFloat2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(35px,-30px) scale(1.08)}}
@@ -1304,8 +1304,8 @@ html, body { overscroll-behavior: none; }
   --pm-text:#111827;
   --pm-muted:#64748b;
   --pm-border:#e5e7eb;
-  --pm-gold:#c9a84c;
-  --pm-blue:#C9A84C;
+  --pm-gold:#2f6db5;
+  --pm-blue:#2f6db5;
   --pm-danger:#ef4444;
 }
 body{background:var(--pm-bg)!important;color:var(--pm-text)!important}
@@ -1313,7 +1313,7 @@ body{background:var(--pm-bg)!important;color:var(--pm-text)!important}
 .sidebar-premium{
   width:292px!important;
   background:
-    radial-gradient(circle at top left,rgba(201,168,76,.18),transparent 34%),
+    radial-gradient(circle at top left,rgba(47,109,181,.18),transparent 34%),
     linear-gradient(180deg,#0b1220 0%,#111827 100%)!important;
   border-right:1px solid rgba(255,255,255,.08)!important;
   box-shadow:18px 0 60px rgba(15,23,42,.16)!important;
@@ -1327,8 +1327,8 @@ body{background:var(--pm-bg)!important;color:var(--pm-text)!important}
 }
 .brand-mark{
   width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,#d8bd67,#9f7d23);color:#111827;font-weight:950;font-size:13px;
-  box-shadow:0 10px 30px rgba(201,168,76,.24);
+  background:linear-gradient(135deg,#2f6db5,#2f6db5);color:#fff;font-weight:950;font-size:13px;
+  box-shadow:0 10px 30px rgba(47,109,181,.24);
 }
 .brand-title{font-size:15px;font-weight:900;color:#fff;letter-spacing:-.3px;line-height:1.1}
 .brand-subtitle{font-size:10px;color:#94a3b8;margin-top:4px;font-weight:600}
@@ -1348,12 +1348,12 @@ body{background:var(--pm-bg)!important;color:var(--pm-text)!important}
 .pm-module-head:hover{background:rgba(255,255,255,.055)}
 .pm-module-icon{
   width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;
-  color:#111827;background:linear-gradient(135deg,#e5c76e,#b69234);box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
+  color:#fff;background:#2f6db5;box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
 }
 .pm-module-title{flex:1}
 .pm-module-count{font-size:10px;color:#94a3b8;background:rgba(255,255,255,.07);border-radius:999px;padding:2px 7px}
 .pm-module-chevron{font-size:10px;color:#64748b;transition:.18s}
-.pm-module.open .pm-module-chevron{transform:rotate(180deg);color:#c9a84c}
+.pm-module.open .pm-module-chevron{transform:rotate(180deg);color:#8fbdf0}
 .pm-module-body{display:none;padding:2px 8px 10px}
 .pm-module.open .pm-module-body{display:block}
 .nav-link{
@@ -1362,18 +1362,18 @@ body{background:var(--pm-bg)!important;color:var(--pm-text)!important}
 }
 .nav-link:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
 .nav-link.active{
-  background:linear-gradient(135deg,rgba(201,168,76,.22),rgba(255,255,255,.06))!important;
-  color:#fff!important;border-color:rgba(201,168,76,.28)!important;box-shadow:none!important;
+  background:linear-gradient(135deg,rgba(47,109,181,.22),rgba(255,255,255,.06))!important;
+  color:#fff!important;border-color:rgba(47,109,181,.28)!important;box-shadow:none!important;
 }
-.nav-link .fas{color:#c9a84c!important;width:18px!important}
-.nav-link.active .fas{color:#f5d77c!important}
+.nav-link .fas{color:#8fbdf0!important;width:18px!important}
+.nav-link.active .fas{color:#ffffff!important}
 .pm-logout{margin:12px 8px 4px!important;color:#fecaca!important;background:rgba(239,68,68,.08)!important}
 .premium-footer{
   position:fixed;left:0;bottom:0;width:292px;padding:12px 14px;background:linear-gradient(180deg,rgba(17,24,39,.74),#0b1220);
   border-top:1px solid rgba(255,255,255,.08);backdrop-filter:blur(12px);z-index:902;
 }
 .premium-user{display:flex;align-items:center;gap:10px;color:#fff}
-.user-avatar{width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:#c9a84c}
+.user-avatar{width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:#8fbdf0}
 .premium-user strong{display:block;font-size:12px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .premium-user span{display:block;font-size:10px;color:#94a3b8;margin-top:2px}
 .premium-password{margin-top:9px;width:100%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#dbeafe;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;text-align:left}
@@ -1905,184 +1905,183 @@ tbody tr:hover{background:#f0f7ff!important}
 }
 /* ═════════════════════════════════════════════════════════ */
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap">
 <style id="theme-obra-3d">
 /* ═════════════════════════════════════════════════
-   OBRA 3D — grafite + amarelo de obra + concreto
+   AZUL-MARINHO — marinho + azul + branco (vermelho, âmbar e verde só para situação)
    Camada visual carregada por último: só aparência, nenhum comportamento.
 ══════════════════════════════════════════════════ */
 :root{
-  --primary:#2b3136!important;
-  --primary-dark:#1b1f22!important;
-  --primary-light:#f4efe2!important;
-  --accent:#f0a500!important;
+  --primary:#1e3a5f!important;
+  --primary-dark:#1c2430!important;
+  --primary-light:#eaf1f9!important;
+  --accent:#2f6db5!important;
   --warning:#d98c00!important;
   --success:#2f9e5b!important;
   --danger:#c8382c!important;
-  --bg:#e9e6df!important;
-  --card:#fbfaf7!important;
-  --card2:#f4f1ea!important;
-  --text:#1b1f22!important;
-  --text2:#4f585f!important;
-  --text3:#8a9298!important;
-  --border:#ddd8cd!important;
-  --hover:#f1eee7!important;
-  --obra-ambar:#f0a500;
-  --obra-ambar-escuro:#b97c00;
-  --obra-grafite:#23282c;
-  --obra-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
-  --shadow-sm:0 1px 0 #fff inset,0 2px 6px -2px rgba(27,31,34,.18)!important;
-  --shadow:0 1px 0 #fff inset,0 10px 22px -10px rgba(27,31,34,.32)!important;
-  --shadow-lg:0 1px 0 #fff inset,0 18px 36px -14px rgba(27,31,34,.4),0 34px 50px -34px rgba(27,31,34,.45)!important;
-  --shadow-card:0 1px 0 #fff inset,0 10px 22px -10px rgba(27,31,34,.3)!important;
+  --bg:#eef1f5!important;
+  --card:#ffffff!important;
+  --card2:#f4f6f8!important;
+  --text:#1c2430!important;
+  --text2:#4b5663!important;
+  --text3:#6f7b88!important;
+  --border:#d9dfe6!important;
+  --hover:#f4f6f8!important;
+  --obra-ambar:#2f6db5;
+  --obra-ambar-escuro:#1e4f88;
+  --obra-grafite:#16263b;
+  --obra-display:"DM Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --shadow-sm:0 1px 0 #fff inset,0 2px 6px -2px rgba(22,38,59,.18)!important;
+  --shadow:0 1px 0 #fff inset,0 10px 22px -10px rgba(22,38,59,.32)!important;
+  --shadow-lg:0 1px 0 #fff inset,0 18px 36px -14px rgba(22,38,59,.4),0 34px 50px -34px rgba(22,38,59,.45)!important;
+  --shadow-card:0 1px 0 #fff inset,0 10px 22px -10px rgba(22,38,59,.3)!important;
 }
-html,body,.layout,.content,.main{background:#e9e6df!important;color:#1b1f22!important}
-.main{background:linear-gradient(180deg,#efece6 0,#e9e6df 260px)!important}
+html,body,.layout,.content,.main{background:#eef1f5!important;color:#1c2430!important}
+.main{background:linear-gradient(180deg,#eef1f5 0,#eef1f5 260px)!important}
 
-/* Menu lateral grafite com item ativo em amarelo */
+/* Menu lateral azul-marinho com item ativo em azul */
 .sidebar-premium,.sidebar,.side-menu{
-  background:linear-gradient(180deg,#2b3136 0%,#1a1e21 100%)!important;
+  background:linear-gradient(180deg,#1e3a5f 0%,#16263b 100%)!important;
   border-right:1px solid rgba(0,0,0,.25)!important;
   box-shadow:8px 0 26px rgba(0,0,0,.22)!important;
 }
 .nav-link{transition:background .15s,transform .15s!important}
 .nav-link:hover{background:rgba(255,255,255,.05)!important;transform:translateX(3px)}
 .nav-link.active{
-  background:linear-gradient(90deg,rgba(240,165,0,.2),rgba(240,165,0,.04))!important;
-  border:1px solid rgba(240,165,0,.22)!important;
+  background:linear-gradient(90deg,rgba(47,109,181,.2),rgba(47,109,181,.04))!important;
+  border:1px solid rgba(47,109,181,.22)!important;
   color:#fff!important;
-  box-shadow:inset 3px 0 0 #f0a500!important;
+  box-shadow:inset 3px 0 0 #2f6db5!important;
 }
-.nav-link .fas{color:#7d868c!important}
-.nav-link.active .fas{color:#f0a500!important}
-.nav-link:hover .fas{color:#c8cdd1!important}
-.user-avatar{color:#f0a500!important}
+.nav-link .fas{color:#8fa0b4!important}
+.nav-link.active .fas{color:#8fbdf0!important}
+.nav-link:hover .fas{color:#cdd7e3!important}
+.user-avatar{color:#8fbdf0!important}
 .brand-mark,.pm-module-icon{
-  background:linear-gradient(180deg,#ffbe2e,#f0a500)!important;color:#1b1f22!important;
-  box-shadow:0 4px 0 #b97c00,0 8px 18px rgba(240,165,0,.28)!important;
+  background:linear-gradient(180deg,#2f6db5,#2f6db5)!important;color:#fff!important;
+  box-shadow:none!important;
 }
 
-/* Barra do topo em vidro sobre o concreto */
+/* Barra do topo branca */
 .topbar{
-  background:rgba(239,236,230,.86)!important;
+  background:rgba(255,255,255,.86)!important;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border-bottom:1px solid #ddd8cd!important;
-  box-shadow:0 6px 18px -12px rgba(27,31,34,.35)!important;
+  border-bottom:1px solid #d9dfe6!important;
+  box-shadow:0 6px 18px -12px rgba(22,38,59,.35)!important;
 }
 .topbar h1,.app-title,.page-title{
   font-family:var(--obra-display)!important;font-weight:800!important;
-  text-transform:uppercase;letter-spacing:.4px!important;color:#1b1f22!important;
+  letter-spacing:.4px!important;color:#1c2430!important;
 }
 
 /* Cartões com sombra em camadas (profundidade) */
 .card,.modal-content,.panel,.box,.dash-card{
-  background:#fbfaf7!important;border-color:#e2ddd2!important;border-radius:14px!important;
-  box-shadow:0 1px 0 #fff inset,0 2px 0 rgba(0,0,0,.03),0 12px 24px -12px rgba(27,31,34,.32)!important;
+  background:#ffffff!important;border-color:#e1e6ec!important;border-radius:14px!important;
+  box-shadow:0 1px 0 #fff inset,0 2px 0 rgba(0,0,0,.03),0 12px 24px -12px rgba(22,38,59,.32)!important;
 }
 .card-title{
-  font-family:var(--obra-display)!important;font-weight:700!important;font-size:17px!important;
-  text-transform:uppercase;letter-spacing:.4px;color:#1b1f22!important;border-bottom-color:#ebe7de!important;
+  font-family:var(--obra-display)!important;font-weight:700!important;font-size:16px!important;
+  letter-spacing:.4px;color:#1c2430!important;border-bottom-color:#e9edf2!important;
 }
 .stat,.kpi,.metric-card{
-  background:#fbfaf7!important;border-radius:14px!important;border-top-color:#f0a500;
-  box-shadow:0 1px 0 #fff inset,0 2px 0 rgba(0,0,0,.03),0 12px 24px -10px rgba(27,31,34,.34),0 30px 40px -30px rgba(27,31,34,.4)!important;
+  background:#ffffff!important;border-radius:14px!important;border-top-color:#2f6db5;
+  box-shadow:0 1px 0 #fff inset,0 2px 0 rgba(0,0,0,.03),0 12px 24px -10px rgba(22,38,59,.34),0 30px 40px -30px rgba(22,38,59,.4)!important;
   transform-style:preserve-3d;transition:transform .2s ease-out,box-shadow .2s!important;
 }
 .stat:hover,.kpi:hover,.metric-card:hover{
-  box-shadow:0 1px 0 #fff inset,0 22px 38px -14px rgba(27,31,34,.45),0 40px 50px -30px rgba(27,31,34,.5)!important;
+  box-shadow:0 1px 0 #fff inset,0 22px 38px -14px rgba(22,38,59,.45),0 40px 50px -30px rgba(22,38,59,.5)!important;
 }
-.stat .val,.kpi .val{font-family:var(--obra-display)!important;font-weight:800!important;letter-spacing:.2px!important;color:#2b3136}
+.stat .val,.kpi .val{font-family:var(--obra-display)!important;font-weight:800!important;letter-spacing:.2px!important;color:#1e3a5f}
 .stat label{letter-spacing:1px!important}
 
-/* Botão principal amarelo de obra, que afunda ao clicar */
+/* Botão principal azul */
 .btn-p,.btn-primary,.btn-main{
-  background:linear-gradient(180deg,#ffbe2e,#f0a500)!important;color:#1b1f22!important;border:none!important;
-  box-shadow:0 3px 0 #b97c00,0 8px 16px -6px rgba(240,165,0,.45)!important;font-weight:700!important;
+  background:linear-gradient(180deg,#2f6db5,#2f6db5)!important;color:#fff!important;border:none!important;
+  box-shadow:none!important;font-weight:700!important;
   transition:transform .1s,box-shadow .1s!important;
 }
 .btn-p:hover,.btn-primary:hover,.btn-main:hover{
-  background:linear-gradient(180deg,#ffc94d,#f5ad0d)!important;transform:translateY(-1px)!important;
-  box-shadow:0 4px 0 #b97c00,0 12px 22px -6px rgba(240,165,0,.5)!important;
+  background:linear-gradient(180deg,#275f9f,#275f9f)!important;
+  box-shadow:none!important;
 }
-.btn-p:active,.btn-primary:active,.btn-main:active{transform:translateY(2px)!important;box-shadow:0 1px 0 #b97c00,0 4px 10px -4px rgba(240,165,0,.4)!important}
-.btn-o,.btn-outline{background:#fbfaf7!important;color:#2b3136!important;border:1.5px solid #d9d3c7!important}
-.btn-o:hover,.btn-outline:hover{background:#fff!important;border-color:#c7c0b2!important}
+.btn-p:active,.btn-primary:active,.btn-main:active{box-shadow:none!important;}
+.btn-o,.btn-outline{background:#ffffff!important;color:#1e3a5f!important;border:1.5px solid #cfd6de!important}
+.btn-o:hover,.btn-outline:hover{background:#fff!important;border-color:#aab6c4!important}
 
 input:focus,select:focus,textarea:focus,.fi:focus,.fs:focus,.fta:focus{
-  border-color:#f0a500!important;box-shadow:0 0 0 3px rgba(240,165,0,.18)!important;background:#fff!important;
+  border-color:#2f6db5!important;box-shadow:0 0 0 3px rgba(47,109,181,.18)!important;background:#fff!important;
 }
-thead{background:linear-gradient(180deg,#f4f1ea,#ebe7de)!important}
-tbody tr:hover{background:#f6f1e4!important}
-.ic-btn{background:#f1eee7!important;border-color:#e2ddd2!important;color:#4f585f!important}
-.ic-btn:hover{background:#2b3136!important;color:#f0a500!important;border-color:#2b3136!important}
-.tabs{background:#f4f1ea!important;border-bottom-color:#e2ddd2!important}
-.tab.active,.tabs .active{background:#fff7e3!important;color:#1b1f22!important;border-bottom-color:#f0a500!important}
-.tab:hover{color:#b97c00!important}
+thead{background:linear-gradient(180deg,#f4f6f8,#e9edf2)!important}
+tbody tr:hover{background:#f3f6fa!important}
+.ic-btn{background:#f4f6f8!important;border-color:#e1e6ec!important;color:#4b5663!important}
+.ic-btn:hover{background:#1e3a5f!important;color:#8fbdf0!important;border-color:#1e3a5f!important}
+.tabs{background:#f4f6f8!important;border-bottom-color:#e1e6ec!important}
+.tab.active,.tabs .active{background:#eaf1f9!important;color:#1c2430!important;border-bottom-color:#2f6db5!important}
+.tab:hover{color:#1e4f88!important}
 
 /* ═══ LOGIN 3D ═══ */
-.login-screen{background:radial-gradient(120% 90% at 20% 0%,#2a3035 0%,#14171a 58%)!important}
+.login-screen{background:radial-gradient(120% 90% at 20% 0%,#1e3a5f 0%,#0e1a2b 58%)!important}
 .login-screen::before,.login-screen::after,.login-orb{display:none!important}
 #loginCena{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
 .login-hero{z-index:2;align-items:flex-end!important;pointer-events:none}
 .login-hero-content{max-width:470px!important}
-.lh-brand{color:#f3f1ec!important;font-family:var(--obra-display);font-size:18px!important;letter-spacing:1px!important;margin-bottom:18px!important}
-.lh-brand-icon{width:34px!important;height:34px!important;border-radius:9px!important;background:#f0a500!important;color:#1b1f22!important;font-size:15px!important;box-shadow:0 5px 0 #b97c00,0 10px 22px rgba(240,165,0,.25)}
-.login-hero h2{font-family:var(--obra-display)!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.2px!important;font-size:clamp(36px,4.4vw,60px)!important;line-height:.95!important;text-shadow:0 4px 30px rgba(0,0,0,.6)}
-.login-hero h2 em{color:#f0a500!important}
-.login-hero>div>p{color:#a9b0b6!important;margin-bottom:22px!important}
+.lh-brand{color:#f4f6f9!important;font-family:var(--obra-display);font-size:18px!important;letter-spacing:1px!important;margin-bottom:18px!important}
+.lh-brand-icon{width:34px!important;height:34px!important;border-radius:9px!important;background:#2f6db5!important;color:#fff!important;font-size:15px!important;box-shadow:none;}
+.login-hero h2{font-family:var(--obra-display)!important;font-weight:800!important;letter-spacing:.2px!important;font-size:clamp(36px,4.4vw,60px)!important;line-height:.95!important;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.login-hero h2 em{color:#8fbdf0!important}
+.login-hero>div>p{color:#a9b8ca!important;margin-bottom:22px!important}
 .lh-features{border-top-color:rgba(255,255,255,.1)!important;padding-top:18px!important;gap:10px!important}
-.lh-features li{color:#c8cdd1!important}
-.lh-feat-icon{background:rgba(240,165,0,.16)!important;color:#f0a500!important}
+.lh-features li{color:#cdd7e3!important}
+.lh-feat-icon{background:rgba(47,109,181,.16)!important;color:#8fbdf0!important}
 .login-panel{z-index:3;perspective:1100px}
 .login-card{
-  background:linear-gradient(160deg,rgba(58,66,72,.74),rgba(25,29,32,.9))!important;
-  border:1px solid rgba(255,255,255,.09);color:#f3f1ec;
+  background:linear-gradient(160deg,rgba(40,64,96,.74),rgba(16,28,45,.9))!important;
+  border:1px solid rgba(255,255,255,.09);color:#f4f6f9;
   box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 40px 60px -20px rgba(0,0,0,.75)!important;
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform;
 }
-.login-logo .logo-icon{background:linear-gradient(180deg,#ffbe2e,#f0a500)!important;box-shadow:0 5px 0 #b97c00,0 10px 22px rgba(240,165,0,.25)!important}
-.login-logo .logo-icon i{color:#1b1f22!important}
-.login-logo h1{color:#f3f1ec!important;font-family:var(--obra-display)!important;text-transform:uppercase;letter-spacing:.5px}
-.login-logo p{color:#a9b0b6!important}
-.login-logo h1 strong{color:#f0a500!important}
-.login-card label{color:#a9b0b6!important}
-.login-card .fi{background:rgba(10,12,14,.55)!important;border:1px solid #3a4248!important;color:#f3f1ec!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.45)!important}
-.login-card .fi:focus{border-color:#f0a500!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 3px rgba(240,165,0,.2)!important;background:rgba(10,12,14,.65)!important}
-#lgpd_box{background:rgba(10,12,14,.4)!important;border-color:#3a4248!important;color:#c8cdd1!important}
-#lgpd_check{accent-color:#f0a500!important}
-#loginSubmitBtn{font-family:var(--obra-display);font-size:18px!important;letter-spacing:1px;text-transform:uppercase;height:48px}
-.login-card .btn-p{background:linear-gradient(180deg,#ffbe2e,#f0a500)!important;color:#1b1f22!important;border-radius:11px!important;box-shadow:0 5px 0 #b97c00,0 12px 24px -8px rgba(240,165,0,.45)!important;transition:transform .1s,box-shadow .1s!important}
-.login-card .btn-p:hover{background:linear-gradient(180deg,#ffc94d,#f5ad0d)!important;transform:translateY(-1px)!important;box-shadow:0 6px 0 #b97c00,0 14px 26px -8px rgba(240,165,0,.5)!important}
-.login-card .btn-p:active{background:#f0a500!important;transform:translateY(4px)!important;box-shadow:0 1px 0 #b97c00!important}
-.login-card .btn-p i{color:#1b1f22!important}
-.login-hero h2{color:#f3f1ec!important}
-.sidebar-premium .brand-title{color:#f3f1ec!important;font-family:var(--obra-display);text-transform:uppercase;letter-spacing:.5px!important}
-.sidebar-premium .brand-subtitle{color:#a9b0b6!important}
-.sidebar-premium .premium-search input{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;color:#f3f1ec!important}
+.login-logo .logo-icon{background:linear-gradient(180deg,#2f6db5,#2f6db5)!important;box-shadow:none!important;}
+.login-logo .logo-icon i{color:#fff!important}
+.login-logo h1{color:#f4f6f9!important;font-family:var(--obra-display)!important;letter-spacing:.5px}
+.login-logo p{color:#a9b8ca!important}
+.login-logo h1 strong{color:#8fbdf0!important}
+.login-card label{color:#a9b8ca!important}
+.login-card .fi{background:rgba(8,16,28,.55)!important;border:1px solid #33496a!important;color:#f4f6f9!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.45)!important}
+.login-card .fi:focus{border-color:#2f6db5!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 3px rgba(47,109,181,.2)!important;background:rgba(8,16,28,.65)!important}
+#lgpd_box{background:rgba(8,16,28,.4)!important;border-color:#33496a!important;color:#cdd7e3!important}
+#lgpd_check{accent-color:#2f6db5!important}
+#loginSubmitBtn{font-family:var(--obra-display);font-size:18px!important;letter-spacing:1px;height:48px}
+.login-card .btn-p{background:linear-gradient(180deg,#2f6db5,#2f6db5)!important;color:#fff!important;border-radius:11px!important;box-shadow:none!important;transition:transform .1s,box-shadow .1s!important}
+.login-card .btn-p:hover{background:linear-gradient(180deg,#275f9f,#275f9f)!important;box-shadow:none!important;}
+.login-card .btn-p:active{background:#2f6db5!important;box-shadow:0 1px 0 #1e4f88!important}
+.login-card .btn-p i{color:#fff!important}
+.login-hero h2{color:#f4f6f9!important}
+.sidebar-premium .brand-title{color:#f4f6f9!important;font-family:var(--obra-display);letter-spacing:.5px!important}
+.sidebar-premium .brand-subtitle{color:#a9b8ca!important}
+.sidebar-premium .premium-search input{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;color:#f4f6f9!important}
 .sidebar-premium .premium-footer{background:rgba(0,0,0,.22)!important;border-top:1px solid rgba(255,255,255,.06)!important}
-.sidebar-premium .premium-user,.sidebar-premium .premium-user strong{color:#f3f1ec!important}
-.sidebar-premium .premium-user span{color:#a9b0b6!important}
-.sidebar-premium .premium-password{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;color:#f0d79a!important}
-.sidebar-premium .premium-footer{background:#1a1e21!important}
+.sidebar-premium .premium-user,.sidebar-premium .premium-user strong{color:#f4f6f9!important}
+.sidebar-premium .premium-user span{color:#a9b8ca!important}
+.sidebar-premium .premium-password{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;color:#b9d5f5!important}
+.sidebar-premium .premium-footer{background:#16263b!important}
 .sidebar-premium .premium-brand{border-bottom-color:rgba(255,255,255,.07)!important}
-.sidebar-premium .premium-search i,.sidebar-premium .premium-search input::placeholder{color:#7d868c!important}
+.sidebar-premium .premium-search i,.sidebar-premium .premium-search input::placeholder{color:#8fa0b4!important}
 .sidebar-premium .pm-module{background:rgba(255,255,255,.035)!important;border-color:rgba(255,255,255,.07)!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 18px -12px rgba(0,0,0,.6)}
-.sidebar-premium .pm-module-head{color:#e8e5de!important}
+.sidebar-premium .pm-module-head{color:#e6ebf1!important}
 .sidebar-premium .pm-module-head:hover{background:rgba(255,255,255,.05)!important}
-.sidebar-premium .pm-module-count{background:rgba(255,255,255,.08)!important;color:#c8cdd1!important}
-.sidebar-premium .pm-module-chevron{color:#7d868c!important}
-.sidebar-premium .pm-module.open .pm-module-chevron{color:#f0a500!important}
-.sidebar-premium .nav-link{color:#c8cdd1!important}
-.sidebar-premium .nav-link .fas{color:#7d868c!important}
+.sidebar-premium .pm-module-count{background:rgba(255,255,255,.08)!important;color:#cdd7e3!important}
+.sidebar-premium .pm-module-chevron{color:#8fa0b4!important}
+.sidebar-premium .pm-module.open .pm-module-chevron{color:#8fbdf0!important}
+.sidebar-premium .nav-link{color:#cdd7e3!important}
+.sidebar-premium .nav-link .fas{color:#8fa0b4!important}
 .sidebar-premium .nav-link:hover,.sidebar-premium .nav-link:not(.active):hover{background:rgba(255,255,255,.06)!important;color:#fff!important}
-.sidebar-premium .nav-link:hover .fas{color:#f0d79a!important}
-.sidebar-premium .nav-link.active{background:linear-gradient(90deg,rgba(240,165,0,.22),rgba(240,165,0,.05))!important;border-color:rgba(240,165,0,.25)!important;color:#fff!important;box-shadow:inset 3px 0 0 #f0a500!important}
-.sidebar-premium .nav-link.active .fas{color:#f0a500!important}
+.sidebar-premium .nav-link:hover .fas{color:#b9d5f5!important}
+.sidebar-premium .nav-link.active{background:linear-gradient(90deg,rgba(47,109,181,.22),rgba(47,109,181,.05))!important;border-color:rgba(47,109,181,.25)!important;color:#fff!important;box-shadow:inset 3px 0 0 #2f6db5!important}
+.sidebar-premium .nav-link.active .fas{color:#8fbdf0!important}
 .login-card form>div:last-child{border-top-color:rgba(255,255,255,.08)!important}
-.login-card form>div:last-child button{color:#f0a500!important}
+.login-card form>div:last-child button{color:#8fbdf0!important}
 @media(max-width:860px){
-  .login-screen{background:radial-gradient(120% 90% at 20% 0%,#2a3035 0%,#14171a 58%)!important;justify-content:flex-start!important;padding:0!important}
+  .login-screen{background:radial-gradient(120% 90% at 20% 0%,#1e3a5f 0%,#0e1a2b 58%)!important;justify-content:flex-start!important;padding:0!important}
   .login-hero{display:flex!important;flex:none!important;width:100%;min-height:260px;padding:20px 20px 10px!important;align-items:flex-end!important}
   .login-hero h2{font-size:34px!important}
   .login-hero>div>p,.lh-features{display:none!important}
@@ -2093,31 +2092,31 @@ tbody tr:hover{background:#f6f1e4!important}
 
 /* ═══ CELULAR COMO APLICATIVO (≤ 768px) ═══ */
 @media (max-width:768px){
-  :root{--mob-orange:#f0a500;--mob-orange-dark:#b97c00;--mob-orange-light:#fff4d6;--mob-bg:#e9e6df}
+  :root{--mob-orange:#2f6db5;--mob-orange-dark:#1e4f88;--mob-orange-light:#eaf1f9;--mob-bg:#eef1f5}
   html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
   /* barra do topo de aplicativo */
   .topbar{
-    background:linear-gradient(180deg,#2b3136,#23282c)!important;border-bottom:1px solid rgba(0,0,0,.3)!important;
+    background:linear-gradient(180deg,#1e3a5f,#16263b)!important;border-bottom:1px solid rgba(0,0,0,.3)!important;
     box-shadow:0 4px 14px rgba(0,0,0,.25)!important;backdrop-filter:none;-webkit-backdrop-filter:none;
     min-height:calc(56px + env(safe-area-inset-top,0px));height:auto!important;
     padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))!important;
   }
   .topbar img{display:none!important}
-  .topbar h1,#pageTitle{color:#f3f1ec!important;font-size:21px!important;letter-spacing:.3px!important;max-width:calc(100vw - 150px)!important;line-height:56px}
-  .topbar .row10 button,.topbar .row10 .btn,.topbar .user-pill{color:#f3f1ec!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.12)!important;min-width:40px;min-height:40px;border-radius:12px!important}
-  .topbar .row10 i{color:#f3f1ec!important}
-  /* barra de baixo: grafite, ativo em amarelo, botão central elevado */
-  #mobileNavBar{background:rgba(27,31,34,.96)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -1px 0 rgba(255,255,255,.06),0 -10px 30px rgba(0,0,0,.3)!important}
-  .mob-nav-btn{color:#8a9298!important;min-height:44px}
-  .mob-nav-btn.active{color:#f0a500!important}
-  .mob-nav-btn.active::after{background:#f0a500!important;height:3px!important}
+  .topbar h1,#pageTitle{color:#f4f6f9!important;font-size:21px!important;letter-spacing:.3px!important;max-width:calc(100vw - 150px)!important;line-height:56px}
+  .topbar .row10 button,.topbar .row10 .btn,.topbar .user-pill{color:#f4f6f9!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.12)!important;min-width:40px;min-height:40px;border-radius:12px!important}
+  .topbar .row10 i{color:#f4f6f9!important}
+  /* barra de baixo: marinho, ativo em azul, botão central elevado */
+  #mobileNavBar{background:rgba(22,38,59,.96)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -1px 0 rgba(255,255,255,.06),0 -10px 30px rgba(0,0,0,.3)!important}
+  .mob-nav-btn{color:#a9b8ca!important;min-height:44px}
+  .mob-nav-btn.active{color:#8fbdf0!important}
+  .mob-nav-btn.active::after{background:#2f6db5!important;height:3px!important}
   .mob-nav-btn span{font-family:var(--obra-display);font-size:11px!important;letter-spacing:.6px!important}
-  .mob-nav-btn.mob-center{background:linear-gradient(180deg,#ffbe2e,#f0a500)!important;color:#1b1f22!important;transform:translateY(-14px);
-    box-shadow:0 4px 0 #b97c00,0 10px 22px rgba(240,165,0,.45),0 0 0 5px rgba(27,31,34,.96)!important}
+  .mob-nav-btn.mob-center{background:linear-gradient(180deg,#2f6db5,#2f6db5)!important;color:#fff!important;transform:translateY(-14px);
+    box-shadow:none!important;}
   .mob-nav-btn.mob-center:active{transform:translateY(-10px)}
-  #mobileMenuDrawerPanel{background:#1f2427!important}
+  #mobileMenuDrawerPanel{background:#16263b!important}
   /* robô do chat menor, acima da barra */
-  #fbot-fab{width:44px!important;height:44px!important;right:max(12px,env(safe-area-inset-right,0px))!important;bottom:calc(var(--mob-bar-h) + env(safe-area-inset-bottom,0px) + 14px)!important;background:linear-gradient(135deg,#2b3136,#1b1f22)!important;box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 1px rgba(240,165,0,.35)!important}
+  #fbot-fab{width:44px!important;height:44px!important;right:max(12px,env(safe-area-inset-right,0px))!important;bottom:calc(var(--mob-bar-h) + env(safe-area-inset-bottom,0px) + 14px)!important;background:linear-gradient(135deg,#1e3a5f,#1c2430)!important;box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 1px rgba(47,109,181,.35)!important}
   /* indicadores em carrossel compacto */
   .grid-stats,.page-body div:has(> .stat + .stat){
     display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:10px!important;
@@ -2142,8 +2141,8 @@ tbody tr:hover{background:#f6f1e4!important}
   /* janelas como tela que sobe de baixo, com alça */
   .modal{animation:obraSheetUp .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.35)!important;padding-bottom:env(safe-area-inset-bottom,0px)}
   .modal .mh{padding-top:22px!important;position:sticky}
-  .modal .mh::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#cfc9bd}
-  .modal-ov{background:rgba(15,17,19,.55)!important;backdrop-filter:blur(2px)}
+  .modal .mh::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#c5ced8}
+  .modal-ov{background:rgba(12,22,36,.55)!important;backdrop-filter:blur(2px)}
   .modal-ov{z-index:9700!important}
   .grid-stats > .stat,.page-body div:has(> .stat + .stat) > .stat{min-height:0!important;height:auto!important}
   .stat label{margin-bottom:4px!important}
@@ -2152,6 +2151,84 @@ tbody tr:hover{background:#f6f1e4!important}
 }
 @keyframes obraSheetUp{from{transform:translateY(100%)}to{transform:none}}
 @media (max-width:768px) and (prefers-reduced-motion: reduce){.modal{animation:none}}
+
+/* Botões e cartões sem relevo */
+.btn-p,.btn-primary,.btn-main{border:none!important}
+.btn-p:active,.btn-primary:active,.btn-main:active{background:#1e4f88!important}
+.brand-mark,.pm-module-icon{border-radius:8px!important}
+.card,.modal-content,.panel,.box,.dash-card,.stat,.kpi,.metric-card{border-radius:8px!important;box-shadow:0 1px 2px rgba(22,38,59,.08)!important}
+.stat:hover,.kpi:hover,.metric-card:hover{box-shadow:0 2px 6px rgba(22,38,59,.14)!important}
+.btn,.btn-p,.btn-primary{border-radius:6px!important;font-weight:700!important}
+
+/* Menu lateral em lista simples: título da seção + páginas, sempre abertas */
+.sidebar-premium .pm-module{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0 0 10px!important}
+.sidebar-premium .pm-module-head{pointer-events:none;padding:8px 10px 4px!important;min-height:0!important;color:#8fa0b4!important;font-size:12px!important;font-weight:600!important}
+.sidebar-premium .pm-module-icon,.sidebar-premium .pm-module-count,.sidebar-premium .pm-module-chevron,.sidebar-premium .pm-module[data-module="início"] .pm-module-head{display:none!important}
+.sidebar-premium .pm-module-body{display:block!important;padding:0!important}
+.sidebar-premium .nav-link{font-size:14px!important;font-weight:500!important;padding:10px!important;border-radius:6px!important}
+.sidebar-premium .nav-link:hover{transform:none}
+.sidebar-premium .nav-link.active{background:#2f6db5!important;border-color:#2f6db5!important;box-shadow:none!important;font-weight:700!important}
+.sidebar-premium .nav-link.active .fas{color:#fff!important}
+
+/* ═══ Painel da frota e Preventivas por veículo ═══ */
+.fn-pag{background:#fff;border:1px solid #e1e6ec;border-radius:8px;padding:22px 24px;color:#1c2430;font-size:14px}
+.fn-sub{margin:0 0 18px;color:#4b5663;font-size:14px}
+.fn-ruim{color:#a3241b!important;font-weight:700}
+.fn-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fn-kpi{font:inherit;text-align:left;background:#f4f6f8;border:1px solid transparent;border-radius:6px;padding:13px 14px;cursor:pointer;color:inherit}
+.fn-kpi:hover{border-color:#2f6db5}
+.fn-kpi{display:flex;flex-direction:column;align-items:flex-start;font-weight:400!important}
+.fn-kpi span,.fn-kpi small{display:block;color:#4b5663;font-size:13px}
+.fn-kpi b{display:block;margin-top:auto!important;font-size:26px;line-height:1.25;margin:5px 0 2px;white-space:nowrap}
+.fn-duo{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;margin-top:28px}
+.fn-duo>section{min-width:0}
+.fn-pag h2{font-size:16px;font-weight:700;margin:0 0 12px;color:#1c2430}
+.fn-graf{display:block;width:100%}
+.fn-graf text{font-size:12px;fill:#4b5663}.fn-graf .g{stroke:#e6e9ed}.fn-graf .b{stroke:#9aa3ad}.fn-graf path{fill:#2f6db5}
+.fn-graf .v{fill:#1c2430;font-weight:700}.fn-graf .v.h{opacity:0}.fn-graf .c:hover .v.h{opacity:1}.fn-graf .c:hover path{fill:#1e4f88}
+.fn-top{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;margin-bottom:13px}
+.fn-top small{display:block;color:#4b5663;font-size:13px}
+.fn-top>div:last-child{display:flex;align-items:center}
+.fn-top i{flex:none;height:18px;background:#2f6db5;border-radius:0 4px 4px 0}.fn-top em{font-style:normal;font-weight:700;margin-left:8px}
+.fn-nota{margin:18px 0 0;color:#4b5663;font-size:13px}
+.fn-barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.fn-barra input{width:220px!important;margin-left:auto}
+.pfr-filtros{display:flex;flex-wrap:wrap;gap:8px}
+.pfr-filtros button{font:inherit;color:#1c2430;background:#fff;border:1px solid #cfd6de;border-radius:6px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.pfr-filtros button{font-weight:400!important;border-radius:6px!important}
+.pfr-filtros button:hover{border-color:#2f6db5}
+.pfr-filtros button[aria-pressed=true]{background:#eaf1f9;border-color:#2f6db5;font-weight:700!important}
+.os-reincidencia{flex-wrap:wrap!important;gap:4px 8px!important}.os-reincidencia a{white-space:nowrap;margin-left:0!important}
+.fn-tab{width:100%;border-collapse:collapse;font-size:14px}
+.fn-tab thead{background:#1e3a5f!important}
+.fn-tab th{background:#1e3a5f!important;color:#fff!important;text-align:left;padding:11px 12px!important;font-size:13px!important;font-weight:700!important;text-transform:none!important;letter-spacing:0!important}
+.fn-tab td{padding:9px 12px!important;border-bottom:1px solid #e3e7eb!important;font-size:14px!important;color:#1c2430;vertical-align:middle}
+.fn-tab td small{display:block;color:#4b5663;font-size:12.5px;margin-top:2px}
+.fn-tab .n{text-align:right!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fn-tab tr[hidden]{display:none!important}
+.fn-link{font:inherit;font-weight:700;color:#23578f;background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
+.fn-link:hover{text-decoration:underline}
+.fn-sit{display:inline-block;padding:3px 10px;border-radius:4px;font-weight:700;font-size:12.5px;white-space:nowrap;color:#4b5563;background:#eef0f2}
+.fn-sit.vencida{color:#a3241b;background:#fbe9e7}.fn-sit.proxima{color:#7a4b00;background:#fdf1da}.fn-sit.conferir{color:#4a3a8c;background:#eeebf9}.fn-sit.em_dia{color:#1c6b3f;background:#e6f4ec}
+.fn-vazio{margin:18px 0 0;color:#4b5663}
+.fn-pag :focus-visible{outline:2px solid #2f6db5;outline-offset:2px}
+@media(max-width:1000px){.fn-duo{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .fn-pag{padding:16px 14px}
+  .fn-kpis{grid-template-columns:1fr 1fr}.fn-kpi b{font-size:23px}
+  .fn-graf text{font-size:15px}
+  .fn-barra input{width:100%!important;margin:0}.fn-barra .btn{flex:1;justify-content:center}
+  .pfr-filtros{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:0 14px 2px;scrollbar-width:none;max-width:calc(100% + 28px)}
+  .pfr-filtros button{min-height:44px}
+  .fn-tab,.fn-tab tbody{display:block;min-width:0!important}.fn-tab thead{display:none}
+  .fn-tab tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid #e3e7eb}
+  .fn-tab td{border:0!important;padding:0!important;text-align:left!important}
+  .fn-tab td[data-r="Placa"]{grid-area:1/1}.fn-tab td[data-r="Situação"]{grid-area:1/2;align-self:center}
+  .fn-tab td[data-r="Veículo"]{grid-area:2/1;color:#4b5663}.fn-tab td[data-r="Faltam"]{grid-area:2/2;text-align:right!important}
+  .fn-tab td[data-r="Item"]{grid-area:3/1/4/3}
+  .fn-tab td[data-r="Leitura"],.fn-tab td[data-r="Vencidos"]{display:none}
+  .fn-link{min-height:36px;font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -3746,14 +3823,14 @@ function _realtimeNotificar(table, tipo, reg){
 function _realtimeAtualizarTela(table, eventType){
   // Mapear tabela para página correspondente
   const tabelaPagina = {
-    equipamentos: ['equipamentos','dashboard'],
+    equipamentos: ['painel','planos','equipamentos','dashboard'],
     chamados: ['chamados','dashboard'],
-    ordens_servico: ['os','dashboard','painel_os_abertas'],
+    ordens_servico: ['painel','os','dashboard','painel_os_abertas'],
     manutencoes: ['manutencao','dashboard'],
-    movimentos_combustivel: ['combustivel','dashboard','painel_os_abertas'],
+    movimentos_combustivel: ['painel','combustivel','dashboard','painel_os_abertas'],
     operacoes: ['operacoes'],
     motoristas: ['motoristas'],
-    planos_manutencao: ['planos','painel_os_abertas'],
+    planos_manutencao: ['painel','planos','painel_os_abertas'],
     planos_manutencao_historico: ['planos','manutencao'],
     pneus: ['pneus'],
     documentos_veiculos: ['documentos'],
@@ -4359,6 +4436,9 @@ function nivel(n){
 // ═══════════════════════════════════════════════
 const MENU = [
   // FrotaManager Essencial: Preventivas, Ordens de Serviço, Lavagem, Pneus, Abastecimentos e Empréstimos
+  { section:'Início', items:[
+    { page:'painel', icon:'fa-gauge-high', label:'Painel', min:'operador' },
+  ]},
   { section:'Manutenção', items:[
     { page:'planos', icon:'fa-calendar-check', label:'Preventivas', min:'operador' },
     { page:'os', icon:'fa-clipboard-list', label:'Ordens de Serviço', min:'operador' },
@@ -4381,10 +4461,10 @@ const MENU = [
 ];
 
 // Páginas que existem nesta versão enxuta; qualquer outra cai na primeira liberada
-const FM_ENXUTO_PAGINAS = ['os','planos','combustivel','emprestimos_lista','emprestimos_novo',
+const FM_ENXUTO_PAGINAS = ['painel','os','planos','combustivel','emprestimos_lista','emprestimos_novo',
   'emprestimos_agenda','emprestimos_historico','emprestimos_checklist','lavagem','pneus','modelos_pneus'];
 function _fmEnxutoInicial(){
-  const ordem = ['os','planos','combustivel','emprestimos_lista','emprestimos_historico'];
+  const ordem = ['painel','os','planos','combustivel','emprestimos_lista','emprestimos_historico'];
   for(const p of ordem){ try{ if(!currentUser || _moduloLiberado(p)) return p; }catch(e){} }
   return 'os';
 }
@@ -4434,6 +4514,7 @@ function _moduloLiberado(page){
   // Outros níveis: checar modulos_liberados primeiro
   const mods = _getModulosLiberados();
   if(mods !== null){
+    if(page==='painel') return ['planos','os','combustivel'].some(p=> Array.isArray(mods) ? mods.includes(p) : p in mods);
     // painel de OS abertas: quem já tem Ordens de Serviço liberado também vê o painel
     const chave = page==='emprestimos_agenda' ? 'emprestimos_lista' : (page==='painel_os_abertas' || page==='painel_frota') ? 'os' : page;
     // Formato novo: objeto { page: 'editar'|'visualizar' }
@@ -4445,6 +4526,7 @@ function _moduloLiberado(page){
   }
 
   // Sem lista definida — usa o nível mínimo do menu (comportamento padrão)
+  if(page==='painel') return nivel('operador');
   return true;
 }
 
@@ -4501,7 +4583,7 @@ function buildSidebar(){
     'Almoxarifado':   { icon:'fa-boxes-stacked', color:'#f97316' },
     'Financeiro':     { icon:'fa-file-invoice-dollar', color:'#84cc16' },
     'Despesas':       { icon:'fa-receipt', color:'#fb7185' },
-    'Relatórios Gerenciais': { icon:'fa-chart-line', color:'#c9a84c' },
+    'Relatórios Gerenciais': { icon:'fa-chart-line', color:'#2f6db5' },
     'Cadastros':      { icon:'fa-folder-plus', color:'#94a3b8' },
     'Sistema':        { icon:'fa-shield-halved', color:'#64748b' },
     'Outros':         { icon:'fa-layer-group', color:'#94a3b8' }
@@ -4510,6 +4592,7 @@ function buildSidebar(){
   const canShow = (it) => {
     if(it.page === 'logout') return false;
     if(_PAGINAS_SISTEMA.includes(it.page) && currentUser?.nivel !== 'super') return false;
+    if(it.page === 'painel') return _moduloLiberado('painel');
     const mods = _getModulosLiberados();
     if(mods !== null && currentUser?.nivel !== 'super' && currentUser?.nivel !== 'portaria'){
       return Array.isArray(mods) ? mods.includes(it.page) : (it.page in mods);
@@ -4558,6 +4641,7 @@ function buildSidebar(){
       const pg = a.dataset.page;
       if(pg === 'logout'){ doLogout(); return; }
       e.preventDefault(); 
+      if(pg === 'planos') window._filtPlanoEq = null;
       loadPage(pg);
       if(window.innerWidth <= 768) fecharMenu?.();
     });
@@ -5262,7 +5346,7 @@ async function delOcorrencia(i){if(!await _confirmar('Excluir esta ocorrência?'
 const PAGE_TITLES = {
   gestao_master:'🧭 Mapa Ideal / Evolução do SaaS',
   dashboard:'📊 Dashboard Gerencial', equipamentos:'🚗 Equipamentos',
-  mapa_chassi:'🔧 Mapa de Chassi', planos:'📅 Planos de Manutenção', painel_pcm:'📈 Painel PCM — Preventivas', lavagem:'🧽 Lavagem de Veículos e Máquinas',
+  mapa_chassi:'🔧 Mapa de Chassi', painel:'Painel da frota', planos:'Preventivas', painel_pcm:'📈 Painel PCM — Preventivas', lavagem:'🧽 Lavagem de Veículos e Máquinas',
   modelos:'🗂️ Modelos de Equipamentos',
   centro_custo:'💰 Centro de Custo Operacional',
   importacao:'📥 Importar / Exportar Cadastros',
@@ -5999,7 +6083,7 @@ function renderCustoPorPlaca(){
     +'<div class="stat" style="border-color:#e8650a"><label>Total</label><div class="val" style="color:#e8650a;font-size:16px">'+_m(tG)+'</div></div>'
     +'<div class="stat" style="border-color:#0f4c81"><label>OS</label><div class="val" style="color:#0f4c81">'+_m(tO)+'</div>'+barra(tO,tG,'#0f4c81')+'</div>'
     +'<div class="stat" style="border-color:#2e7d32"><label>Combust\u00edvel</label><div class="val" style="color:#2e7d32">'+_m(tC)+'</div>'+barra(tC,tG,'#2e7d32')+'</div>'
-    +'<div class="stat" style="border-color:#C9A84C"><label>Ve\u00edculos</label><div class="val" style="color:#C9A84C">'+dados.length+'</div></div>'
+    +'<div class="stat" style="border-color:#2f6db5"><label>Ve\u00edculos</label><div class="val" style="color:#2f6db5">'+dados.length+'</div></div>'
     +'</div>'
     +'<div class="card"><div class="tbl-wrap" style="font-size:13px"><table>'
     +'<thead><tr><th>Placa</th><th style="text-align:right">OS</th><th style="text-align:right">Comb.</th><th style="text-align:right">Manu.</th><th style="text-align:right">Total</th><th style="text-align:right">%</th><th>A\u00e7\u00f5es</th></tr></thead>'
@@ -6460,6 +6544,7 @@ const PAGE_FNS = {
   dashboard: renderDashboard, equipamentos: renderEquipamentos, agendamentos_externos: renderAgendamentosExternos,
   agendar_manutencao: renderAgendarManutencao,
   mapa_chassi: renderMapaChassi,
+  painel: renderPainelInicio,
   planos: renderPlanos,
   painel_pcm: renderPainelPCM,
   lavagem: renderLavagem,
@@ -6536,7 +6621,7 @@ const PAGE_FNS = {
 function _skeletonFor(pg){
   const stat=function(n){return Array(n).fill('<div class="sk-block sk-stat"></div>').join('');};
   const rows=function(n,cls){cls=cls||'sk-row';return Array(n).fill('<div class="sk-block '+cls+'"></div>').join('');};
-  const dashPages=['dashboard','painel_pcm','painel_os_abertas','painel_frota','gestao_master','quadro_operacional','disponibilidade',
+  const dashPages=['painel','dashboard','painel_pcm','painel_os_abertas','painel_frota','gestao_master','quadro_operacional','disponibilidade',
     'dashboard_os','dashboard_combustivel','relatorios','relatorios_os',
     'relatorios_combustivel','relatorios_manutencao','relatorios_financeiro',
     'custos_extras','relatorios_despesas','despesas_dashboard'];
@@ -7241,7 +7326,7 @@ function planoSituacao(p, eq){
   const un = w.un==='dias' ? (Math.abs(rest)===1?'dia':'dias') : w.un;
   const texto = rest<0 ? `vencido há ${fmt(-rest)} ${un}` : rest===0 ? 'vence agora' : `faltam ${fmt(rest)} ${un}`;
   const estado = s.vencido ? 'vencido' : s.vencendo ? 'vencendo' : s.atencao ? 'atencao' : 'ok';
-  return { estado, pct:s.pct, texto, proxima:w.prox };
+  return { estado, pct:s.pct, texto, proxima:w.prox, saldo:rest, un, razao:w.razao };
 }
 
 // Ordena do mais urgente ao menos urgente (mesma ordem do Painel PCM); empate pelo maior % consumido.
@@ -10787,15 +10872,235 @@ function _ccCarregarAbaEq(eqId){
 }
 
 // ═══════════════════════════════════════════════
+//  PAINEL DA FROTA E PREVENTIVAS POR VEÍCULO
+// ═══════════════════════════════════════════════
+const LEITURA_MAXIMA = 2000000;        // km ou h: acima disso é erro de digitação
+const COMB_PRECO_MAX_LITRO = 30;       // R$/litro
+const COMB_VALOR_MIN_CONFERIR = 1000;  // R$: itens pequenos e caros (aditivo, óleo) não são erro
+
+// Último abastecimento com leitura, por data (e não pela maior leitura, que pode ser a errada)
+function _ultimosAbastPorData(movs){
+  const mapa = new Map();
+  (movs||[]).forEach(m=>{
+    if(!m || m.excluido || !(Number(m.hodometro)>0)) return;
+    const k = String(m.equipamento_id), a = mapa.get(k), d = String(m.data||'').slice(0,10);
+    if(!a || d > a.d || (d === a.d && Number(m.id) > Number(a.m.id))) mapa.set(k, { d, m });
+  });
+  return mapa;
+}
+// Motivo para conferir a leitura do veículo antes de confiar na situação das preventivas ('' = leitura boa)
+function _leituraAConferir(eq, planos, ultAbast){
+  const med = _eqMedidas(eq);
+  const usaKm = med.km && (Number(eq?.parametros?.km)>0 || !med.horas);
+  const un = usaKm ? 'km' : 'h';
+  const leitura = Number(usaKm ? eq?.parametros?.km : eq?.parametros?.horas) || 0;
+  const abast = Number(ultAbast?.hodometro) || 0;
+  if(abast>0 && abast < leitura/2) return `Último abastecimento marca ${fmt(abast)} ${un}`;
+  if(leitura > LEITURA_MAXIMA) return 'Leitura alta demais para ser real';
+  const ultima = Math.max(0, ...(planos||[]).map(p=>Number(usaKm ? p.ultimo_km : p.ultimo_horas)||0));
+  if(ultima > leitura) return `Última troca foi com ${fmt(ultima)} ${un}, acima da leitura atual`;
+  return '';
+}
+// Uma linha por veículo, do mais urgente ao menos urgente
+function planosFrota(eqs, planos, movs){
+  const porEq = new Map();
+  (planos||[]).forEach(p=>{
+    if(!p || p.excluido || p.ativo===false) return;
+    const k = String(p.equipamento_id);
+    if(!porEq.has(k)) porEq.set(k, []);
+    porEq.get(k).push(p);
+  });
+  const abast = _ultimosAbastPorData(movs);
+  const ordemItem = { vencido:0, vencendo:1, atencao:2, ok:3, sem_registro:4, sem_dados:5 };
+  const ordem = { vencida:0, proxima:1, conferir:2, em_dia:3, sem_registro:4, sem_plano:5 };
+  return (eqs||[]).filter(e=>e && !e.excluido && e.ativo!==false && e.status!=='inativo').map(eq=>{
+    const lista = porEq.get(String(eq.id)) || [];
+    const med = _eqMedidas(eq);
+    const usaKm = med.km && (Number(eq.parametros?.km)>0 || !med.horas);
+    const itens = lista.map(p=>({ p, s:planoSituacao(p, eq) }))
+      .sort((a,b)=> ordemItem[a.s.estado]-ordemItem[b.s.estado] || (b.s.razao||0)-(a.s.razao||0));
+    const item = itens[0] || null;
+    const semRegistro = itens.filter(x=>x.s.estado==='sem_registro' || x.s.estado==='sem_dados').length;
+    const motivo = lista.length ? _leituraAConferir(eq, lista, abast.get(String(eq.id))?.m) : '';
+    const estado = !item ? 'sem_plano' : motivo ? 'conferir'
+      : item.s.estado==='vencido' ? 'vencida'
+      : (item.s.estado==='vencendo' || item.s.estado==='atencao') ? 'proxima'
+      : item.s.estado==='ok' ? 'em_dia' : 'sem_registro';
+    const temSaldo = ['vencida','proxima','em_dia'].includes(estado) && Number.isFinite(item.s.saldo);
+    return { eq, estado, item, motivo, semRegistro, total:itens.length,
+      vencidos: motivo ? 0 : itens.filter(x=>x.s.estado==='vencido').length,
+      leitura: Number(usaKm ? eq.parametros?.km : eq.parametros?.horas) || 0, un: usaKm ? 'km' : 'h',
+      faltam: temSaldo ? `${item.s.saldo<0?'−':''}${fmt(Math.abs(item.s.saldo))} ${item.s.un}` : '—' };
+  }).sort((a,b)=> ordem[a.estado]-ordem[b.estado] || (b.item?.s.razao||0)-(a.item?.s.razao||0)
+    || String(a.eq.placa||'').localeCompare(String(b.eq.placa||'')));
+}
+// Valor por litro impossível: fica fora das somas do Painel até alguém conferir o lançamento
+function _combAConferir(m){
+  const litros = Number(m?.litros)||0, valor = Number(m?.valor)||0;
+  return litros>0 && valor>COMB_VALOR_MIN_CONFERIR && valor/litros>COMB_PRECO_MAX_LITRO;
+}
+// Combustível dos últimos 6 meses: total por mês, 5 veículos com maior gasto e lançamentos a conferir
+function painelCombustivel(movs, hojeISO){
+  const nomes = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const [ano, mes] = String(hojeISO).split('-').map(Number);
+  const meses = [];
+  for(let i=5; i>=0; i--){
+    const n = ano*12 + (mes-1) - i, m = n%12;
+    meses.push({ ym:`${Math.floor(n/12)}-${String(m+1).padStart(2,'0')}`, rot:nomes[m], valor:0 });
+  }
+  const porMes = new Map(meses.map(m=>[m.ym, m])), porEq = new Map(), conferir = [];
+  let ultimaData = '';
+  (movs||[]).forEach(m=>{
+    if(!m || m.excluido) return;
+    const d = String(m.data||'').slice(0,10), alvo = porMes.get(d.slice(0,7));
+    if(!alvo) return;
+    if(_combAConferir(m)){ conferir.push(m); return; }
+    const v = Number(m.valor)||0;
+    alvo.valor += v;
+    if(d > ultimaData) ultimaData = d;
+    const k = String(m.equipamento_id ?? '');
+    if(k) porEq.set(k, (porEq.get(k)||0)+v);
+  });
+  const top = [...porEq].map(([id,valor])=>({ id, valor })).filter(x=>x.valor>0).sort((a,b)=>b.valor-a.valor);
+  return { meses, top, conferir, ultimaData };
+}
+
+const PF_ESTADOS = { vencida:'Vencida', proxima:'Próxima', conferir:'Conferir leitura', sem_registro:'Sem registro', em_dia:'Em dia', sem_plano:'Sem plano' };
+function _pfrLinhas(){ return planosFrota(_eqsDaEmpresa(), db.planos_manutencao, db.movimentos_combustivel); }
+function _pfrContar(linhas){
+  const c = { todos:0, vencida:0, proxima:0, conferir:0, sem_registro:0, em_dia:0, sem_plano:0 };
+  linhas.forEach(l=>{ c[l.estado]++; if(l.estado!=='sem_plano') c.todos++; });
+  return c;
+}
+function _pfrModelo(eq){
+  const m = String(eq?.modelo||'').trim();
+  return (!m || /pr[eé]-cadastro/i.test(m) || m===eq?.placa) ? '' : m;
+}
+function _pfrVisivel(estado, texto){
+  const norm = (v)=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const filtro = window._pfrFiltro || 'todos', busca = norm(window._pfrBusca);
+  if(busca && !norm(texto).includes(busca)) return false;
+  // busca com "Todos" também acha veículo sem plano; sem busca eles ficam só no filtro próprio
+  return filtro==='todos' ? (estado!=='sem_plano' || !!busca) : estado===filtro;
+}
+function _pfrAplicar(){
+  let n = 0;
+  document.querySelectorAll('#pfrTabela tbody tr').forEach(tr=>{
+    tr.hidden = !_pfrVisivel(tr.dataset.estado, tr.dataset.q);
+    if(!tr.hidden) n++;
+  });
+  document.querySelectorAll('.pfr-filtros [data-f]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.f===(window._pfrFiltro||'todos'))));
+  const vazio = document.getElementById('pfrVazio');
+  if(vazio) vazio.hidden = n>0;
+}
+function filtrarPlanosFrota(estado){ window._pfrFiltro = estado; _pfrAplicar(); }
+function buscarPlanosFrota(texto){ window._pfrBusca = texto; _pfrAplicar(); }
+function abrirPreventivas(estado){ window._filtPlanoEq = null; window._pfrFiltro = estado||'todos'; window._pfrBusca = ''; loadPage('planos'); }
+function abrirPlanoVeiculo(eqId){ window._filtPlanoEq = Number(eqId)||eqId; window._planoBusca = ''; window._planoFiltroEstado = ''; loadPage('planos'); }
+function voltarPlanosFrota(){ window._filtPlanoEq = null; loadPage('planos'); }
+
+function renderPlanosFrota(){
+  const linhas = _pfrLinhas(), c = _pfrContar(linhas);
+  const itemTxt = (l)=>{
+    if(l.motivo) return esc(l.motivo);
+    if(!l.item) return 'Nenhum plano cadastrado';
+    if(l.estado==='sem_registro') return `${l.total} ${l.total===1?'item':'itens'} sem última troca lançada`;
+    const extra = [l.item.p.compartimento, l.semRegistro?`${l.semRegistro} de ${l.total} itens sem registro`:''].filter(Boolean).join(' · ');
+    return `${esc(l.item.p.descricao||'Item sem nome')}${extra?`<small>${esc(extra)}</small>`:''}`;
+  };
+  const linha = (l)=>{
+    const placa = l.eq.placa || 'Sem placa', modelo = _pfrModelo(l.eq), texto = `${placa} ${modelo} ${l.eq.prefixo||''}`;
+    return `<tr data-estado="${l.estado}" data-q="${esc(texto)}" ${_pfrVisivel(l.estado, texto)?'':'hidden'}>
+      <td data-r="Placa"><button type="button" class="fn-link" onclick="abrirPlanoVeiculo('${esc(String(l.eq.id))}')">${esc(placa)}</button></td>
+      <td data-r="Veículo">${esc(modelo)||'—'}</td>
+      <td data-r="Item">${itemTxt(l)}</td>
+      <td data-r="Leitura" class="n">${l.leitura>0?`${fmt(l.leitura)} ${l.un}`:'—'}</td>
+      <td data-r="Faltam" class="n${l.estado==='vencida'?' fn-ruim':''}">${esc(l.faltam)}</td>
+      <td data-r="Vencidos" class="n">${['vencida','proxima','em_dia'].includes(l.estado)?l.vencidos:'—'}</td>
+      <td data-r="Situação"><span class="fn-sit ${l.estado}">${PF_ESTADOS[l.estado]}</span></td>
+    </tr>`;
+  };
+  const filtro = (k, rot)=> `<button type="button" data-f="${k}" aria-pressed="${(window._pfrFiltro||'todos')===k}" onclick="filtrarPlanosFrota('${k}')">${rot} <b>${c[k]}</b></button>`;
+  return `<div class="fn-pag">
+    <p class="fn-sub">Uma linha por veículo, com o item mais urgente. Clique na placa para ver todos os itens.</p>
+    <div class="fn-barra">
+      <div class="pfr-filtros" role="group" aria-label="Filtrar por situação">
+        ${filtro('todos','Todos')}${filtro('vencida','Vencida')}${filtro('proxima','Próxima')}${filtro('conferir','Conferir leitura')}${filtro('sem_registro','Sem registro')}${filtro('em_dia','Em dia')}${c.sem_plano?filtro('sem_plano','Sem plano'):''}
+      </div>
+      <input class="fi" type="search" aria-label="Buscar placa ou veículo" placeholder="Buscar placa ou veículo" value="${esc(window._pfrBusca||'')}" oninput="buscarPlanosFrota(this.value)">
+      ${nivel('operador')?`<button class="btn btn-o" onclick="openModalImportarFicha()">Importar ficha</button><button class="btn btn-p" onclick="openModalPlano()">Novo item</button>`:''}
+    </div>
+    <table class="fn-tab" id="pfrTabela"><thead><tr><th>Placa</th><th>Veículo</th><th>Item mais urgente</th><th class="n">Leitura atual</th><th class="n">Faltam</th><th class="n">Vencidos</th><th>Situação</th></tr></thead>
+    <tbody>${linhas.map(linha).join('')}</tbody></table>
+    <p class="fn-vazio" id="pfrVazio" ${linhas.some(l=>_pfrVisivel(l.estado, `${l.eq.placa||''} ${_pfrModelo(l.eq)} ${l.eq.prefixo||''}`))?'hidden':''}>Nenhum veículo com este filtro.</p>
+  </div>`;
+}
+
+function _painelGraficoMeses(meses){
+  const max = Math.max(...meses.map(m=>m.valor), 0);
+  const base = Math.pow(10, Math.floor(Math.log10(max||1)));
+  const topo = max>0 ? [1,2,2.5,5,10].map(x=>x*base).find(x=>x>=max) : 1;
+  const L = 58, W = 560, B = 196, A = 168, passo = (W-L)/meses.length;
+  const eixo = (v)=> v>=1000 ? `${(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} mil` : fmt(Math.round(v));
+  const grade = (max>0?[0,.25,.5,.75,1]:[0]).map(f=>{ const y = B-f*A;
+    return `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" class="${f?'g':'b'}"/><text x="${L-8}" y="${y+4}" text-anchor="end">${eixo(f*topo)}</text>`; }).join('');
+  const maior = meses.reduce((a,m,i)=> m.valor>meses[a].valor?i:a, 0);
+  const barras = meses.map((m,i)=>{
+    const x = L+passo*i+passo/2, alt = m.valor/topo*A, r = Math.min(4, alt), total = `R$ ${fmt(Math.round(m.valor))}`;
+    return `<g class="c"><title>${m.rot}/${m.ym.slice(0,4)}: ${total}</title><rect x="${L+passo*i}" y="10" width="${passo}" height="${B+18}" fill="transparent"/>
+      ${alt>0?`<path d="M${x-12} ${B}v${-(alt-r)}q0 ${-r} ${r} ${-r}h${24-2*r}q${r} 0 ${r} ${r}v${alt-r}z"/>`:''}
+      <text x="${x}" y="${B+20}" text-anchor="middle">${m.rot}</text>
+      <text class="v${(i===maior && max>0) || i===meses.length-1?'':' h'}" x="${x}" y="${B-alt-7}" text-anchor="middle">${fmt(Math.round(m.valor))}</text></g>`;
+  }).join('');
+  return `<svg class="fn-graf" viewBox="0 0 ${W} 226" role="img" aria-label="Combustível por mês: ${meses.map(m=>`${m.rot} R$ ${fmt(Math.round(m.valor))}`).join(', ')}">${grade}${barras}</svg>`;
+}
+// Tela inicial. Cada bloco só aparece para quem tem o módulo correspondente.
+function renderPainelInicio(){
+  const vePlanos = _moduloLiberado('planos'), veOS = _moduloLiberado('os'), veComb = _moduloLiberado('combustivel');
+  const hoje = today();
+  const cartao = (rot, valor, sub, acao, ruim)=> `<button type="button" class="fn-kpi" onclick="${acao}"><span>${rot}</span><b class="${ruim?'fn-ruim':''}">${valor}</b><small>${sub}</small></button>`;
+  const veic = (n)=> n===1?'veículo':'veículos';
+  let cartoes = '', blocos = '', nota = '';
+  if(vePlanos){
+    const c = _pfrContar(_pfrLinhas());
+    cartoes += cartao('Preventiva vencida', c.vencida, veic(c.vencida), "abrirPreventivas('vencida')", c.vencida>0)
+      + cartao('Preventiva próxima', c.proxima, veic(c.proxima), "abrirPreventivas('proxima')")
+      + cartao('Conferir leitura', c.conferir, veic(c.conferir), "abrirPreventivas('conferir')");
+  }
+  if(veOS){
+    const os = _osVisiveis();
+    const abertas = os.filter(o=>!_isPreOS(o) && ['aberta','em_andamento','oficina_externa'].includes(o.status)).length;
+    const pre = os.filter(o=>o.status==='pre_os').length;
+    cartoes += cartao('OS abertas', abertas, abertas===1?'ordem':'ordens', "loadPage('os')") + cartao('Pré-OS', pre, 'aguardando', "loadPage('os')");
+  }
+  if(veComb){
+    const k = painelCombustivel(_combDaEmpresa(), hoje);
+    const atual = k.meses[5], temMes = k.ultimaData.slice(0,7)===atual.ym;
+    cartoes += cartao('Combustível', `R$ ${fmt(Math.round(atual.valor))}`, temMes?`no mês, até ${fmtDt(k.ultimaData).slice(0,5)}`:'nenhum no mês', "loadPage('combustivel')");
+    const eqDe = (id)=> (db.equipamentos||[]).find(e=>String(e.id)===String(id));
+    const top = k.top.map(t=>({ ...t, eq:eqDe(t.id) })).filter(t=>t.eq && !/^(outros|administrativo)/i.test(String(t.eq.placa||'').trim())).slice(0,5);
+    blocos = `<div class="fn-duo">
+      <section><h2>Combustível por mês (R$)</h2>${_painelGraficoMeses(k.meses)}</section>
+      <section><h2>Veículos com maior gasto em combustível, ${k.meses[0].rot} a ${atual.rot} (R$)</h2>${top.length?top.map(t=>`<div class="fn-top"><div><b>${esc(t.eq.placa||'Sem placa')}</b><small>${esc(_pfrModelo(t.eq))}</small></div><div><i style="width:${Math.max(1, t.valor/top[0].valor*72).toFixed(1)}%"></i><em>${fmt(Math.round(t.valor))}</em></div></div>`).join(''):'<p class="fn-vazio">Nenhum abastecimento nos últimos 6 meses.</p>'}</section>
+    </div>`;
+    if(k.conferir.length) nota = `<p class="fn-nota"><b>Fora da soma até ser conferido:</b> ${k.conferir.map(m=>`${esc(eqDe(m.equipamento_id)?.placa||'sem placa')} em ${fmtDt(String(m.data).slice(0,10))}, R$ ${Number(m.valor).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} para ${fmt(m.litros)} litros`).join('; ')}.</p>`;
+  }
+  const mes = new Date(hoje+'T12:00:00').toLocaleDateString('pt-BR',{ month:'long', year:'numeric' });
+  return `<div class="fn-pag"><p class="fn-sub">${mes.charAt(0).toUpperCase()+mes.slice(1)}</p><div class="fn-kpis">${cartoes}</div>${blocos}${nota}</div>`;
+}
+
+// ═══════════════════════════════════════════════
 //  PLANOS DE MANUTENÇÃO ()
 // ═══════════════════════════════════════════════
 function renderPlanos(){
+  if(!window._filtPlanoEq) return renderPlanosFrota();
   const norm = (v)=>String(v ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
   const canEdit = nivel('operador');
   const eqId = db.equipamentos[0]?.id || null;
   const filtEq = window._filtPlanoEq || eqId;
   const eq = (Array.isArray(db?.equipamentos)?db.equipamentos:[]).find(e=>e.id==filtEq);
-  const planosEq = (db.planos_manutencao||[]).filter(p => p.equipamento_id == filtEq);
+  // Itens desativados (ex.: substituídos na importação da ficha) não entram na situação
+  const planosEq = (db.planos_manutencao||[]).filter(p => p.equipamento_id == filtEq && p.ativo!==false && !p.excluido);
   const optsEq = _eqsDaEmpresa().map(e=>`<option value="${e.id}" ${filtEq==e.id?'selected':''}>${esc(e.placa||"")} — ${esc(e.modelo||"")}</option>`).join('');
   const termo = norm(window._planoBusca || '');
   const filtroEstado = window._planoFiltroEstado || '';
@@ -10948,6 +11253,7 @@ function renderPlanos(){
       .pm-det{display:block}.pm-det td{display:block;padding:10px 12px}
     }
   </style>
+  <button class="btn btn-o btn-sm" style="margin-bottom:12px" onclick="voltarPlanosFrota()"><i class="fas fa-arrow-left"></i> Frota toda</button>
   <div class="pm-toolbar">
     <div class="frow" style="align-items:end">
       <div class="fg"><label>Equipamento</label><select class="fs" onchange="window._filtPlanoEq=parseInt(this.value);loadPage('planos')">${optsEq}</select></div>
@@ -13996,7 +14302,7 @@ function renderOS(){
     .filter(([id,n])=>n>OS_LIMITE_ANO && _eqsVisiveis.has(id))
     .sort((a,b)=>b[1]-a[1]);
   const _alertaReincidencia = _reincidentes.length ? `
-  <div class="alert" style="background:#ffebee;border:1.5px solid #c62828;color:#b71c1c;margin-bottom:10px">
+  <div class="alert os-reincidencia" style="background:#ffebee;border:1.5px solid #c62828;color:#b71c1c;margin-bottom:10px">
     <i class="fas fa-exclamation-triangle"></i>
     <strong>${_reincidentes.length} veículo${_reincidentes.length>1?'s':''} com mais de ${OS_LIMITE_ANO} OS em ${new Date().getFullYear()}:</strong>
     ${_reincidentes.map(([id,n])=>{
@@ -38803,6 +39109,7 @@ function _isMobile(){ return window.innerWidth <= 768; }
 
 // Navegar por botão da barra inferior
 function _mobNav(page){
+  if(page === 'planos') window._filtPlanoEq = null;
   loadPage(page);
   _mobUpdateActiveNav(page);
 }
@@ -38862,6 +39169,7 @@ function _mobBuildDrawer(){
     const items = sec.items.filter(it => {
       if(it.page === 'logout') return false;
       if(_PAGINAS_SISTEMA.includes(it.page) && currentUser?.nivel !== 'super') return false;
+      if(it.page === 'painel') return _moduloLiberado('painel');
       const mods = _getModulosLiberados();
       if(mods !== null && currentUser?.nivel !== 'super' && currentUser?.nivel !== 'super' && currentUser?.nivel !== 'portaria'){
         return Array.isArray(mods) ? mods.includes(it.page) : (it.page in mods);
@@ -38890,6 +39198,7 @@ function _mobBuildDrawer(){
 }
 
 function _mobDrawerNav(page){
+  if(page === 'planos') window._filtPlanoEq = null;
   _mobDrawerClose();
   setTimeout(() => {
     loadPage(page);
@@ -39964,14 +40273,14 @@ Datas estão no formato YYYY-MM-DD.`;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
     renderer.shadowMap.enabled = true;
     var scene = new T.Scene();
-    scene.fog = new T.Fog(0x14171a, 14, 32);
+    scene.fog = new T.Fog(0x0e1a2b, 14, 32);
     var camera = new T.PerspectiveCamera(34, 1, .1, 100);
     scene.add(new T.HemisphereLight(0xcfd8de, 0x1a1d20, .55));
     var sol = new T.DirectionalLight(0xffffff, 1.05);
     sol.position.set(6, 10, 6); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
     sol.shadow.camera.left = -8; sol.shadow.camera.right = 8; sol.shadow.camera.top = 8; sol.shadow.camera.bottom = -8;
     scene.add(sol);
-    var contra = new T.PointLight(0xf0a500, .9, 20); contra.position.set(-5, 3, -4); scene.add(contra);
+    var contra = new T.PointLight(0x2f6db5, .9, 20); contra.position.set(-5, 3, -4); scene.add(contra);
     renderer.shadowMap.type = T.PCFSoftShadowMap;
 
     // reflexos: estúdio simples (céu em degradê + painéis de luz) vira mapa de ambiente
@@ -39991,7 +40300,7 @@ Datas estão no formato YYYY-MM-DD.`;
 
     function mat(c, o){ var p = { color:c, roughness:.55, metalness:.25 }; for(var k in (o||{})) p[k] = o[k]; return new T.MeshStandardMaterial(p); }
     function fis(c, o){ var p = { color:c, roughness:.3, metalness:.5 }; for(var k in (o||{})) p[k] = o[k]; return new T.MeshPhysicalMaterial(p); }
-    var pintura = fis(0xf0a500, { metalness:.45, roughness:.32, clearcoat:1, clearcoatRoughness:.04 });
+    var pintura = fis(0x2f6db5, { metalness:.45, roughness:.32, clearcoat:1, clearcoatRoughness:.04 });
     var preto   = fis(0x0d0f12, { metalness:.4, roughness:.25, clearcoat:1, clearcoatRoughness:.1 });
     var fosco   = mat(0x15181b, { roughness:.8, metalness:.1 });
     var vidroM  = fis(0x0a1218, { metalness:.9, roughness:.05, clearcoat:1 });
@@ -40075,7 +40384,7 @@ Datas estão no formato YYYY-MM-DD.`;
           raio.position.set(Math.sin(a)*.16, Math.cos(a)*.16, s*.1); raio.rotation.z = -a; r.add(raio);
         } }
         var cubo = new T.Mesh(new T.CylinderGeometry(.06, .06, .05, 20), raioM); cubo.rotation.x = Math.PI/2; cubo.position.z = s*.1; r.add(cubo);
-        var pinca = new T.Mesh(new T.BoxGeometry(.1, .16, .05), mat(0xf0a500, { roughness:.4, metalness:.3 }));   // pinça de freio
+        var pinca = new T.Mesh(new T.BoxGeometry(.1, .16, .05), mat(0x2f6db5, { roughness:.4, metalness:.3 }));   // pinça de freio
         pinca.position.set(.18, .14, s*.03); r.add(pinca);
         r.position.set(x, Y_EIXO, s*.86); carro.add(r); rodas.push(r);
       });
@@ -40096,7 +40405,7 @@ Datas estão no formato YYYY-MM-DD.`;
     var piso = new T.Mesh(new T.CylinderGeometry(6.5,6.8,.3,64), mat(0x2a2f33,{ roughness:.95, metalness:0 }));
     piso.position.y = -.15; piso.receiveShadow = true; scene.add(piso);
     var grid = new T.GridHelper(13, 26, 0x4a5359, 0x30363b); grid.position.y = .01; scene.add(grid);
-    var borda = new T.Mesh(new T.TorusGeometry(6.55,.04,6,96), mat(0xf0a500,{ emissive:0xf0a500, emissiveIntensity:.6 }));
+    var borda = new T.Mesh(new T.TorusGeometry(6.55,.04,6,96), mat(0x2f6db5,{ emissive:0x2f6db5, emissiveIntensity:.6 }));
     borda.rotation.x = Math.PI/2; borda.position.y = .02; scene.add(borda);
 
     var ls = document.getElementById('loginScreen'), alvoX = 0, alvoY = 0;
