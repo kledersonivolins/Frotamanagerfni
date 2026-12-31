@@ -21,11 +21,11 @@ const isoDias=(d,base=new Date())=>{ const x=new Date(base.getTime()+d*86400000)
 
 // ── Registro da página ──
 {
-  assert.match(html,/\{\s*page:'painel_pcm',\s*icon:'fa-gauge-high',\s*label:'Painel PCM',\s*min:'operador'\s*\}/,'MENU deve ter o Painel PCM');
+  assert.doesNotMatch(html,/\{\s*page:'painel_pcm'/,'fora do menu na versão Essencial');
   assert.match(html,/painel_pcm:'📈 Painel PCM/,'PAGE_TITLES deve ter título');
   assert.match(html,/painel_pcm:\s*renderPainelPCM/,'PAGE_FNS deve mapear painel_pcm');
   assert.match(html,/\["painel_pcm",\s*"Painel PCM"\]/,'lista de módulos (permissões) deve incluir o painel');
-  console.log('PASS: Painel PCM registrado (menu, título, função, permissões).');
+  console.log('PASS: Painel PCM registrado (fora do menu, título, função, permissões).');
 }
 
 const ctx=vm.createContext({ Math,Number,String,Date,Array,Set,isNaN,Object,

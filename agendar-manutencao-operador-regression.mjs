@@ -18,13 +18,12 @@ function functionSource(name){
   throw new Error(`função incompleta: ${name}`);
 }
 
-// ── Teste 1: menu, título e mapa de páginas contêm "Agendar Manutenção" para operador ──
+// ── Teste 1: "Agendar Manutenção" fora do menu, mas com título e mapa de páginas ──
 {
-  assert.match(html, /\{\s*page:'agendar_manutencao',\s*icon:'fa-calendar-plus',\s*label:'Agendar Manutenção',\s*min:'operador'\s*\}/,
-    'MENU deve conter item Agendar Manutenção acessível a partir do nível operador');
+  assert.doesNotMatch(html, /\{\s*page:'agendar_manutencao'/, 'fora do menu na versão Essencial');
   assert.match(html, /agendar_manutencao:'🗓️ Agendar Manutenção'/, 'PAGE_TITLES deve ter título de Agendar Manutenção');
   assert.match(html, /agendar_manutencao:\s*renderAgendarManutencao/, 'PAGE_FNS deve mapear agendar_manutencao para renderAgendarManutencao');
-  console.log('PASS: item de menu, título e função de renderização de "Agendar Manutenção" estão registrados.');
+  console.log('PASS: ausência no menu, título e função de renderização de "Agendar Manutenção" conferidos.');
 }
 
 // ── Teste 2: _disponibilidadeEq classifica corretamente cada situação do veículo ──
