@@ -158,6 +158,22 @@ if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
 .fa-check-double::before { --fa-content: "\f560"; }
 .fa-chevron-down::before { --fa-content: "\f078"; }
 .fa-chevron-right::before { --fa-content: "\f054"; }
+.fa-calendar-day::before { --fa-content: "\f783"; }
+.fa-chevron-left::before { --fa-content: "\f053"; }
+.fa-circle-check::before { --fa-content: "\f058"; }
+.fa-display::before { --fa-content: "\e163"; }
+.fa-file-contract::before { --fa-content: "\f56c"; }
+.fa-heading::before { --fa-content: "\f1dc"; }
+.fa-lightbulb::before { --fa-content: "\f0eb"; }
+.fa-link::before { --fa-content: "\f0c1"; }
+.fa-list::before { --fa-content: "\f03a"; }
+.fa-list-alt::before { --fa-content: "\f022"; }
+.fa-list-check::before { --fa-content: "\f0ae"; }
+.fa-rotate::before { --fa-content: "\f2f1"; }
+.fa-soap::before { --fa-content: "\e06e"; }
+.fa-spinner::before { --fa-content: "\f110"; }
+.fa-users-cog::before { --fa-content: "\f509"; }
+.fa-xmark::before { --fa-content: "\f00d"; }
 .fa-circle::before { --fa-content: "\f111"; }
 .fa-circle-info::before { --fa-content: "\f05a"; }
 .fa-circle-nodes::before { --fa-content: "\e4e2"; }
@@ -1938,29 +1954,6 @@ tbody tr:hover{background:#f0f7ff!important}
 html,body,.layout,.content,.main{background:#eef1f5!important;color:#1c2430!important}
 .main{background:linear-gradient(180deg,#eef1f5 0,#eef1f5 260px)!important}
 
-/* Menu lateral azul-marinho com item ativo em azul */
-.sidebar-premium,.sidebar,.side-menu{
-  background:linear-gradient(180deg,#1e3a5f 0%,#16263b 100%)!important;
-  border-right:1px solid rgba(0,0,0,.25)!important;
-  box-shadow:8px 0 26px rgba(0,0,0,.22)!important;
-}
-.nav-link{transition:background .15s,transform .15s!important}
-.nav-link:hover{background:rgba(255,255,255,.05)!important;transform:translateX(3px)}
-.nav-link.active{
-  background:linear-gradient(90deg,rgba(47,109,181,.2),rgba(47,109,181,.04))!important;
-  border:1px solid rgba(47,109,181,.22)!important;
-  color:#fff!important;
-  box-shadow:inset 3px 0 0 #2f6db5!important;
-}
-.nav-link .fas{color:#8fa0b4!important}
-.nav-link.active .fas{color:#8fbdf0!important}
-.nav-link:hover .fas{color:#cdd7e3!important}
-.user-avatar{color:#8fbdf0!important}
-.brand-mark,.pm-module-icon{
-  background:linear-gradient(180deg,#2f6db5,#2f6db5)!important;color:#fff!important;
-  box-shadow:none!important;
-}
-
 /* Barra do topo branca */
 .topbar{
   background:rgba(255,255,255,.86)!important;
@@ -2018,81 +2011,11 @@ tbody tr:hover{background:#f3f6fa!important}
 .tab.active,.tabs .active{background:#eaf1f9!important;color:#1c2430!important;border-bottom-color:#2f6db5!important}
 .tab:hover{color:#1e4f88!important}
 
-/* ═══ LOGIN 3D ═══ */
-.login-screen{background:radial-gradient(120% 90% at 20% 0%,#1e3a5f 0%,#0e1a2b 58%)!important}
-.login-screen::before,.login-screen::after,.login-orb{display:none!important}
-#loginCena{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
-.login-hero{z-index:2;align-items:flex-end!important;pointer-events:none}
-.login-hero-content{max-width:470px!important}
-.lh-brand{color:#f4f6f9!important;font-family:var(--obra-display);font-size:18px!important;letter-spacing:1px!important;margin-bottom:18px!important}
-.lh-brand-icon{width:34px!important;height:34px!important;border-radius:9px!important;background:#2f6db5!important;color:#fff!important;font-size:15px!important;box-shadow:none;}
-.login-hero h2{font-family:var(--obra-display)!important;font-weight:800!important;letter-spacing:.2px!important;font-size:clamp(36px,4.4vw,60px)!important;line-height:.95!important;text-shadow:0 4px 30px rgba(0,0,0,.6)}
-.login-hero h2 em{color:#8fbdf0!important}
-.login-hero>div>p{color:#a9b8ca!important;margin-bottom:22px!important}
-.lh-features{border-top-color:rgba(255,255,255,.1)!important;padding-top:18px!important;gap:10px!important}
-.lh-features li{color:#cdd7e3!important}
-.lh-feat-icon{background:rgba(47,109,181,.16)!important;color:#8fbdf0!important}
-.login-panel{z-index:3;perspective:1100px}
-.login-card{
-  background:linear-gradient(160deg,rgba(40,64,96,.74),rgba(16,28,45,.9))!important;
-  border:1px solid rgba(255,255,255,.09);color:#f4f6f9;
-  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 40px 60px -20px rgba(0,0,0,.75)!important;
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform;
-}
-.login-logo .logo-icon{background:linear-gradient(180deg,#2f6db5,#2f6db5)!important;box-shadow:none!important;}
-.login-logo .logo-icon i{color:#fff!important}
-.login-logo h1{color:#f4f6f9!important;font-family:var(--obra-display)!important;letter-spacing:.5px}
-.login-logo p{color:#a9b8ca!important}
-.login-logo h1 strong{color:#8fbdf0!important}
-.login-card label{color:#a9b8ca!important}
-.login-card .fi{background:rgba(8,16,28,.55)!important;border:1px solid #33496a!important;color:#f4f6f9!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.45)!important}
-.login-card .fi:focus{border-color:#2f6db5!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 3px rgba(47,109,181,.2)!important;background:rgba(8,16,28,.65)!important}
-#lgpd_box{background:rgba(8,16,28,.4)!important;border-color:#33496a!important;color:#cdd7e3!important}
-#lgpd_check{accent-color:#2f6db5!important}
-#loginSubmitBtn{font-family:var(--obra-display);font-size:18px!important;letter-spacing:1px;height:48px}
-.login-card .btn-p{background:linear-gradient(180deg,#2f6db5,#2f6db5)!important;color:#fff!important;border-radius:11px!important;box-shadow:none!important;transition:transform .1s,box-shadow .1s!important}
-.login-card .btn-p:hover{background:linear-gradient(180deg,#275f9f,#275f9f)!important;box-shadow:none!important;}
-.login-card .btn-p:active{background:#2f6db5!important;box-shadow:0 1px 0 #1e4f88!important}
-.login-card .btn-p i{color:#fff!important}
-.login-hero h2{color:#f4f6f9!important}
-.sidebar-premium .brand-title{color:#f4f6f9!important;font-family:var(--obra-display);letter-spacing:.5px!important}
-.sidebar-premium .brand-subtitle{color:#a9b8ca!important}
-.sidebar-premium .premium-search input{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;color:#f4f6f9!important}
-.sidebar-premium .premium-footer{background:rgba(0,0,0,.22)!important;border-top:1px solid rgba(255,255,255,.06)!important}
-.sidebar-premium .premium-user,.sidebar-premium .premium-user strong{color:#f4f6f9!important}
-.sidebar-premium .premium-user span{color:#a9b8ca!important}
-.sidebar-premium .premium-password{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;color:#b9d5f5!important}
-.sidebar-premium .premium-footer{background:#16263b!important}
-.sidebar-premium .premium-brand{border-bottom-color:rgba(255,255,255,.07)!important}
-.sidebar-premium .premium-search i,.sidebar-premium .premium-search input::placeholder{color:#8fa0b4!important}
-.sidebar-premium .pm-module{background:rgba(255,255,255,.035)!important;border-color:rgba(255,255,255,.07)!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 18px -12px rgba(0,0,0,.6)}
-.sidebar-premium .pm-module-head{color:#e6ebf1!important}
-.sidebar-premium .pm-module-head:hover{background:rgba(255,255,255,.05)!important}
-.sidebar-premium .pm-module-count{background:rgba(255,255,255,.08)!important;color:#cdd7e3!important}
-.sidebar-premium .pm-module-chevron{color:#8fa0b4!important}
-.sidebar-premium .pm-module.open .pm-module-chevron{color:#8fbdf0!important}
-.sidebar-premium .nav-link{color:#cdd7e3!important}
-.sidebar-premium .nav-link .fas{color:#8fa0b4!important}
-.sidebar-premium .nav-link:hover,.sidebar-premium .nav-link:not(.active):hover{background:rgba(255,255,255,.06)!important;color:#fff!important}
-.sidebar-premium .nav-link:hover .fas{color:#b9d5f5!important}
-.sidebar-premium .nav-link.active{background:linear-gradient(90deg,rgba(47,109,181,.22),rgba(47,109,181,.05))!important;border-color:rgba(47,109,181,.25)!important;color:#fff!important;box-shadow:inset 3px 0 0 #2f6db5!important}
-.sidebar-premium .nav-link.active .fas{color:#8fbdf0!important}
-.login-card form>div:last-child{border-top-color:rgba(255,255,255,.08)!important}
-.login-card form>div:last-child button{color:#8fbdf0!important}
-@media(max-width:860px){
-  .login-screen{background:radial-gradient(120% 90% at 20% 0%,#1e3a5f 0%,#0e1a2b 58%)!important;justify-content:flex-start!important;padding:0!important}
-  .login-hero{display:flex!important;flex:none!important;width:100%;min-height:260px;padding:20px 20px 10px!important;align-items:flex-end!important}
-  .login-hero h2{font-size:34px!important}
-  .login-hero>div>p,.lh-features{display:none!important}
-  #loginCena{height:300px}
-  .login-panel{padding:0 16px 28px!important}
-}
-@media (prefers-reduced-motion: reduce){.login-card,.stat,.kpi,.nav-link{transition:none!important}}
+
 
 /* ═══ CELULAR COMO APLICATIVO (≤ 768px) ═══ */
 @media (max-width:768px){
-  :root{--mob-orange:#2f6db5;--mob-orange-dark:#1e4f88;--mob-orange-light:#eaf1f9;--mob-bg:#eef1f5}
+  :root{--mob-orange:#2f6db5;--mob-orange-dark:#1e4f88;--mob-orange-light:#eaf1f9;--mob-bg:#fff}
   html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
   /* barra do topo de aplicativo */
   .topbar{
@@ -2160,16 +2083,6 @@ tbody tr:hover{background:#f3f6fa!important}
 .stat:hover,.kpi:hover,.metric-card:hover{box-shadow:0 2px 6px rgba(22,38,59,.14)!important}
 .btn,.btn-p,.btn-primary{border-radius:6px!important;font-weight:700!important}
 
-/* Menu lateral em lista simples: título da seção + páginas, sempre abertas */
-.sidebar-premium .pm-module{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0 0 10px!important}
-.sidebar-premium .pm-module-head{pointer-events:none;padding:8px 10px 4px!important;min-height:0!important;color:#8fa0b4!important;font-size:12px!important;font-weight:600!important}
-.sidebar-premium .pm-module-icon,.sidebar-premium .pm-module-count,.sidebar-premium .pm-module-chevron,.sidebar-premium .pm-module[data-module="início"] .pm-module-head{display:none!important}
-.sidebar-premium .pm-module-body{display:block!important;padding:0!important}
-.sidebar-premium .nav-link{font-size:14px!important;font-weight:500!important;padding:10px!important;border-radius:6px!important}
-.sidebar-premium .nav-link:hover{transform:none}
-.sidebar-premium .nav-link.active{background:#2f6db5!important;border-color:#2f6db5!important;box-shadow:none!important;font-weight:700!important}
-.sidebar-premium .nav-link.active .fas{color:#fff!important}
-
 /* ═══ Painel da frota e Preventivas por veículo ═══ */
 .fn-pag{background:#fff;border:1px solid #e1e6ec;border-radius:8px;padding:22px 24px;color:#1c2430;font-size:14px}
 .fn-sub{margin:0 0 18px;color:#4b5663;font-size:14px}
@@ -2229,6 +2142,165 @@ tbody tr:hover{background:#f3f6fa!important}
   .fn-tab td[data-r="Leitura"],.fn-tab td[data-r="Vencidos"]{display:none}
   .fn-link{min-height:36px;font-size:16px}
 }
+
+/* ═════════════════════════════════════════════════
+   LAYOUT SIMPLES — faixa marinho no topo, página branca, listas com linhas finas
+══════════════════════════════════════════════════ */
+html,body,.layout,.content,.main{background:#fff!important}
+body{font-family:var(--obra-display)!important;font-size:15px}
+.layout{flex-direction:column!important}
+.main{margin:0!important;padding:0!important;width:100%;height:auto!important;min-height:0;flex:1}
+.fn-topo{position:relative;z-index:700;flex:none;display:flex;align-items:stretch;gap:26px;height:64px;padding:0 max(32px,env(safe-area-inset-right)) 0 max(32px,env(safe-area-inset-left));background:#16263b;color:#fff}
+.fn-topo button,.fn-topo summary{font:inherit;color:#c3cfdd;background:none;border:0;cursor:pointer;white-space:nowrap}
+.fn-topo .fn-marca{font-size:18px;font-weight:700;color:#fff;padding:0}.fn-marca em{font-style:normal;color:#8fbdf0}
+.fn-nav{display:flex;min-width:0}
+.fn-topo .fn-nav>.nav-link,.fn-topo .fn-mais>summary{display:flex;align-items:center;height:100%;min-height:0;margin:0!important;padding:3px 13px 0!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#c3cfdd!important;font-size:15px!important;font-weight:400!important;transform:none!important}
+.fn-topo .fn-nav>.nav-link:hover,.fn-topo summary:hover,.fn-topo .fn-ico:hover{color:#fff!important}
+.fn-topo .fn-nav>.nav-link.active,.fn-mais:has(.nav-link.active)>summary{color:#fff!important;font-weight:700!important;border-bottom-color:#5b9ae0!important}
+.fn-ferramentas{display:flex;align-items:center;gap:4px;margin-left:auto}
+.fn-topo .fn-ico{position:relative;width:40px;height:40px;font-size:15px}
+#alertas-badge{position:absolute;top:3px;right:1px;background:#c8382c;color:#fff;border-radius:9px;padding:1px 5px;font-size:11px;font-weight:700}
+.fn-topo .fn-empresa{display:flex;align-items:center;gap:7px;border:1px solid #42546c;border-radius:6px;padding:6px 10px;margin-right:6px;font-size:14px}
+.fn-conta>summary{display:flex;align-items:center;gap:8px;height:40px;padding-left:8px}.fn-conta .role-tag{display:none}
+.fn-conta>summary span{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.fn-menu{position:relative}.fn-menu>summary{list-style:none;cursor:pointer}.fn-menu>summary::-webkit-details-marker{display:none}
+.fn-menu>summary::after{content:"";display:inline-block;width:6px;height:6px;margin:-3px 0 0 8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.fn-menu-lista{position:absolute;z-index:720;top:calc(100% + 4px);right:0;min-width:230px;padding:6px;background:#fff;border:1px solid #d5dce4;border-radius:8px;box-shadow:0 12px 28px rgba(22,38,59,.18)}
+.fn-mais .fn-menu-lista{left:0;right:auto}
+.fn-menu-lista button,.fn-topo .fn-menu-lista button,.fn-topo .fn-menu-lista .nav-link{display:block;width:100%;min-height:0;margin:0!important;padding:10px 12px!important;border:0!important;border-radius:5px!important;background:none!important;box-shadow:none!important;color:#1c2430!important;font:inherit;font-size:15px!important;font-weight:400!important;text-align:left;cursor:pointer;transform:none!important}
+.fn-menu-lista button:hover,.fn-topo .fn-menu-lista button:hover,.fn-topo .fn-menu-lista .nav-link.active{background:#eaf1f9!important}
+.fn-perigo,.fn-menu-lista button.fn-perigo,.fn-topo .fn-menu-lista button.fn-perigo{color:#a3241b!important}
+.topbar{flex:none;height:auto!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.topbar,.page-body{width:100%;max-width:1304px;margin-inline:auto}
+.topbar h1{margin:0;padding:28px 32px 18px;font-size:28px!important;line-height:40px;font-weight:700!important;letter-spacing:0!important}
+.page-body{padding:2px 32px 40px!important}
+/* botões principais da página: na mesma linha do título */
+.pg-acoes{display:flex;justify-content:flex-end;gap:10px;margin-bottom:18px;position:relative;z-index:5}
+.main{position:relative;overflow-y:auto!important}.page-body{flex:none!important;overflow:visible!important}
+.topbar{position:static!important;z-index:auto!important;animation:none!important}
+.pg-acoes:first-child{margin:-60px 0 20px;height:40px;margin-left:auto;width:max-content}
+.fn-topo :focus-visible,.fn-menu-lista :focus-visible,.pg-acoes :focus-visible,#mobileNavBar :focus-visible{outline:2px solid #8fbdf0;outline-offset:-2px}
+
+/* cartões, indicadores, tabelas e botões das demais telas */
+.page-body .card{border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin-bottom:22px;background:none!important;animation:none!important}
+.page-body .card-title{border:0!important;padding:0 0 8px!important;margin:0!important;font-size:18px!important;letter-spacing:0}
+.page-body .grid-stats,.page-body div:has(> .stat + .stat){display:flex!important;flex-wrap:wrap!important;gap:16px 52px!important;padding:0 0 22px!important;margin:0 0 22px!important;border-bottom:1px solid #dfe5eb}
+.page-body .stat{display:flex;flex-direction:column;flex:0 0 auto;min-width:0;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;transform:none!important;overflow:visible;animation:none!important}
+.page-body .stat .val{order:-1;margin:0!important;color:#1c2430!important;font-size:32px!important;line-height:1.2!important;font-weight:700!important;letter-spacing:0!important}
+.page-body .stat.rd .val{color:#a3241b!important}
+.page-body .stat label{margin:0!important;color:#4b5663!important;font-size:15px!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important}
+.page-body .stat small{font-size:13px;color:#4b5663}
+.page-body .stat>i,.page-body .stat .stat-icon{display:none}
+thead{background:none!important;border-bottom:1px solid #cfd6de!important}
+.page-body th,.modal th,.fn-tab th{background:none!important;color:#4b5663!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;border-bottom:1px solid #cfd6de!important;padding:10px 12px 8px 0!important}
+.page-body td,.modal td{border-bottom:1px solid #e8ecf0!important;font-size:14px;padding:11px 12px 11px 0!important}
+.page-body .btn{min-height:40px;padding:8px 16px!important;border-radius:6px!important;font-size:15px!important;font-weight:600!important;box-shadow:none!important;transform:none!important}
+.page-body .btn:not(.btn-p):not(.btn-d),.modal .mf .btn-o{background:#fff!important;color:#1c2430!important;border:1px solid #cfd6de!important}
+.page-body .btn:not(.btn-p):not(.btn-d):hover,.modal .mf .btn-o:hover{border-color:#2f6db5!important}
+.page-body .btn.btn-sm,.page-body .btn.btn-xs{min-height:34px;padding:5px 11px!important;font-size:14px!important}
+.page-body .fg label,.modal .fg label{font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:#1c2430!important}
+.fi,.fs,.fta{border-radius:6px!important;border-color:#b9c3ce!important;box-shadow:none!important;font-size:15px!important;background:#fff!important}
+.modal{border-radius:10px!important}.modal .mh h2{font-size:19px!important}.modal .mh h2>i{display:none}
+.modal .mf{flex-wrap:wrap}.os-acoes .fn-perigo{margin-right:auto}
+.sync-bar:has(.sync-dot:not(.error):not(.offline):not(.syncing)):not(:has(#fmPendentesBadge:not([style*="display:none"]):not([style*="display: none"]))){display:none!important}
+
+/* Painel e listas */
+.fn-pag{padding:0;border:0;border-radius:0;font-size:15px}
+.fn-pag h2{font-size:18px;margin-bottom:6px}
+.fn-kpis{display:flex;flex-wrap:wrap;gap:16px 56px;padding-bottom:28px;border-bottom:1px solid #dfe5eb}
+.fn-kpi{padding:0;border:0;border-radius:4px;background:none}
+.fn-kpi b{margin:0!important;font-size:38px;line-height:1.15}.fn-kpi span{font-size:15px}.fn-kpi:hover span{color:#23578f;text-decoration:underline}
+.fn-duo{grid-template-columns:1.25fr 1fr;gap:56px;margin-top:26px}
+.fn-lista button{border-radius:0!important;display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:12px 0;font:inherit;text-align:left;color:inherit;background:none;border:0;border-top:1px solid #e8ecf0;cursor:pointer}
+.fn-lista button:hover{background:#f5f8fb}.fn-lista small{margin-left:8px;font-size:14px;color:#4b5663}.fn-lista .fn-ruim{white-space:nowrap}
+.fn-barras>div{display:flex;align-items:center;gap:8px;margin:11px 0}.fn-barras span{width:40px}.fn-barras i{flex:none;height:20px;background:#2f6db5;border-radius:0 4px 4px 0}
+.fn-tab{font-size:15px}.fn-tab thead,.fn-tab th{background:none!important}
+.fn-tab td{font-size:15px!important;padding:12px 12px 12px 0!important}.fn-tab td small{font-size:14px}
+.fn-tab td:last-child,.fn-tab th:last-child{padding-right:0!important}
+.fn-tab th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.fn-sit{background:none!important;padding:0;font-size:15px;font-weight:600}
+.fn-sit::before,.os-sit::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#8a95a1}
+.fn-sit.vencida::before{background:#c0392b}.fn-sit.proxima::before,.os-sit.pre_os::before,.os-sit.em_andamento::before{background:#d08a00}.fn-sit.conferir::before,.os-sit.oficina_externa::before{background:#6a5bb8}.fn-sit.em_dia::before,.os-sit.concluida::before{background:#2b8a55}.os-sit.aberta::before{background:#2f6db5}.os-sit.cancelada::before{background:#c0392b}
+.os-sit{font-weight:600;white-space:nowrap}
+.fn-abas{display:flex;align-items:center;gap:26px;margin-bottom:12px;border-bottom:1px solid #dfe5eb}
+.fn-abas>div,.pfr-filtros{display:flex;flex-wrap:nowrap;gap:24px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.fn-abas button,.pfr-filtros button,.pfr-filtros button[aria-pressed=true]{flex:none;padding:10px 0;font:inherit;color:#4b5663;background:none;border:0;border-bottom:3px solid transparent;border-radius:0!important;cursor:pointer;white-space:nowrap}
+.fn-abas button[aria-pressed=true],.pfr-filtros button[aria-pressed=true]{color:#1c2430;font-weight:700!important;border-bottom-color:#2f6db5}
+.fn-abas .fi{flex:0 1 290px;width:290px!important;min-width:180px;margin:0 0 8px auto}
+.fn-barra{border-bottom:1px solid #dfe5eb;flex-wrap:nowrap}.fn-barra input{margin-bottom:8px}
+.os-tab tbody tr{cursor:pointer}.os-tab td:first-child .fn-link{font-weight:400;color:#1c2430}.os-tab td[data-r="Veículo"] small{display:inline;margin-left:8px}
+.os-selo{display:inline-block;margin-left:10px;padding:1px 8px;border-radius:4px;background:#c62828;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+.os-reincidencia{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px!important;margin-bottom:8px;color:#a3241b;font-size:14px}
+.os-reincidencia .fn-link{color:#a3241b;padding:2px 0;font-weight:400}
+.os-filtros{margin-bottom:6px;font-size:14px}.os-filtros>summary{width:max-content;padding:4px 0;color:#23578f;cursor:pointer}
+.os-filtros>div{display:flex;flex-wrap:wrap;gap:12px;padding:8px 0 12px}.os-filtros label{font-weight:600}.os-filtros .fi,.os-filtros .fs{display:block;width:190px;margin-top:4px}
+.fn-grupo{margin-top:20px}.fn-grupo h2 span{font-weight:400;color:#4b5663}.os-conta{margin:8px 0}
+
+/* filtros, abastecimentos e fichas */
+.fn-filtros{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}.fn-filtros>.fg{flex:1 1 150px;margin:0!important}
+.page-body .fn-filtros+div:has(>.stat){margin-top:20px!important}
+.fn-linha-filtro{display:flex;align-items:flex-start;gap:16px;margin:16px 0 6px}.fn-linha-filtro>.fi{width:290px;margin-left:auto}.fn-linha-filtro .os-filtros>div{align-items:flex-end}
+.comb-tab tbody tr{cursor:pointer}.comb-tab td[data-r="Veículo"] small{display:inline;margin-left:8px}
+.page-body .pm-toolbar,.page-body .pm-sec{padding:0;border:0;border-radius:0;box-shadow:none;margin-bottom:22px}.page-body .pm-toolbar{padding-bottom:18px;border-bottom:1px solid #dfe5eb}.page-body .pm-sec-head{padding:10px 0;background:none;font-size:18px}
+.page-body .pm-table td:first-child,.page-body .pm-table th:first-child{padding-left:12px!important}.pm-chip{background:#fff;border-radius:6px}
+.modal .list-row{background:none!important;border:0!important;border-bottom:1px solid #e8ecf0!important;border-radius:0!important;padding:6px 0 10px!important}
+.modal .list-row small{font-size:13px!important;font-weight:400!important;text-transform:none!important;color:#4b5663!important}
+
+/* Login */
+.fn-login{position:fixed;inset:0;z-index:600;display:flex;padding:24px;overflow-y:auto;background:#16263b}
+.fn-login-cartao{width:100%;max-width:400px;margin:auto;padding:36px;background:#fff;border-radius:10px;color:#1c2430}
+.fn-login h1{margin:0 0 4px;font-size:26px;font-weight:700}.fn-login h1 em{font-style:normal;color:#2f6db5}.fn-login p{margin:0 0 22px;color:#4b5663}
+.fn-login form>label{display:block;margin:16px 0 6px;font-weight:600}.fn-login form>.fi{width:100%;height:46px;padding:0 12px}
+#lgpd_box{margin-top:18px;border:0}#lgpd_box label{display:flex;gap:10px;font-size:14px;line-height:1.45;color:#4b5663;cursor:pointer}#lgpd_box strong{font-weight:600;color:#1c2430}
+#lgpd_check{flex:none;width:17px;height:17px;margin-top:2px;accent-color:#2f6db5}#lgpd_erro{margin-top:8px;color:#a3241b;font-size:14px;font-weight:600}
+#loginSubmitBtn{width:100%;height:48px;margin-top:20px;justify-content:center;font-size:16px}#loginSubmitIcon.fa-arrow-right{display:none}
+.fn-login-links{display:flex;justify-content:space-between;margin-top:16px}.fn-login-links button{padding:6px 0;font:inherit;font-size:14px;color:#23578f;background:none;border:0;cursor:pointer}
+#mobileNavBar{display:none}
+
+@media(max-width:1180px){.fn-topo{gap:14px;padding:0 20px}.fn-topo .fn-nav>.nav-link,.fn-topo .fn-mais>summary{padding:3px 9px 0!important;font-size:14px!important}.fn-conta>summary span{display:none}}
+@media(max-width:1000px){.fn-duo{grid-template-columns:1fr;gap:30px}}
+@media(max-width:768px){
+  .fn-topo{height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0 18px}
+  .fn-nav{display:none}
+  .topbar{padding:0!important}
+  .topbar h1,#pageTitle{padding:20px 18px 14px;font-size:22px!important;line-height:40px!important;color:#1c2430!important;max-width:none!important}
+  .page-body{padding:2px 18px calc(84px + env(safe-area-inset-bottom,0px))!important}
+  .pg-acoes:first-child{margin-top:-56px}
+  .pg-acoes .fn-menu>summary{font-size:0!important;width:44px;padding:0!important;justify-content:center}.pg-acoes{gap:8px}.pg-acoes .fn-menu>summary::after{position:static!important;width:auto!important;height:auto!important;margin:0;border:0;background:none!important;transform:none!important;opacity:1!important;animation:none!important;content:"⋯";color:#1c2430;font-size:22px;line-height:1}
+  .page-body .grid-stats,.page-body div:has(> .stat + .stat){display:grid!important;grid-template-columns:1fr 1fr!important;gap:16px!important;overflow:visible}
+  .page-body .grid-stats > .stat,.page-body div:has(> .stat + .stat) > .stat{min-width:0;max-width:none;padding:0!important}
+  .page-body .stat .val{font-size:26px!important}
+  .fn-kpis{display:grid;grid-template-columns:1fr 1fr;gap:18px}.fn-kpi b{font-size:28px;white-space:nowrap}
+  .fn-lista small{display:block;margin:0}
+  .fn-abas{display:block;border:0}.fn-abas>div{gap:20px;margin:0 -18px;padding:0 18px;border-bottom:1px solid #dfe5eb}.fn-abas button{min-height:44px}
+  .fn-abas .fi{width:100%!important;margin:12px 0 0}
+  .fn-barra{flex-wrap:wrap}.pfr-filtros{gap:20px;margin:0 -18px;padding:0 18px;max-width:none;border-bottom:1px solid #dfe5eb}.fn-barra{border:0}
+  .fn-tab tr{border-bottom:1px solid #e8ecf0}.page-body .fn-tab td{border:0!important;padding:0!important}
+  .os-tab td[data-r="Veículo"]{grid-area:1/1/2/2}.os-tab td[data-r="Veículo"] small{display:block;margin:0}.os-tab .os-selo{margin:4px 0 0}
+  .os-tab td[data-r="Situação"]{grid-area:1/2;align-self:start}
+  .os-tab td[data-r="OS"]{grid-area:2/1}.os-tab td[data-r="Abertura"]{grid-area:2/2;text-align:right!important}.os-tab td[data-r="Tipo"]{display:none}
+  .os-tab .fn-link{min-height:0;font-size:15px;padding:0}
+  #mobileNavBar{display:flex!important;flex-direction:row!important;position:fixed;bottom:0;left:0;right:0;z-index:650;height:auto!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;background:#16263b!important;box-shadow:none!important;border:0!important}
+  body:has(.fn-login:not([style*="none"])) #mobileNavBar{display:none!important}
+  .mob-nav-btn{flex:1;min-height:56px;padding:0 2px!important;font:inherit!important;font-size:14px!important;color:#c3cfdd!important;background:none!important;border:0!important;border-top:3px solid transparent!important;border-radius:0!important}
+  .mob-nav-btn.active{color:#fff!important;font-weight:700!important;border-top-color:#5b9ae0!important}.mob-nav-btn.active::after{display:none!important}
+  #mobileMenuDrawerPanel{background:#fff!important;padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px))!important}
+  #mobileMenuDrawerPanel .drawer-section{padding:14px 0 2px!important;color:#4b5663!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+  .fn-gaveta-item{display:block;width:100%;min-height:46px;padding:0;font:inherit;font-size:16px;color:#1c2430;text-align:left;background:none;border:0;border-bottom:1px solid #e8ecf0}.fn-gaveta-item.active{font-weight:700;color:#23578f}
+  .os-filtros>div>label{flex:1 1 130px}.os-filtros .fi,.os-filtros .fs{width:100%}
+  .os-tab thead,.comb-tab thead{display:block;border:0!important}.fn-tab:is(.os-tab,.comb-tab) thead tr{display:flex;align-items:center;gap:18px;padding:4px 0;border:0}
+  .fn-tab:is(.os-tab,.comb-tab) thead tr::before{content:"Ordenar por";font-size:14px;color:#4b5663}.fn-tab:is(.os-tab,.comb-tab) th{border:0!important;padding:0!important}.fn-tab:is(.os-tab,.comb-tab) th:not([aria-sort]){display:none}.fn-tab th button{min-height:40px}
+  .pg-acoes:first-child:has(>.btn+.btn){margin-top:0;width:100%}.pg-acoes>.btn+.btn,.pg-acoes>.btn:has(+.btn){flex:1;justify-content:center}
+  .os-reincidencia .fn-link{min-height:32px;font-size:14px}.os-tab td[data-r="Situação"]{text-align:right!important}
+  .page-body .card>div:has(>.btn-xs){flex-wrap:wrap;gap:6px}.fn-filtros>.fg:has(.btn){flex-basis:100%}
+  .page-body .row10:has(> .btn ~ .btn ~ .btn),.page-body .flex-b .row10{flex-wrap:wrap!important;overflow:visible!important}
+  .page-body [style*="minmax(3"]{grid-template-columns:minmax(0,1fr)!important}
+  .fn-linha-filtro{flex-wrap:wrap}.fn-linha-filtro>.fi{order:-1;width:100%}
+  .comb-tab td[data-r="Veículo"]{grid-area:1/1/2/2}.comb-tab td[data-r="Veículo"] small{display:block;margin:0}.comb-tab td[data-r="Valor"]{grid-area:1/2;text-align:right!important;font-weight:600}
+  .comb-tab td[data-r="Data"]{grid-area:2/1}.comb-tab td[data-r="Litros"]{grid-area:2/2;text-align:right!important}.comb-tab td[data-r="Combustível"],.comb-tab td[data-r="Hodômetro"]{display:none}.comb-tab .fn-link{min-height:0;padding:0}
+  .fn-login{padding:20px}.fn-login-cartao{padding:30px 26px}
+}
+@media(max-width:380px){.topbar h1,#pageTitle{font-size:19px!important}.pg-acoes .btn{padding:8px 12px!important}.pg-acoes .fn-menu>summary{width:38px;padding:0!important}}
 </style>
 </head>
 <body>
@@ -2492,65 +2564,25 @@ tbody tr:hover{background:#f3f6fa!important}
 </div>
 
 <!-- LOGIN -->
-<div class="login-screen" id="loginScreen">
-  <canvas id="loginCena" aria-hidden="true"></canvas>
-  <div class="login-orb login-orb-1" aria-hidden="true"></div>
-  <div class="login-orb login-orb-2" aria-hidden="true"></div>
-  <div class="login-orb login-orb-3" aria-hidden="true"></div>
-
-  <!-- ── Hero editorial — lado esquerdo ── -->
-  <div class="login-hero">
-    <div class="login-hero-content">
-      <div class="lh-brand">
-        <span class="lh-brand-icon"><i class="fas fa-truck-moving"></i></span>
-        FrotaManager Pro
-      </div>
-      <h2>Sua frota<br><em>em movimento.</em></h2>
-      <p>A plataforma completa para controlar veículos, custos, manutenções e abastecimentos da sua empresa.</p>
-      <ul class="lh-features">
-        <li>
-          <span class="lh-feat-icon"><i class="fas fa-gas-pump"></i></span>
-          Combustível e abastecimentos por veículo
-        </li>
-        <li>
-          <span class="lh-feat-icon"><i class="fas fa-wrench"></i></span>
-          Ordens de serviço e manutenções preventivas
-        </li>
-        <li>
-          <span class="lh-feat-icon"><i class="fas fa-chart-bar"></i></span>
-          Relatórios de custo por ativo e período
-        </li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- ── Card de login — lado direito ── -->
-  <div class="login-panel">
-    <div class="login-card">
-      <div class="login-logo">
-        <div class="logo-icon"><i class="fas fa-truck-moving" style="font-size:20px;color:#fff"></i></div>
-        <h1>Frota<strong>Manager</strong></h1>
-        <p>Faça login para continuar</p>
-      </div>
+<div class="fn-login" id="loginScreen">
+  <div class="fn-login-cartao">
+      <h1>Frota<em>Manager</em></h1>
+      <p>Entre com seu usuário e senha</p>
       <form id="loginForm">
-        <div class="fg"><label>Usuário</label><input class="fi" id="loginUser" required autocomplete="username"></div>
-        <div class="fg"><label>Senha</label><input class="fi" type="password" id="loginPass" required autocomplete="current-password"></div>
-        <div id="lgpd_box" style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:16px;font-size:12px;color:#374151">
-          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;line-height:1.5">
-            <input type="checkbox" id="lgpd_check" style="margin-top:2px;width:16px;height:16px;flex-shrink:0;accent-color:#1d4ed8">
-            <span>Li e concordo com a <strong>Política de Privacidade e Proteção de Dados (LGPD)</strong>. Estou ciente de que minhas ações neste sistema são registradas para fins de auditoria e segurança.</span>
-          </label>
-          <div id="lgpd_erro" style="display:none;color:#dc2626;font-size:11px;margin-top:6px;font-weight:600">Você precisa concordar com a Política de Privacidade para entrar.</div>
+        <label for="loginUser">Usuário</label>
+        <input class="fi" id="loginUser" required autocomplete="username">
+        <label for="loginPass">Senha</label>
+        <input class="fi" type="password" id="loginPass" required autocomplete="current-password">
+        <div id="lgpd_box">
+          <label><input type="checkbox" id="lgpd_check"><span>Li e concordo com a <strong>Política de Privacidade e Proteção de Dados (LGPD)</strong>. Estou ciente de que minhas ações neste sistema são registradas para fins de auditoria e segurança.</span></label>
+          <div id="lgpd_erro" style="display:none">Você precisa concordar com a Política de Privacidade para entrar.</div>
         </div>
-        <button type="submit" class="btn btn-p" id="loginSubmitBtn" style="width:100%;justify-content:center;padding:12px"><i class="fas fa-arrow-right" id="loginSubmitIcon"></i> <span id="loginSubmitLabel">Entrar</span></button>
-        <div style="text-align:center;margin-top:16px;padding-top:16px;border-top:1px solid #f3f4f6">
-          <span style="font-size:12px;color:#9ca3af">Não tem acesso? </span>
-          <button type="button" onclick="abrirSolicitarAcesso()" style="background:none;border:none;color:#1d4ed8;font-size:12px;font-weight:600;cursor:pointer;padding:0">Solicitar</button>
-          <span style="font-size:12px;color:#e5e7eb;margin:0 8px">·</span>
-          <button type="button" onclick="abrirEsqueciSenha()" style="background:none;border:none;color:#9ca3af;font-size:12px;cursor:pointer;padding:0">Esqueci a senha</button>
+        <button type="submit" class="btn btn-p" id="loginSubmitBtn"><i class="fas fa-arrow-right" id="loginSubmitIcon"></i><span id="loginSubmitLabel">Entrar</span></button>
+        <div class="fn-login-links">
+          <button type="button" onclick="abrirSolicitarAcesso()">Solicitar acesso</button>
+          <button type="button" onclick="abrirEsqueciSenha()">Esqueci a senha</button>
         </div>
       </form>
-    </div>
   </div>
 </div>
 
@@ -2585,60 +2617,27 @@ tbody tr:hover{background:#f3f6fa!important}
 
 <!-- LAYOUT -->
 <div class="layout" id="appLayout" style="display:none">
-  <aside class="sidebar sidebar-premium" id="sidebarPremium">
-    <div class="premium-brand">
-      <div class="brand-mark">FM</div>
-      <div>
-        <div class="brand-title">FrotaManager Pro</div>
-        <div class="brand-subtitle">Gestão operacional de frota</div>
-      </div>
-    </div>
-
-    <div class="premium-search">
-      <i class="fas fa-search"></i>
-      <input id="menuSearch" type="search" placeholder="Buscar módulo..." oninput="filtrarMenuPremium(this.value)">
-    </div>
-
-    <nav id="sidebarNav" class="premium-nav"></nav>
-
-    <div class="premium-footer">
-      <div class="premium-user">
-        <div class="user-avatar"><i class="fas fa-user"></i></div>
-        <div>
-          <strong id="premiumUserName">Usuário</strong>
-          <span id="premiumUserRole">Sessão ativa</span>
+  <header class="fn-topo no-print">
+    <button type="button" class="fn-marca" onclick="loadPage(_fmEnxutoInicial())" aria-label="FrotaManager, ir para o início">Frota<em>Manager</em></button>
+    <nav id="sidebarNav" class="fn-nav" aria-label="Páginas"></nav>
+    <div class="fn-ferramentas" id="fnFerramentas">
+      <button type="button" class="fn-ico" onclick="abrirBuscaGlobal()" title="Busca global (Ctrl+K)" aria-label="Busca global"><i class="fas fa-search"></i></button>
+      <button type="button" class="fn-ico" id="alertas-btn" onclick="abrirCentralAlertas()" title="Central de Alertas" aria-label="Central de Alertas"><i class="fas fa-bell"></i><span id="alertas-badge" style="display:none">0</span></button>
+      <details class="fn-menu fn-conta" id="fnConta">
+        <summary aria-label="Minha conta"><i class="fas fa-user-circle"></i><span id="userLabel"></span></summary>
+        <div class="fn-menu-lista">
+          <button type="button" id="btnInstalarApp" onclick="instalarApp()" style="display:none">Instalar aplicativo</button>
+          <button type="button" id="btnSyncManual" onclick="sbSyncCompleto()" style="display:none">Sincronizar agora</button>
+          <button type="button" onclick="sbAbrirConfig()">Conexão com o banco</button>
+          <button type="button" onclick="_abrirAlterarMinhaSenha()">Alterar minha senha</button>
+          <button type="button" id="btnZerarTudo" class="fn-perigo" onclick="zerarTudoConfirmar()" style="display:none">Zerar todos os dados</button>
+          <button type="button" onclick="doLogout()">Sair do sistema</button>
         </div>
-      </div>
-      <button class="premium-password" onclick="_abrirAlterarMinhaSenha()"><i class="fas fa-key"></i> Alterar minha senha</button>
+      </details>
     </div>
-  </aside>
+  </header>
   <main class="main">
-    <header class="topbar"><div class="menu-overlay" id="menuOverlay" onclick="fecharMenu()"></div>
-      <div style="display:flex;align-items:center;gap:4px"><button class="btn-hamburger" id="btnHamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></button><img src="assets/logo-fni.webp" width="28" height="28" decoding="async" alt="FNI" style="height:28px;object-fit:contain;filter:brightness(0) invert(1);opacity:.9;margin-left:4px">
-      <button id="btnInstalarApp" onclick="instalarApp()" style="display:none;align-items:center;gap:6px;background:#3A3F42;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer">
-        <i class="fas fa-download"></i> Instalar App
-      </button><h1 id="pageTitle">Dashboard</h1></div>
-      <div class="row10">
-        <button class="btn btn-sm btn-o" id="btnSyncManual" onclick="sbSyncCompleto()" title="Sincronizar com banco agora" style="display:none">
-          <i class="fas fa-sync"></i> Sync
-        </button>
-        <button class="btn btn-sm btn-d" id="btnZerarTudo" onclick="zerarTudoConfirmar()" title="Zerar todos os dados" style="display:none">
-          <i class="fas fa-trash-alt"></i> Zerar Tudo
-        </button>
-        <button onclick="abrirBuscaGlobal()" title="Busca global (Ctrl+K)"
-          style="background:transparent;border:none;cursor:pointer;padding:6px 8px;border-radius:8px;color:inherit;opacity:.75;transition:.2s;font-size:16px"
-          onmouseover="this.style.opacity=1" onmouseout="this.style.opacity='.75'">
-          <i class="fas fa-search"></i>
-        </button>
-        <button id="alertas-btn" onclick="abrirCentralAlertas()" title="Central de Alertas"
-          style="position:relative;background:transparent;border:none;cursor:pointer;padding:6px 8px;border-radius:8px;color:inherit;opacity:.75;transition:.2s;font-size:16px"
-          onmouseover="this.style.opacity=1" onmouseout="this.style.opacity='.75'">
-          <i class="fas fa-bell"></i>
-          <span id="alertas-badge" style="display:none;position:absolute;top:0;right:0;background:#ef4444;color:#fff;border-radius:10px;padding:1px 5px;font-size:9px;font-weight:700">0</span>
-        </button>
-        <button class="user-pill" id="userPill"><i class="fas fa-user-circle"></i><span id="userLabel"></span></button>
-      </div>
-    </header>
+    <header class="topbar"><h1 id="pageTitle">Painel</h1></header>
     <section class="page-body" id="pageBody"></section>
   </main>
 </div>
@@ -2647,37 +2646,13 @@ tbody tr:hover{background:#f3f6fa!important}
 <!-- ═══════════════════════════════════════════════ -->
 <!-- BARRA DE NAVEGAÇÃO INFERIOR — MOBILE           -->
 <!-- ═══════════════════════════════════════════════ -->
-<div id="mobileNavBar">
-  <div class="mob-nav-inner">
-    <button class="mob-nav-btn" id="mnav-planos" onclick="_mobNav('planos')">
-      <i class="fas fa-calendar-check"></i>
-      <span>Preventivas</span>
-    </button>
-    <button class="mob-nav-btn" id="mnav-os" onclick="_mobNav('os')">
-      <i class="fas fa-tools"></i>
-      <span>OS</span>
-      <span class="mob-badge" id="mnav-os-badge" style="display:none">0</span>
-    </button>
-    <button class="mob-nav-btn mob-center" onclick="_mobDrawerOpen()">
-      <i class="fas fa-grip-horizontal"></i>
-    </button>
-    <button class="mob-nav-btn" id="mnav-combustivel" onclick="_mobNav('combustivel')">
-      <i class="fas fa-gas-pump"></i>
-      <span>Abastec.</span>
-    </button>
-    <button class="mob-nav-btn" id="mnav-emprestimos" onclick="_mobNav('emprestimos_lista')">
-      <i class="fas fa-car-side"></i>
-      <span>Empréstimos</span>
-    </button>
-  </div>
-</div>
+<div id="mobileNavBar"></div>
 
 <!-- DRAWER MENU COMPLETO -->
 <div id="mobileMenuDrawer">
   <div id="mobileMenuDrawerBg" onclick="_mobDrawerClose()"></div>
   <div id="mobileMenuDrawerPanel">
     <div class="drawer-handle"></div>
-    <div class="drawer-title">Todos os Módulos</div>
     <div id="mobileMenuDrawerContent"></div>
   </div>
 </div>
@@ -3112,15 +3087,13 @@ function _renderEmpresaBadge(){
   const btn = document.createElement('button');
   btn.id = 'empresaBadgeBtn';
   btn.title = 'Trocar empresa';
-  btn.style.cssText = 'display:flex;align-items:center;gap:6px;background:#3A3F42;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;margin-right:4px';
+  btn.className = 'fn-empresa';
   btn.innerHTML = `<i class="fas fa-building"></i> ${(_empresaAtiva.codigo||_empresaAtiva.nome||'').slice(0,8)} <i class="fas fa-chevron-down" style="font-size:9px;opacity:.8"></i>`;
   btn.onclick = () => {
     sessionStorage.removeItem('fm_empresa_ativa');
     _mostrarSelecaoEmpresa(empresas);
   };
-  // Inserir antes do botão de sync
-  const sync = document.getElementById('btnSyncManual');
-  if(sync) sync.parentNode.insertBefore(btn, sync);
+  document.getElementById('fnFerramentas')?.prepend(btn);
 }
 
 // função RPC ainda não criada no banco (SQL não rodado)
@@ -4571,96 +4544,49 @@ const _PAGINAS_SISTEMA = ['usuarios','licencas','empresas','auditoria'];
 const _PAGINAS_IMPORT_RESTRITO = ['importacao'];
 
 
+// Mesma regra de acesso para o menu do topo, a barra do celular e a gaveta "Mais"
+function _menuPodeVer(it){
+  if(it.page === 'logout') return false;
+  if(_PAGINAS_SISTEMA.includes(it.page) && currentUser?.nivel !== 'super') return false;
+  if(it.page === 'painel') return _moduloLiberado('painel');
+  const mods = _getModulosLiberados();
+  if(mods !== null && currentUser?.nivel !== 'super' && currentUser?.nivel !== 'portaria'){
+    return Array.isArray(mods) ? mods.includes(it.page) : (it.page in mods);
+  }
+  return nivel(it.min) && _moduloLiberado(it.page);
+}
+// Páginas mais usadas ficam na faixa; o restante vai para "Mais"
+const MENU_PRINCIPAIS = { painel:'Painel', planos:'Preventivas', os:'Ordens de serviço', combustivel:'Abastecimentos', emprestimos_lista:'Empréstimos' };
+const MENU_CURTOS = { os:'OS', combustivel:'Combustível' };
+function _menuDividir(itens, maximo){
+  const naFaixa = Object.keys(MENU_PRINCIPAIS).filter(p=>itens.some(i=>i.page===p)).slice(0, maximo);
+  // quem só tem páginas fora da lista principal também precisa de um atalho direto
+  if(!naFaixa.length) itens.slice(0, maximo).forEach(i=>naFaixa.push(i.page));
+  return { faixa: naFaixa.map(p=>itens.find(i=>i.page===p)), mais: itens.filter(i=>!naFaixa.includes(i.page)) };
+}
+function _menuItens(){ return MENU.flatMap(s=>s.items).filter(_menuPodeVer); }
+function _menuIr(pg){ if(pg === 'planos') window._filtPlanoEq = null; loadPage(pg); }
+
 function buildSidebar(){
-  const moduleMeta = {
-    'Portaria':       { icon:'fa-qrcode', color:'#22c55e' },
-    'Rastreio':       { icon:'fa-satellite-dish', color:'#38bdf8' },
-    'Empréstimos':    { icon:'fa-car-side', color:'#a78bfa' },
-    'Operacional':    { icon:'fa-briefcase', color:'#f59e0b' },
-    'Manutenção':     { icon:'fa-screwdriver-wrench', color:'#ef4444' },
-    'Frota':          { icon:'fa-truck-moving', color:'#60a5fa' },
-    'Abastecimento':  { icon:'fa-gas-pump', color:'#10b981' },
-    'Almoxarifado':   { icon:'fa-boxes-stacked', color:'#f97316' },
-    'Financeiro':     { icon:'fa-file-invoice-dollar', color:'#84cc16' },
-    'Despesas':       { icon:'fa-receipt', color:'#fb7185' },
-    'Relatórios Gerenciais': { icon:'fa-chart-line', color:'#2f6db5' },
-    'Cadastros':      { icon:'fa-folder-plus', color:'#94a3b8' },
-    'Sistema':        { icon:'fa-shield-halved', color:'#64748b' },
-    'Outros':         { icon:'fa-layer-group', color:'#94a3b8' }
-  };
-
-  const canShow = (it) => {
-    if(it.page === 'logout') return false;
-    if(_PAGINAS_SISTEMA.includes(it.page) && currentUser?.nivel !== 'super') return false;
-    if(it.page === 'painel') return _moduloLiberado('painel');
-    const mods = _getModulosLiberados();
-    if(mods !== null && currentUser?.nivel !== 'super' && currentUser?.nivel !== 'portaria'){
-      return Array.isArray(mods) ? mods.includes(it.page) : (it.page in mods);
-    }
-    return nivel(it.min) && _moduloLiberado(it.page);
-  };
-
-  let html = '';
-  MENU.forEach((sec, idx) => {
-    const items = sec.items.filter(canShow);
-    if(!items.length) return;
-
-    const sectionName = sec.section || 'Outros';
-    const meta = moduleMeta[sectionName] || moduleMeta.Outros;
-    const openClass = (idx < 4 || items.some(i => i.page === (_paginaAtual || window._currentPage))) ? ' open' : '';
-
-    html += `
-      <div class="pm-module${openClass}" data-module="${sectionName.toLowerCase()}">
-        <button class="pm-module-head" type="button" onclick="this.closest('.pm-module').classList.toggle('open')">
-          <span class="pm-module-icon"><i class="fas ${meta.icon}"></i></span>
-          <span class="pm-module-title">${sectionName}</span>
-          <span class="pm-module-count">${items.length}</span>
-          <i class="fas fa-chevron-down pm-module-chevron"></i>
-        </button>
-        <div class="pm-module-body">`;
-
-    items.forEach(it => {
-      html += `<a class="nav-link" data-page="${it.page}" data-search="${(sectionName+' '+it.label).toLowerCase()}"><i class="fas ${it.icon}"></i><span>${it.label}</span></a>`;
-    });
-
-    html += `</div></div>`;
-  });
-
-  html += `<a class="nav-link pm-logout" data-page="logout"><i class="fas fa-sign-out-alt"></i><span>Sair do sistema</span></a>`;
-  document.getElementById('sidebarNav').innerHTML = html;
-
-  const nameEl = document.getElementById('premiumUserName');
-  const roleEl = document.getElementById('premiumUserRole');
-  if(nameEl) nameEl.textContent = currentUser?.nome || currentUser?.username || 'Usuário';
-  if(roleEl) roleEl.textContent = (currentUser?.nivel || 'visualizador').toUpperCase();
-
-  if(_isMobile()) _mobUpdateActiveNav(window._currentPage||'dashboard');
-
-  document.querySelectorAll('.nav-link').forEach(a => {
-    a.addEventListener('click', e => {
-      const pg = a.dataset.page;
-      if(pg === 'logout'){ doLogout(); return; }
-      e.preventDefault(); 
-      if(pg === 'planos') window._filtPlanoEq = null;
-      loadPage(pg);
-      if(window.innerWidth <= 768) fecharMenu?.();
-    });
-  });
+  const itens = _menuItens(), { faixa, mais } = _menuDividir(itens, 5);
+  const link = (it, rot)=> `<button type="button" class="nav-link" data-page="${it.page}" onclick="_menuIr('${it.page}')">${rot || it.label}</button>`;
+  document.getElementById('sidebarNav').innerHTML = faixa.map(it=>link(it, MENU_PRINCIPAIS[it.page])).join('')
+    + (mais.length ? `<details class="fn-menu fn-mais"><summary>Mais</summary><div class="fn-menu-lista">${mais.map(it=>link(it)).join('')}</div></details>` : '');
+  document.getElementById('mobileNavBar').innerHTML = _menuDividir(itens, 3).faixa.map(it=>
+      `<button type="button" class="mob-nav-btn" data-pg="${it.page}" onclick="_mobNav('${it.page}')">${MENU_CURTOS[it.page] || MENU_PRINCIPAIS[it.page] || it.label}</button>`).join('')
+    + '<button type="button" class="mob-nav-btn" data-pg="" onclick="_mobDrawerOpen()">Mais</button>';
+  _mobUpdateActiveNav(window._currentPage||'');
 }
-
-function filtrarMenuPremium(q){
-  q = (q || '').toLowerCase().trim();
-  document.querySelectorAll('.pm-module').forEach(mod => {
-    let any = false;
-    mod.querySelectorAll('.nav-link').forEach(a => {
-      const show = !q || (a.dataset.search || a.textContent.toLowerCase()).includes(q);
-      a.style.display = show ? 'flex' : 'none';
-      if(show) any = true;
-    });
-    mod.style.display = any ? 'block' : 'none';
-    if(q && any) mod.classList.add('open');
+// Fecha os menus suspensos ao clicar fora ou ao escolher uma opção
+document.addEventListener('click', function(e){
+  document.querySelectorAll('details.fn-menu[open]').forEach(d=>{
+    if(!d.contains(e.target) || e.target.closest('.fn-menu-lista')) d.open = false;
   });
-}
+});
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Escape') return;
+  document.querySelectorAll('details.fn-menu[open]').forEach(d=>{ d.open = false; d.querySelector('summary').focus(); });
+});
 
 
 // ═══════════════════════════════════════════════
@@ -5346,16 +5272,16 @@ async function delOcorrencia(i){if(!await _confirmar('Excluir esta ocorrência?'
 const PAGE_TITLES = {
   gestao_master:'🧭 Mapa Ideal / Evolução do SaaS',
   dashboard:'📊 Dashboard Gerencial', equipamentos:'🚗 Equipamentos',
-  mapa_chassi:'🔧 Mapa de Chassi', painel:'Painel da frota', planos:'Preventivas', painel_pcm:'📈 Painel PCM — Preventivas', lavagem:'🧽 Lavagem de Veículos e Máquinas',
+  mapa_chassi:'🔧 Mapa de Chassi', painel:'Painel da frota', planos:'Preventivas', painel_pcm:'📈 Painel PCM — Preventivas', lavagem:'Lavagem',
   modelos:'🗂️ Modelos de Equipamentos',
   centro_custo:'💰 Centro de Custo Operacional',
   importacao:'📥 Importar / Exportar Cadastros',
   licencas:'🔑 Gerenciar Licenças de Clientes',
   motoristas:'🪪 Cadastro de Motoristas', formulario:'🖨️ Formulário de Manutenção p/ Mecânico',
   pneus:'🔵 Controle de Pneus', documentos:'📄 Documentos & Vencimentos',
-  usuarios:'👥 Usuários & Níveis de Acesso', combustivel:'⛽ Movimentos de Combustível',
+  usuarios:'👥 Usuários & Níveis de Acesso', combustivel:'Abastecimentos',
   manutencao:'🔧 Histórico de Manutenção', agendar_manutencao:'🗓️ Agendar Manutenção', agendamentos_externos:'📅 Agendamentos Externos', operacoes:'⚙️ Controle de Operações',
-  os:'📋 Ordens de Serviço', relatorios:'📈 Relatórios Gerenciais',
+  os:'Ordens de serviço', relatorios:'📈 Relatórios Gerenciais',
   painel_os_abertas:'🖥️ Painel da Oficina — OS, Preventivas e Abastecimento',
   painel_frota:'📊 Painel da Frota — fichas do OneDrive',
   painel_tv_os:'📺 Painel TV da Oficina / Compartilhar',
@@ -6680,7 +6606,7 @@ function loadPage(pg){
   document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
   const el = document.querySelector(`[data-page="${pg}"]`);
   if(el) el.classList.add('active');
-  document.getElementById('pageTitle').textContent = PAGE_TITLES[pg] || pg;
+  document.getElementById('pageTitle').textContent = String(PAGE_TITLES[pg] || pg).replace(/^[^\p{L}\p{N}]+/u,'');
   const body = document.getElementById('pageBody');
   if(PAGE_FNS[pg]){
     try {
@@ -6786,9 +6712,13 @@ function showToast(msg, type='info'){
 }
 function openModal(title, html, size=''){
   document.getElementById('modalBox').className = `modal ${size}`;
-  document.getElementById('modalTitle').innerHTML = fmSanitize(title);
+  const ov = document.getElementById('modalOv'), tit = document.getElementById('modalTitle');
+  const antes = ov.classList.contains('open') ? tit.innerHTML : null;
+  tit.innerHTML = fmSanitize(title);
   document.getElementById('modalContent').innerHTML = html;
-  document.getElementById('modalOv').classList.add('open');
+  ov.classList.add('open');
+  // outra janela começa do topo; a mesma janela atualizada fica onde estava
+  if(tit.innerHTML !== antes){ ov.scrollTop = 0; document.getElementById('modalBox').scrollTop = 0; }
 }
 function closeModal(){
   document.getElementById('modalOv').classList.remove('open');
@@ -11021,14 +10951,13 @@ function renderPlanosFrota(){
     </tr>`;
   };
   const filtro = (k, rot)=> `<button type="button" data-f="${k}" aria-pressed="${(window._pfrFiltro||'todos')===k}" onclick="filtrarPlanosFrota('${k}')">${rot} <b>${c[k]}</b></button>`;
-  return `<div class="fn-pag">
+  return `${nivel('operador')?`<div class="pg-acoes"><button class="btn btn-o" onclick="openModalImportarFicha()">Importar ficha</button><button class="btn btn-p" onclick="openModalPlano()">Novo item</button></div>`:''}<div class="fn-pag">
     <p class="fn-sub">Uma linha por veículo, com o item mais urgente. Clique na placa para ver todos os itens.</p>
     <div class="fn-barra">
       <div class="pfr-filtros" role="group" aria-label="Filtrar por situação">
         ${filtro('todos','Todos')}${filtro('vencida','Vencida')}${filtro('proxima','Próxima')}${filtro('conferir','Conferir leitura')}${filtro('sem_registro','Sem registro')}${filtro('em_dia','Em dia')}${c.sem_plano?filtro('sem_plano','Sem plano'):''}
       </div>
       <input class="fi" type="search" aria-label="Buscar placa ou veículo" placeholder="Buscar placa ou veículo" value="${esc(window._pfrBusca||'')}" oninput="buscarPlanosFrota(this.value)">
-      ${nivel('operador')?`<button class="btn btn-o" onclick="openModalImportarFicha()">Importar ficha</button><button class="btn btn-p" onclick="openModalPlano()">Novo item</button>`:''}
     </div>
     <table class="fn-tab" id="pfrTabela"><thead><tr><th>Placa</th><th>Veículo</th><th>Item mais urgente</th><th class="n">Leitura atual</th><th class="n">Faltam</th><th class="n">Vencidos</th><th>Situação</th></tr></thead>
     <tbody>${linhas.map(linha).join('')}</tbody></table>
@@ -11038,55 +10967,32 @@ function renderPlanosFrota(){
 
 function _painelGraficoMeses(meses){
   const max = Math.max(...meses.map(m=>m.valor), 0);
-  const base = Math.pow(10, Math.floor(Math.log10(max||1)));
-  const topo = max>0 ? [1,2,2.5,5,10].map(x=>x*base).find(x=>x>=max) : 1;
-  const L = 58, W = 560, B = 196, A = 168, passo = (W-L)/meses.length;
-  const eixo = (v)=> v>=1000 ? `${(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} mil` : fmt(Math.round(v));
-  const grade = (max>0?[0,.25,.5,.75,1]:[0]).map(f=>{ const y = B-f*A;
-    return `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" class="${f?'g':'b'}"/><text x="${L-8}" y="${y+4}" text-anchor="end">${eixo(f*topo)}</text>`; }).join('');
-  const maior = meses.reduce((a,m,i)=> m.valor>meses[a].valor?i:a, 0);
-  const barras = meses.map((m,i)=>{
-    const x = L+passo*i+passo/2, alt = m.valor/topo*A, r = Math.min(4, alt), total = `R$ ${fmt(Math.round(m.valor))}`;
-    return `<g class="c"><title>${m.rot}/${m.ym.slice(0,4)}: ${total}</title><rect x="${L+passo*i}" y="10" width="${passo}" height="${B+18}" fill="transparent"/>
-      ${alt>0?`<path d="M${x-12} ${B}v${-(alt-r)}q0 ${-r} ${r} ${-r}h${24-2*r}q${r} 0 ${r} ${r}v${alt-r}z"/>`:''}
-      <text x="${x}" y="${B+20}" text-anchor="middle">${m.rot}</text>
-      <text class="v${(i===maior && max>0) || i===meses.length-1?'':' h'}" x="${x}" y="${B-alt-7}" text-anchor="middle">${fmt(Math.round(m.valor))}</text></g>`;
-  }).join('');
-  return `<svg class="fn-graf" viewBox="0 0 ${W} 226" role="img" aria-label="Combustível por mês: ${meses.map(m=>`${m.rot} R$ ${fmt(Math.round(m.valor))}`).join(', ')}">${grade}${barras}</svg>`;
+  return `<div class="fn-barras">${meses.map(m=>`<div><span>${m.rot}</span><i style="width:${max>0?(m.valor/max*72).toFixed(1):0}%"></i><b>${fmt(Math.round(m.valor))}</b></div>`).join('')}</div>`;
 }
 // Tela inicial. Cada bloco só aparece para quem tem o módulo correspondente.
 function renderPainelInicio(){
   const vePlanos = _moduloLiberado('planos'), veOS = _moduloLiberado('os'), veComb = _moduloLiberado('combustivel');
-  const hoje = today();
-  const cartao = (rot, valor, sub, acao, ruim)=> `<button type="button" class="fn-kpi" onclick="${acao}"><span>${rot}</span><b class="${ruim?'fn-ruim':''}">${valor}</b><small>${sub}</small></button>`;
-  const veic = (n)=> n===1?'veículo':'veículos';
+  const cartao = (valor, rot, acao, ruim)=> `<button type="button" class="fn-kpi" onclick="${acao}"><b class="${ruim?'fn-ruim':''}">${valor}</b><span>${rot}</span></button>`;
   let cartoes = '', blocos = '', nota = '';
   if(vePlanos){
-    const c = _pfrContar(_pfrLinhas());
-    cartoes += cartao('Preventiva vencida', c.vencida, veic(c.vencida), "abrirPreventivas('vencida')", c.vencida>0)
-      + cartao('Preventiva próxima', c.proxima, veic(c.proxima), "abrirPreventivas('proxima')")
-      + cartao('Conferir leitura', c.conferir, veic(c.conferir), "abrirPreventivas('conferir')");
+    const linhas = _pfrLinhas(), c = _pfrContar(linhas), venc = linhas.filter(l=>l.estado==='vencida').slice(0,6);
+    cartoes += cartao(c.vencida, c.vencida===1?'preventiva vencida':'preventivas vencidas', "abrirPreventivas('vencida')", c.vencida>0)
+      + cartao(c.conferir, c.conferir===1?'leitura a conferir':'leituras a conferir', "abrirPreventivas('conferir')");
+    blocos += `<section><h2>Preventivas mais atrasadas</h2>${venc.length?`<div class="fn-lista">${venc.map(l=>`<button type="button" onclick="abrirPlanoVeiculo('${esc(String(l.eq.id))}')"><span><b>${esc(l.eq.placa||'Sem placa')}</b><small>${esc(_pfrModelo(l.eq))}</small></span><b class="fn-ruim">${esc(l.faltam)}</b></button>`).join('')}</div>`:'<p class="fn-vazio">Nenhuma preventiva vencida.</p>'}</section>`;
   }
   if(veOS){
     const os = _osVisiveis();
     const abertas = os.filter(o=>!_isPreOS(o) && ['aberta','em_andamento','oficina_externa'].includes(o.status)).length;
-    const pre = os.filter(o=>o.status==='pre_os').length;
-    cartoes += cartao('OS abertas', abertas, abertas===1?'ordem':'ordens', "loadPage('os')") + cartao('Pré-OS', pre, 'aguardando', "loadPage('os')");
+    cartoes += cartao(abertas, abertas===1?'OS aberta':'OS abertas', "abrirListaOS('aberta')") + cartao(os.filter(o=>o.status==='pre_os').length, 'Pré-OS aguardando', "abrirListaOS('pre_os')");
   }
   if(veComb){
-    const k = painelCombustivel(_combDaEmpresa(), hoje);
-    const atual = k.meses[5], temMes = k.ultimaData.slice(0,7)===atual.ym;
-    cartoes += cartao('Combustível', `R$ ${fmt(Math.round(atual.valor))}`, temMes?`no mês, até ${fmtDt(k.ultimaData).slice(0,5)}`:'nenhum no mês', "loadPage('combustivel')");
+    const k = painelCombustivel(_combDaEmpresa(), today());
     const eqDe = (id)=> (db.equipamentos||[]).find(e=>String(e.id)===String(id));
-    const top = k.top.map(t=>({ ...t, eq:eqDe(t.id) })).filter(t=>t.eq && !/^(outros|administrativo)/i.test(String(t.eq.placa||'').trim())).slice(0,5);
-    blocos = `<div class="fn-duo">
-      <section><h2>Combustível por mês (R$)</h2>${_painelGraficoMeses(k.meses)}</section>
-      <section><h2>Veículos com maior gasto em combustível, ${k.meses[0].rot} a ${atual.rot} (R$)</h2>${top.length?top.map(t=>`<div class="fn-top"><div><b>${esc(t.eq.placa||'Sem placa')}</b><small>${esc(_pfrModelo(t.eq))}</small></div><div><i style="width:${Math.max(1, t.valor/top[0].valor*72).toFixed(1)}%"></i><em>${fmt(Math.round(t.valor))}</em></div></div>`).join(''):'<p class="fn-vazio">Nenhum abastecimento nos últimos 6 meses.</p>'}</section>
-    </div>`;
-    if(k.conferir.length) nota = `<p class="fn-nota"><b>Fora da soma até ser conferido:</b> ${k.conferir.map(m=>`${esc(eqDe(m.equipamento_id)?.placa||'sem placa')} em ${fmtDt(String(m.data).slice(0,10))}, R$ ${Number(m.valor).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} para ${fmt(m.litros)} litros`).join('; ')}.</p>`;
+    blocos += `<section><h2>Combustível por mês (R$)</h2>${_painelGraficoMeses(k.meses)}</section>`;
+    if(k.conferir.length) nota = `<p class="fn-nota"><b>Fora da soma até ser conferido:</b> ${k.conferir.map(m=>`${esc(eqDe(m.equipamento_id)?.placa||'sem placa')} em ${fmtDt(String(m.data).slice(0,10))}, R$ ${Number(m.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}`).join('; ')}.</p>`;
   }
-  const mes = new Date(hoje+'T12:00:00').toLocaleDateString('pt-BR',{ month:'long', year:'numeric' });
-  return `<div class="fn-pag"><p class="fn-sub">${mes.charAt(0).toUpperCase()+mes.slice(1)}</p><div class="fn-kpis">${cartoes}</div>${blocos}${nota}</div>`;
+  const novaOS = veOS && nivel('operador') && !_moduloSoLeitura('os') ? '<div class="pg-acoes"><button class="btn btn-p" onclick="openModalOS()">Nova OS</button></div>' : '';
+  return `${novaOS}<div class="fn-pag"><div class="fn-kpis">${cartoes}</div>${blocos?`<div class="fn-duo">${blocos}</div>`:''}${nota}</div>`;
 }
 
 // ═══════════════════════════════════════════════
@@ -12752,6 +12658,16 @@ function _combMovimentosFiltrados(){
   }
   return mov;
 }
+function _combOrdenar(campo){
+  const s = window._sortComb;
+  if(campo==='data'){
+    const ordem = s.campo==='data_abastecimento' && _combGetFiltros().ordem==='desc' ? 'asc' : 'desc';
+    window._sortComb = { campo:'data_abastecimento', dir:ordem };
+    return _combSetFiltro('ordem', ordem);
+  }
+  window._sortComb = { campo, dir: s.campo===campo && s.dir==='desc' ? 'asc' : 'desc' };
+  loadPage('combustivel');
+}
 function renderCombustivel(){
   // ✅ FIX: Permitir super-users sempre
   if(currentUser?.nivel !== 'super'){
@@ -12760,79 +12676,57 @@ function renderCombustivel(){
       return _msgSemAcesso();
     }
   }
-  const filtrados=_sortLista(_combMovimentosFiltrados(),'_sortComb');
-  const f=_combGetFiltros();
-  const tL=filtrados.reduce((s,x)=>s+(parseFloat(x.m.litros)||0),0);
-  const tV=filtrados.reduce((s,x)=>s+(parseFloat(x.m.valor)||0),0);
-  const incs=filtrados.filter(x=>x.m.inconsistencia&&x.m.inconsistencia!=='aprovado').length;
-  return `
-  <div class="grid-stats" style="grid-template-columns:repeat(4,1fr)">
-    <div class="stat or"><label>Total Abastecido</label><div class="val">${fmt(tL.toFixed(0))} L</div><small>no filtro atual</small></div>
-    <div class="stat"><label>Valor Total</label><div class="val">R$ ${fmt(tV.toFixed(0))}</div><small>no filtro atual</small></div>
-    <div class="stat gr"><label>Registros</label><div class="val">${filtrados.length}</div><small>de ${(db.movimentos_combustivel||[]).length} lançamentos</small></div>
-    <div class="stat" style="border-top-color:${incs>0?'var(--warning)':'var(--success)'}">
-      <label>Inconsistências</label>
-      <div class="val" style="color:${incs>0?'var(--warning)':'var(--success)'}">${incs}</div>
-      ${incs>0?'<div style="font-size:10px;margin-top:4px"><a href="#" onclick="event.preventDefault();document.getElementById(\'comb_incons_panel\').scrollIntoView({behavior:\'smooth\'})" style="color:var(--warning)">Ver pendentes ↓</a></div>':'<div style="font-size:10px;color:var(--success);margin-top:4px">Tudo OK ✅</div>'}
-    </div>
+  const f = _combGetFiltros(), s = window._sortComb, lista = _combMovimentosFiltrados();
+  const porNumero = s.campo==='litros' || s.campo==='valor';
+  if(porNumero) lista.sort((a,b)=>((Number(a.m[s.campo])||0)-(Number(b.m[s.campo])||0))*(s.dir==='asc'?1:-1));
+  const soma = (campo)=> lista.reduce((t,x)=>t+(parseFloat(x.m[campo])||0),0);
+  const eqs = new Map((db.equipamentos||[]).map(e=>[String(e.id), e]));
+  const pendentes = _combDaEmpresa().filter(m=>m.inconsistencia && m.inconsistencia!=='aprovado').length;
+  const nFiltros = [f.di, f.df].filter(Boolean).length;
+  const colunas = [['data','Data',''],['','Veículo',''],['','Combustível',''],['litros','Litros','n'],['valor','Valor','n'],['','Hodômetro','n']];
+  const th = ([campo, rot, cls])=>{
+    if(!campo) return `<th class="${cls}">${rot}</th>`;
+    const ativa = campo==='data' ? !porNumero : s.campo===campo, dir = campo==='data' ? f.ordem : s.dir;
+    return `<th class="${cls}" aria-sort="${ativa?(dir==='asc'?'ascending':'descending'):'none'}"><button type="button" onclick="_combOrdenar('${campo}')">${rot}${ativa?(dir==='asc'?' ↑':' ↓'):''}</button></th>`;
+  };
+  const linha = ({m,i})=>{
+    const eq = eqs.get(String(m.equipamento_id));
+    return `<tr onclick="viewComb(${i})"><td data-r="Data">${fmtDt(m.data)}</td>
+      <td data-r="Veículo"><button type="button" class="fn-link" aria-label="Abrir abastecimento de ${esc(eq?.placa||'veículo sem cadastro')}">${esc(eq?.placa||'Sem veículo')}</button><small>${esc(_pfrModelo(eq))}</small>${m.inconsistencia && m.inconsistencia!=='aprovado'?`<small class="fn-ruim">Inconsistência: ${esc(m.inconsistencia)}</small>`:''}</td>
+      <td data-r="Combustível">${esc(m.combustivel||'—')}</td>
+      <td data-r="Litros" class="n">${fmt(m.litros||0)} L</td>
+      <td data-r="Valor" class="n">${Number(m.valor)>0?_combReais(m.valor):'—'}</td>
+      <td data-r="Hodômetro" class="n">${Number(m.hodometro)>0?`${fmt(m.hodometro)} ${eqTipoMedida(m.equipamento_id)==='km'?'km':'h'}`:'—'}</td></tr>`;
+  };
+  return `<div class="pg-acoes">
+    <details class="fn-menu"><summary class="btn btn-o">Mais ações</summary><div class="fn-menu-lista">
+      ${nivel('operador')?'<button type="button" onclick="openModalImportAbastec()">Importar relatório</button>':''}
+      <button type="button" onclick="_relAbastSISMA()">Relatório SISMA</button>
+      ${nivel('operador')?'<button type="button" onclick="_combReVerificarTodos()">Verificar inconsistências</button>':''}
+    </div></details>
+    ${nivel('operador')?'<button class="btn btn-p" onclick="openModalComb()">Registrar</button>':''}</div>
+  <div class="fn-pag">
+  <div class="fn-kpis">
+    <div class="fn-kpi"><b>${fmt(soma('litros').toFixed(0))} L</b><span>abastecidos</span></div>
+    <div class="fn-kpi"><b>R$ ${fmt(soma('valor').toFixed(0))}</b><span>gastos</span></div>
+    <div class="fn-kpi"><b>${fmt(lista.length)}</b><span>${lista.length===1?'lançamento':'lançamentos'}</span></div>
   </div>
-  <div class="card" id="comb_incons_panel" style="margin-bottom:14px;border-top:3px solid var(--warning)">
-    <div class="mf" style="align-items:center;margin-bottom:12px">
-      <div class="card-title" style="margin:0"><i class="fas fa-exclamation-triangle" style="color:var(--warning)"></i> Inconsistências Pendentes de Aprovação</div>
-      ${nivel('operador')?`<button class="btn btn-o btn-sm" onclick="_combReVerificarTodos()" title="Re-analisa todos os registros e marca os suspeitos como pendente"><i class="fas fa-search"></i> Verificar Pendências</button>`:''}
-    </div>
-    ${renderInconsistenciasPanel()}
+  ${pendentes?`<section class="fn-grupo" id="comb_incons_panel"><h2>Inconsistências para conferir <span>${pendentes}</span></h2>${renderInconsistenciasPanel()}</section>`:''}
+  <div class="fn-linha-filtro">
+    <details class="os-filtros" ${nFiltros?'open':''}><summary>Filtrar por data${nFiltros?` (${nFiltros})`:''}</summary><div>
+      <label>De<input class="fi" type="date" value="${esc(f.di)}" onchange="_combSetFiltro('di',this.value)"></label>
+      <label>Até<input class="fi" type="date" value="${esc(f.df)}" onchange="_combSetFiltro('df',this.value)"></label>
+      <span><button type="button" class="btn btn-o btn-sm" onclick="_combFiltroHoje()">Hoje</button>
+      <button type="button" class="btn btn-o btn-sm" onclick="_combFiltro7dias()">7 dias</button>
+      <button type="button" class="btn btn-o btn-sm" onclick="_combFiltroMes()">Mês</button></span>
+    </div></details>
+    ${nFiltros||f.busca?'<button type="button" class="fn-link" onclick="_combLimparFiltros()">Limpar filtros</button>':''}
+    <input class="fi" type="search" id="comb_busca_input" aria-label="Buscar abastecimento" placeholder="Buscar veículo, NF, posto ou obra" value="${esc(f.busca)}" oninput="_combBuscaDebounce(this.value)" autocomplete="off">
   </div>
-  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-    <span style="font-size:11px;color:var(--text2);font-weight:600">Ordenar por:</span>
-    ${_sortBotoes('_sortComb',[['data_abastecimento','Data'],['litros','Litros'],['valor','Valor']],'combustivel')}
-  </div>
-  <div class="flex-b">
-    <h3 style="margin:0">Registros de Abastecimento</h3>
-    <div class="row10">
-      ${nivel('operador')?`<button class="btn btn-p" onclick="openModalComb()"><i class="fas fa-plus"></i> Registrar</button>`:''}
-      ${nivel('operador')?`<button class="btn btn-g" onclick="openModalImportAbastec()"><i class="fas fa-file-import"></i> Importar Relatório</button>`:''}
-      <button class="btn" style="background:#1F3864;color:#fff" onclick="_relAbastSISMA()"><i class="fas fa-file-alt"></i> Relatório SISMA</button>
-    </div>
-  </div>
-  <div class="card" style="margin-top:10px;margin-bottom:10px;border-left:4px solid var(--primary)">
-    <div class="card-title" style="font-size:14px;margin-bottom:10px"><i class="fas fa-filter"></i> Filtros de Movimentos</div>
-    <div style="display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:10px;align-items:end">
-      <div class="fg"><label>Data inicial</label><input class="fs" type="date" value="${f.di}" onchange="_combSetFiltro('di',this.value)"></div>
-      <div class="fg"><label>Data final</label><input class="fs" type="date" value="${f.df}" onchange="_combSetFiltro('df',this.value)"></div>
-      <div class="fg"><label>Buscar</label><input class="fs" id="comb_busca_input" placeholder="Equipamento, NF, posto, obra..." value="${(f.busca||'').replace(/"/g,'&quot;')}" oninput="_combBuscaDebounce(this.value)" autocomplete="off"></div>
-      <div class="fg"><label>Ordem de lançamento</label><select class="fs" onchange="_combSetFiltro('ordem',this.value)"><option value="desc" ${f.ordem==='desc'?'selected':''}>Mais recente primeiro</option><option value="asc" ${f.ordem==='asc'?'selected':''}>Mais antigo primeiro</option></select></div>
-      <div class="row10" style="gap:6px;flex-wrap:wrap">
-        <button class="btn btn-o btn-sm" onclick="_combFiltroHoje()">Hoje</button>
-        <button class="btn btn-o btn-sm" onclick="_combFiltro7dias()">7 dias</button>
-        <button class="btn btn-o btn-sm" onclick="_combFiltroMes()">Mês</button>
-        <button class="btn btn-sm" onclick="_combLimparFiltros()">Limpar</button>
-      </div>
-    </div>
-  </div>
-  <div class="card"><div class="tbl-wrap"><table>
-    <thead><tr><th>Lançamento</th>
-      <th style="cursor:pointer;user-select:none" onclick="_sortToggle('_sortComb','data_abastecimento');loadPage('combustivel')">Data ${_sortIcon('_sortComb','data_abastecimento')}</th><th>Hora</th><th>Equipamento</th><th>Combustível</th><th>Litros</th><th>Hodômetro</th><th>Valor Total</th><th>R$/L</th><th>UF</th><th>Município</th><th>Obra/Local</th><th>Posto</th><th>Operador</th><th>NF</th><th>Ações</th></tr></thead>
-    <tbody>
-    ${filtrados.length===0?`<tr><td colspan="16"><div class="empty"><i class="fas fa-gas-pump"></i><p>Nenhum abastecimento no filtro selecionado</p></div></td></tr>`:
-    filtrados.map(({m,i},pos)=>{
-      return `<tr><td><span class="badge bp">#${f.ordem==='asc'?pos+1:filtrados.length-pos}</span></td><td>${fmtDt(m.data)}</td><td>${m.hora||'—'}</td><td>${eqDesc(m.equipamento_id)}</td>
-        <td><span class="badge bw">${m.combustivel}</span></td>
-        <td><strong>${m.litros}L</strong>${m.inconsistencia&&m.inconsistencia!=='aprovado'?'<br><span class="badge badge-err" style="font-size:9px">⚠️ '+m.inconsistencia+'</span>':m.inconsistencia==='aprovado'?'<br><span class="badge badge-ok" style="font-size:9px">✅ ok</span>':''}</td>
-        <td>${fmt(m.hodometro)} ${m.tipo_medida||''} ${eqTipoMedida(m.equipamento_id)==='km'?'<span class="badge bp" style="font-size:9px">km/L</span>':'<span class="badge bt" style="font-size:9px">L/h</span>'}</td>
-        <td>R$ ${Number(m.valor||0).toFixed(2)}</td>
-        <td style="font-size:12px;color:var(--text2)">${(m.litros>0&&m.valor>0)?'R$ '+(m.valor/m.litros).toFixed(3):'—'}</td>
-        <td>${m.uf||'—'}</td><td>${m.municipio||'—'}</td><td>${m.obra||'—'}</td><td>${m.posto||'-'}</td><td>${m.operador||'-'}</td><td>${m.nf||'-'}</td>
-        <td><div class="row10" style="gap:4px">
-          <button class="ic-btn" title="Visualizar" onclick="viewComb(${i})"><i class="fas fa-eye"></i></button>
-          ${nivel('operador')?`<button class="ic-btn gr" title="Editar" onclick="editComb(${i})"><i class="fas fa-edit"></i></button>`:''}
-          ${nivel('admin')?`<button class="ic-btn rd" title="Excluir" onclick="delComb(${i})"><i class="fas fa-trash"></i></button>`:''}
-        </div></td>
-      </tr>`;
-    }).join('')}
-    </tbody>
-  </table></div></div>`;
+  ${lista.length?`<table class="fn-tab comb-tab"><thead><tr>${colunas.map(th).join('')}</tr></thead><tbody>${lista.map(linha).join('')}</tbody></table>`:'<p class="fn-vazio">Nenhum abastecimento com este filtro.</p>'}
+  </div>`;
 }
+function _combReais(v){ return 'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 
 // ── Consumo por trecho entre abastecimentos (km/L para km, L/h para horas) ──
 // Usa só lançamentos válidos (não excluídos, não pendentes/rejeitados), ordenados pelo hodômetro.
@@ -13340,17 +13234,18 @@ function viewComb(i){
     ${campo('Tipo Medida', m.tipo_medida||'—')}
   </div>
   <div style="background:var(--bg);border-radius:8px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px">
-    ${esc(campo('Posto / Fornecedor', m.posto)||"")}
-    ${esc(campo('Operador / Motorista', m.operador)||"")}
-    ${campo('NF / Cupom', m.nf)}
-    ${esc(campo('Obra / Local', m.obra)||"")}
+    ${campo('Posto / Fornecedor', esc(m.posto||''))}
+    ${campo('Operador / Motorista', esc(m.operador||''))}
+    ${campo('NF / Cupom', esc(m.nf||''))}
+    ${campo('Obra / Local', esc(m.obra||''))}
     ${campo('UF', m.uf)}
-    ${esc(campo('Município', m.municipio)||"")}
+    ${campo('Município', esc(m.municipio||''))}
   </div>
   ${m.obs?`<div class="fg"><label>Observações</label><div style="background:var(--bg);padding:10px;border-radius:6px;font-size:13px">${esc(m.obs||"")}</div></div>`:''}
   ${m.origem_importacao?'<div class="al-i alert" style="font-size:11px;margin-top:8px"><i class="fas fa-file-import"></i> Registro originado por importação de relatório externo</div>':''}
   <div class="mf">
-    ${nivel('operador')?`<button class="btn btn-g" onclick="closeModal();editComb(${i})"><i class="fas fa-edit"></i> Editar</button>`:''}
+    ${nivel('admin')?`<button class="btn btn-o fn-perigo" style="margin-right:auto" onclick="closeModal();delComb(${i})">Excluir</button>`:''}
+    ${nivel('operador')?`<button class="btn btn-p" onclick="closeModal();editComb(${i})">Editar</button>`:''}
     <button class="btn btn-o" onclick="closeModal()">Fechar</button>
   </div>`,'sm');
 }
@@ -14036,7 +13931,7 @@ function _osBadgeReincidencia(eqId){
   const cont = window._osContAnoCache || _osContagemAnoPorEquip();
   const n = cont.get(String(eqId)) || 0;
   if(n <= OS_LIMITE_ANO) return '';
-  return '<div style="margin-top:3px"><span class="badge" style="font-size:9px;background:#c62828;color:#fff" title="Mais de '+OS_LIMITE_ANO+' OS em '+new Date().getFullYear()+' — verificar causa raiz"><i class="fas fa-exclamation-triangle"></i> '+n+' OS em '+new Date().getFullYear()+'</span></div>';
+  return `<span class="os-selo" title="Mais de ${OS_LIMITE_ANO} OS em ${new Date().getFullYear()}, verificar causa raiz">${n} OS no ano</span>`;
 }
 function _osVisiveis(){
   let os = _osDaEmpresa().filter(o=>!_isOSExcluida(o));
@@ -14162,46 +14057,34 @@ async function _onOSEquipamentoChange(sel){
   return true;
 }
 
+const OS_STATUS_ROTULO = { pre_os:'Pré-OS', aberta:'Aberta', em_andamento:'Em andamento', oficina_externa:'Oficina externa', concluida:'Concluída', cancelada:'Cancelada' };
+function _osStatusCanon(os){ return String(os.status||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,'_'); }
 function _renderOSLinha(os){
-  const i=db.ordens_servico.findIndex(x=>x.id===os.id);
-  const sb={aberta:'bi',em_andamento:'bw',concluida:'bs',cancelada:'bd'};
-  const statusCanon=(os.status||'').toLowerCase().replace(/\s+/g,'_').replace(/[áéíóú]/g,function(m){return {á:'a',é:'e',í:'i',ó:'o',ú:'u'}[m]||m;});
-  const autoTag=os.origem==='automatica'?'<span class="badge bt" style="font-size:9px">🤖 AUTO</span> ':'';
-  const nomeAuto=os.origem==='automatica'?'<span style="color:var(--teal)">Auto</span>':(os.os_origem_id?'<span style="color:var(--danger)">⚠️ Pend.</span>':'Manual');
-  const prevRow=os.data_previsao?('<div style="font-size:10px;color:var(--text2)">Prev: '+fmtDt(os.data_previsao)+'</div>'):'';
-  const itensInfo=(os.itens||[]).length>0?((os.itens||[]).length+' item(s) · '):'';
-  const isPre=_isPreOS(os);
-  // OS encerrada: só Admin edita (mesma regra de editarItensOS).
-  const osEncerrada=statusCanon==='concluida'||statusCanon==='cancelada';
-  const btnEditar=nivel('operador')&&(!osEncerrada||nivel('admin'))
-    ?'<button type="button" class="ic-btn" onclick="editarItensOS('+i+')" title="Editar OS"><i class="fas fa-edit"></i></button>':'';
-  const btnAprovar=nivel('operador')&&isPre&&statusCanon!=='cancelada'&&statusCanon!=='concluida'
-    ?'<button type="button" class="ic-btn gr" onclick="aprovarPreOS('+i+')" title="Aprovar Pré-OS e converter em OS"><i class="fas fa-check-circle"></i></button>':'';
-  const btnStatus=nivel('operador')&&!isPre
-    ?'<button type="button" class="ic-btn gr" onclick="editStatusOS('+i+')" title="Alterar status"><i class="fas fa-clipboard-check"></i></button>':'';
-  const btnReabrir=nivel('operador')&&(statusCanon==='concluida'||statusCanon==='cancelada')
-    ?'<button type="button" class="ic-btn" style="color:var(--info)" onclick="reabrirOS('+i+')" title="Reabrir OS"><i class="fas fa-redo"></i></button>':'';
-  const btnRetorno=nivel('operador')&&statusCanon==='concluida'&&!isPre
-    ?'<button type="button" class="ic-btn" style="color:#e65100" onclick="abrirRetornoOS('+i+')" title="Veículo retornou por este serviço — gerar OS de retorno vinculada"><i class="fas fa-undo"></i></button>':'';
-  const btnDel=podeExcluirRegistros()
-    ?'<button type="button" class="ic-btn rd" onclick="_confirmarExcluir(\'Excluir OS #'+os.numero+'?\',function(){delOS('+i+')})" title="Excluir OS"><i class="fas fa-trash"></i></button>':'';
-  return '<tr style="cursor:pointer" onclick="verOS('+i+')">'
-    +'<td style="padding:8px 10px"><div style="font-weight:800">#'+os.numero+'</div>'
-    +'<div style="font-size:10px;color:var(--text2);margin-top:2px">'+autoTag+nomeAuto+(os.solicitante?'· '+os.solicitante:'')+'</div></td>'
-    +'<td style="padding:8px 10px"><span class="badge bp" style="font-size:9px">'+os.tipo+'</span></td>'
-    +'<td style="padding:8px 10px"><div style="font-weight:600;font-size:12px">'+eqDesc(os.equipamento_id)+'</div>'+_osBadgeReincidencia(os.equipamento_id)+_osBadgeRetorno(os)+'</td>'
-    +'<td style="padding:8px 10px;font-size:12px;white-space:nowrap"><div>'+fmtDt(os.data_abertura)+'</div>'+prevRow+'</td>'
-    +'<td style="padding:8px 10px;font-size:12px">'
-    +'<div style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(os.descricao||'—')+'</div>'
-    +'<div style="font-size:10px;color:var(--text2);margin-top:2px">'+itensInfo+'R$ '+Number(os.custo||0).toFixed(2)+'</div></td>'
-    +'<td style="padding:8px 10px"><span class="badge '+(sb[os.status]||'bi')+'">'+(os.status||'').replace('_',' ')+'</span>'+(os.status==='cancelada'&&os.motivo_cancelamento?'<div style="font-size:10px;color:var(--danger);margin-top:2px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(os.motivo_cancelamento||'')+'"><i class="fas fa-ban"></i> '+esc((os.motivo_cancelamento||'').slice(0,40))+'</div>':'')+'</td>'
-    +'<td style="padding:8px 6px;white-space:nowrap;text-align:center" onclick="event.stopPropagation()">'
-    +'<div style="display:inline-flex;gap:3px;align-items:center">'
-    +'<button type="button" class="ic-btn" onclick="verOS('+i+')" title="Ver detalhes"><i class="fas fa-eye"></i></button>'
-    +'<button type="button" class="ic-btn" onclick="imprimirOS('+i+')" title="Imprimir OS"><i class="fas fa-print"></i></button>'
-    +((os.tipo_manutencao==='preventiva_troca_oleo')?'<button type="button" class="ic-btn" style="color:#e65100" onclick="abrirOrdemTrocaOleo('+i+')" title="Ordem de Troca de Óleo e Filtro (preencher / imprimir)"><i class="fas fa-oil-can"></i></button>':'')
-    +btnEditar+btnAprovar+btnStatus+btnReabrir+btnRetorno+btnDel
-    +'</div></td></tr>';
+  const i = db.ordens_servico.findIndex(x=>x.id===os.id), st = _osStatusCanon(os);
+  const eq = (db.equipamentos||[]).find(e=>String(e.id)===String(os.equipamento_id));
+  return `<tr onclick="verOS(${i})" title="${esc(String(os.descricao||'').slice(0,160))}">
+    <td data-r="OS"><button type="button" class="fn-link" aria-label="Abrir OS ${esc(os.numero)}">${esc(os.numero)}</button></td>
+    <td data-r="Veículo"><b>${esc(eq?.placa||'Sem veículo')}</b><small>${esc(_pfrModelo(eq))}</small>${_osBadgeReincidencia(os.equipamento_id)}${_osBadgeRetorno(os)}</td>
+    <td data-r="Tipo">${esc(os.tipo||'—')}</td>
+    <td data-r="Abertura">${fmtDt(os.data_abertura)}</td>
+    <td data-r="Situação"><span class="os-sit ${esc(st)}">${esc(OS_STATUS_ROTULO[st]||os.status||'—')}</span></td></tr>`;
+}
+// Ações da OS: ficam na janela que abre ao clicar na linha, com as mesmas permissões de antes.
+function _osAcoes(i){
+  const os = db.ordens_servico[i], st = _osStatusCanon(os), isPre = _isPreOS(os);
+  const encerrada = st==='concluida' || st==='cancelada', opera = nivel('operador') && !_moduloSoLeitura('os');
+  const b = (rot, acao, cls)=> `<button type="button" class="btn ${cls||'btn-o'}" onclick="${acao}">${rot}</button>`;
+  return [
+    podeExcluirRegistros() && !_moduloSoLeitura('os') ? b('Excluir', `delOS(${i})`, 'btn-o fn-perigo') : '',
+    b('Imprimir', `imprimirOS(${i})`),
+    os.tipo_manutencao==='preventiva_troca_oleo' ? b('Ordem de troca de óleo', `abrirOrdemTrocaOleo(${i})`) : '',
+    opera && encerrada ? b('Reabrir', `reabrirOS(${i})`) : '',
+    opera && st==='concluida' && !isPre ? b('Gerar retorno', `abrirRetornoOS(${i})`) : '',
+    opera && !isPre ? b('Alterar situação', `editStatusOS(${i})`) : '',
+    // OS encerrada: só Admin edita (mesma regra de editarItensOS)
+    opera && (!encerrada || nivel('admin')) ? b('Editar', `editarItensOS(${i})`, isPre && !encerrada ? 'btn-o' : 'btn-p') : '',
+    opera && isPre && !encerrada ? b('Aprovar Pré-OS', `aprovarPreOS(${i})`, 'btn-p') : ''
+  ].join('');
 }
 // Retorno de OS — indicadores visuais na lista.
 // Mostra, na OS original, que ela gerou um retorno; e, na OS nova, de qual OS ela é retorno.
@@ -14249,291 +14132,106 @@ function _osDebounceFilter(){
   window._osFilterTimer = setTimeout(_osAplicarFiltro, 380);
 }
 function _osAplicarFiltro(){
-  var q = window._osFiltQ || '';
-  // Atualizar apenas o tbody da tabela sem recarregar tudo
-  var body = document.getElementById('os_tbody');
-  if(body){
-    var lista = _osVisiveis();
-    if(q.length>=2){
-      var ql=q.toLowerCase();
-      lista=lista.filter(function(o){
-        var eq=db.equipamentos.find(function(e){return e.id===o.equipamento_id;});
-        return (eq?.placa||'').toLowerCase().includes(ql)
-          ||(eq?.modelo||'').toLowerCase().includes(ql)
-          ||(o.descricao||'').toLowerCase().includes(ql)
-          ||String(o.numero||'').includes(ql)
-          ||(o.responsavel||'').toLowerCase().includes(ql)
-          ||(o.solicitante||'').toLowerCase().includes(ql)
-          ||(o.tipo||'').toLowerCase().includes(ql);
-      });
-    }
-    body.innerHTML = lista.length===0
-      ? '<tr><td colspan="7"><div class="empty"><i class="fas fa-search"></i><p>Nenhuma OS encontrada para "'+esc(q)+'"</p></div></td></tr>'
-      : lista.map(_renderOSLinha).join('');
-    // Restaurar foco no campo de busca preservando posição do cursor
-    var el=document.getElementById('osfiltQ');
-    if(el){var pos=el.selectionStart;el.focus();try{el.setSelectionRange(pos,pos);}catch(e){}}
-    return;
-  }
-  // Fallback: recarregar tudo preservando posição do cursor
-  var _osFocEl=document.getElementById('osfiltQ');
-  var _osCurPos=_osFocEl?_osFocEl.selectionStart:null;
-  loadPage('os');
-  requestAnimationFrame(function(){var ef=document.getElementById('osfiltQ');if(ef){ef.focus();if(_osCurPos!==null){try{ef.setSelectionRange(_osCurPos,_osCurPos);}catch(e){}}}});
+  const lista = document.getElementById('osLista');
+  if(lista) lista.innerHTML = _osListaHtml(); // só a lista: o campo de busca não perde o foco
 }
+function abrirListaOS(aba){ window._osTipoFilt = aba==='pre_os'?'pre_os':''; window._osFilt = aba==='pre_os'?'':aba; loadPage('os'); }
+// Filtro de cada aba; a contagem da aba usa a mesma regra da lista
+function _osDaAba(lista, aba){
+  if(aba==='pre_os') return lista.filter(o=>_isPreOS(o));
+  if(aba==='automatica') return lista.filter(o=>o.origem==='automatica');
+  if(aba==='cancelada') return lista.filter(o=>['cancelada','cancelado','encerrada'].includes(String(o.status||'').toLowerCase()));
+  return aba ? lista.filter(o=>o.status===aba) : lista;
+}
+function _osAbaAtual(){ return window._osFilt || (window._osTipoFilt==='pre_os' ? 'pre_os' : ''); }
+
+function _osListaHtml(){
+  let lista = _osDaAba(_sortLista(_osVisiveis(),'_sortOS').slice(), _osAbaAtual());
+  if(window._osTipoFilt==='pre_os') lista = lista.filter(o=>_isPreOS(o));
+  else if(window._osTipoFilt==='os') lista = lista.filter(o=>!_isPreOS(o));
+  // normaliza qualquer formato (date ou timestamp) para YYYY-MM-DD
+  const dia = o => String(o.data_abertura||o.criado_em||o.data||'').replace('T',' ').slice(0,10);
+  if(window._osFiltDi) lista = lista.filter(o=>dia(o) && dia(o)>=window._osFiltDi);
+  if(window._osFiltDf) lista = lista.filter(o=>dia(o) && dia(o)<=window._osFiltDf);
+  if(window._osFiltEmp) lista = lista.filter(o=>o.empresa_id==window._osFiltEmp);
+  if(window._osEqAtivo) lista = lista.filter(o=>o.equipamento_id==window._osEqAtivo);
+  const eqs = new Map((db.equipamentos||[]).map(e=>[String(e.id), e]));
+  const q = String(window._osFiltQ||'').toLowerCase().trim();
+  if(q.length>=2) lista = lista.filter(o=>{
+    const eq = eqs.get(String(o.equipamento_id));
+    return [eq?.placa, eq?.modelo, o.descricao, o.numero, o.responsavel, o.solicitante, o.tipo].some(v=>String(v||'').toLowerCase().includes(q));
+  });
+  const filtrado = window._osFiltDi||window._osFiltDf||window._osFiltEmp||window._osEqAtivo||q.length>=2;
+  const conta = filtrado ? `<p class="fn-nota os-conta"><b>${lista.length}</b> OS ${lista.length===1?'encontrada':'encontradas'} <button type="button" class="fn-link" onclick="limparFiltrosOS()">Limpar filtros</button></p>` : '';
+  if(!lista.length) return conta + '<p class="fn-vazio">Nenhuma ordem de serviço aqui.</p>';
+  const s = window._sortOS;
+  const tabela = (itens)=> `<table class="fn-tab os-tab"><thead><tr><th>OS</th><th>Veículo</th><th>Tipo</th><th aria-sort="${s?.campo==='data_abertura'?(s.dir==='asc'?'ascending':'descending'):'none'}"><button type="button" onclick="_sortToggle('_sortOS','data_abertura');loadPage('os')">Abertura ${_sortIcon('_sortOS','data_abertura')}</button></th><th>Situação</th></tr></thead><tbody>${itens.map(_renderOSLinha).join('')}</tbody></table>`;
+  const grupo = (nome, itens, html)=> itens.length ? `<section class="fn-grupo"><h2>${nome} <span>${itens.length}</span></h2>${html}</section>` : '';
+  // Sem empresa ativa e com mais de uma empresa: agrupa por empresa
+  const porEmpresa = (itens)=>{
+    if(_empresaAtiva || (db.empresas||[]).length<2) return tabela(itens);
+    const empDe = o => String(o.empresa_id || eqs.get(String(o.equipamento_id))?.empresa_id || '');
+    return [...new Set(itens.map(empDe))].sort((a,b)=>(a?0:1)-(b?0:1)).map(id=>{
+      const doGrupo = itens.filter(o=>empDe(o)===id);
+      return grupo(esc((db.empresas||[]).find(e=>String(e.id)===id)?.nome||'Sem empresa'), doGrupo, tabela(doGrupo));
+    }).join('');
+  };
+  // Aba "Abertas": Pré-OS com situação aberta aparecem separadas
+  const pre = window._osFilt==='aberta' ? lista.filter(o=>_isPreOS(o)) : [];
+  if(pre.length){
+    const os = lista.filter(o=>!_isPreOS(o));
+    return conta + grupo('Ordens de serviço abertas', os, porEmpresa(os)) + grupo('Pré-OS abertas', pre, porEmpresa(pre));
+  }
+  return conta + porEmpresa(lista);
+}
+function limparFiltrosOS(){ window._osFiltDi=''; window._osFiltDf=''; window._osFiltQ=''; window._osFiltEmp=''; window._osEqAtivo=null; loadPage('os'); }
 
 function renderOS(){
-  const osBase=_osVisiveis();
-  // ✅ FIX: Permitir super-users sempre, mesmo sem veículos
-  // (super-users têm acesso a tudo)
+  // Super-users têm acesso a tudo, mesmo sem veículos vinculados
   if(currentUser?.nivel !== 'super'){
     const permitidos = _usuarioVeiculosPermitidos();
-    if(permitidos !== null && permitidos.length === 0){
-      return _msgSemAcesso();
-    }
+    if(permitidos !== null && permitidos.length === 0) return _msgSemAcesso();
   }
-  const osOrdenado=_sortLista(osBase,'_sortOS');
-  const osAbertas=osBase.filter(o=>_isOSAbertaOperacional(o)).length;
-  const preOsAbertas=osBase.filter(o=>_isPreOS(o)&&!['concluida','concluída','cancelada','encerrada'].includes(String(o.status||'').toLowerCase())).length;
+  const osBase = _osVisiveis(), aba = _osAbaAtual();
+  // vindo de outra tela com um veículo escolhido: vale até limpar ou trocar de aba
+  if(window._osEqFilt){ window._osEqAtivo = window._osEqFilt; window._osEqFilt = null; }
   window._osContAnoCache = _osContagemAnoPorEquip();
   // Só alerta veículos que o usuário enxerga nesta tela
-  const _eqsVisiveis = new Set(osBase.map(o=>String(o.equipamento_id)));
-  const _reincidentes = [...window._osContAnoCache.entries()]
-    .filter(([id,n])=>n>OS_LIMITE_ANO && _eqsVisiveis.has(id))
-    .sort((a,b)=>b[1]-a[1]);
-  const _alertaReincidencia = _reincidentes.length ? `
-  <div class="alert os-reincidencia" style="background:#ffebee;border:1.5px solid #c62828;color:#b71c1c;margin-bottom:10px">
-    <i class="fas fa-exclamation-triangle"></i>
-    <strong>${_reincidentes.length} veículo${_reincidentes.length>1?'s':''} com mais de ${OS_LIMITE_ANO} OS em ${new Date().getFullYear()}:</strong>
-    ${_reincidentes.map(([id,n])=>{
-      const eq=(db.equipamentos||[]).find(e=>String(e.id)===id);
-      const placa=eq?.placa||id;
-      return `<a href="javascript:void(0)" style="color:#b71c1c;font-weight:700;margin-left:6px;text-decoration:underline" title="Filtrar OS deste veículo" onclick="window._osFiltQ='${esc(placa).replace(/'/g,'')}';window._osFilt='';window._osTipoFilt='';loadPage('os')">${esc(placa)} (${n})</a>`;
-    }).join('')}
-  </div>` : '';
-  return `
-  ${_alertaReincidencia}
-  <div class="grid-stats" style="grid-template-columns:repeat(5,1fr)">
-    <div class="stat"><label>Total OS</label><div class="val">${osBase.length}</div></div>
-    <div class="stat or"><label>Abertas</label><div class="val">${osBase.filter(o=>o.status==='aberta').length}</div></div>
-    <div class="stat pu"><label>Em Andamento</label><div class="val">${osBase.filter(o=>o.status==='em_andamento').length}</div></div>
-    <div class="stat gr"><label>Concluídas</label><div class="val">${osBase.filter(o=>o.status==='concluida').length}</div></div>
-    <div class="stat" style="border-color:#6a1b9a;cursor:pointer" onclick="window._osTipoFilt='pre_os';window._osFilt='';loadPage('os')"><label style="color:#6a1b9a">Pré-OS Abertas</label><div class="val" style="color:#6a1b9a">${preOsAbertas}</div><small>aguardando</small></div>
+  const visiveis = new Set(osBase.map(o=>String(o.equipamento_id)));
+  const reincidentes = [...window._osContAnoCache.entries()].filter(([id,n])=>n>OS_LIMITE_ANO && visiveis.has(id)).sort((a,b)=>b[1]-a[1]);
+  const alerta = reincidentes.length ? `<div class="os-reincidencia" role="note">
+    <strong>${reincidentes.length} veículo${reincidentes.length>1?'s':''} com mais de ${OS_LIMITE_ANO} OS em ${new Date().getFullYear()}:</strong>
+    ${reincidentes.map(([id,n])=>{
+      const placa = (db.equipamentos||[]).find(e=>String(e.id)===id)?.placa||id;
+      return `<button type="button" class="fn-link" title="Filtrar OS deste veículo" onclick="window._osFiltQ='${esc(placa).replace(/'/g,'')}';window._osFilt='';window._osTipoFilt='';loadPage('os')">${esc(placa)} (${n})</button>`;
+    }).join('')}</div>` : '';
+  const abas = [['','Todas'],['aberta','Abertas'],['em_andamento','Em andamento'],['oficina_externa','Oficina externa'],['pre_os','Pré-OS'],['concluida','Concluídas'],['cancelada','Canceladas']]
+    .map(([v,rot])=>({ v, rot, n:_osDaAba(osBase, v).length }))
+    .filter(t=>t.n || t.v===aba || !['em_andamento','oficina_externa'].includes(t.v));
+  const nFiltros = [window._osFiltDi, window._osFiltDf, window._osFiltEmp].filter(Boolean).length;
+  const acoes = nivel('operador') ? `<div class="pg-acoes">
+    <details class="fn-menu"><summary class="btn btn-o">Mais ações</summary><div class="fn-menu-lista">
+      <button type="button" onclick="openModalOS('Pre-OS')">Nova Pré-OS</button>
+      <button type="button" onclick="gerarOSPreventivas()">Gerar OS das preventivas</button>
+      <button type="button" onclick="osFormularioBranco()">OS em branco para imprimir</button>
+      <button type="button" onclick="osDownloadModelo()">Baixar modelo Excel</button>
+      ${_podeImportar()?'<button type="button" onclick="osImportarPlanilha()">Importar planilha</button>':''}
+    </div></details>
+    <button class="btn btn-p" onclick="openModalOS()">Nova OS</button></div>` : '';
+  return `${acoes}<div class="fn-pag">
+  <div class="fn-abas">
+    <div role="group" aria-label="Filtrar por situação">${abas.map(t=>`<button type="button" aria-pressed="${t.v===aba}" onclick="window._osEqAtivo=null;abrirListaOS('${t.v}')">${t.rot} ${t.n}</button>`).join('')}</div>
+    <input class="fi" type="search" id="osfiltQ" aria-label="Buscar ordem de serviço" value="${esc(window._osFiltQ||'')}" placeholder="Buscar placa, número ou serviço"
+      oninput="window._osFiltQ=this.value;_osDebounceFilter()" onkeydown="if(event.key==='Enter'){clearTimeout(window._osFilterTimer);_osAplicarFiltro();}">
   </div>
-  <div class="flex-b" style="flex-wrap:wrap;gap:8px;align-items:flex-start">
-    <div style="display:flex;flex-direction:column;gap:6px">
-      <div style="display:flex;gap:4px;flex-wrap:wrap">
-        ${[
-          {v:'',       l:'Todas',        c:'#455a64'},
-          {v:'aberta', l:'Abertas',      c:'#e65100'},
-          {v:'em_andamento', l:'Em Andamento', c:'#f57c00'},
-          {v:'concluida',    l:'Concluídas',   c:'#2e7d32'},
-          {v:'pre_os',       l:'Pré-OS',       c:'#6a1b9a'},
-          {v:'cancelada',    l:'Canceladas',   c:'#b71c1c'},
-        ].map(t=>{
-          const ativo = t.v==='pre_os'
-            ? (window._osTipoFilt==='pre_os' && !window._osFilt)
-            : t.v===''
-              ? (!window._osFilt && window._osTipoFilt!=='pre_os')
-              : window._osFilt===t.v;
-          const cnt = t.v==='' ? osBase.filter(o=>window._osTipoFilt!=='pre_os'||_isPreOS(o)).length
-            : t.v==='pre_os' ? osBase.filter(o=>_isPreOS(o)).length
-            : osBase.filter(o=>o.status===t.v).length;
-          return `<button onclick="${t.v==='pre_os'
-            ? "window._osTipoFilt='pre_os';window._osFilt='';loadPage('os')"
-            : `window._osFilt='${t.v}';window._osTipoFilt='';loadPage('os')`}"
-            style="padding:6px 14px;border-radius:20px;border:2px solid ${t.c};background:${ativo?t.c:'transparent'};color:${ativo?'#fff':t.c};font-weight:700;font-size:12px;cursor:pointer;transition:.15s;white-space:nowrap">
-            ${t.l} <span style="background:${ativo?'rgba(255,255,255,.25)':'rgba(0,0,0,.08)'};border-radius:10px;padding:1px 6px;font-size:11px">${cnt}</span>
-          </button>`;
-        }).join('')}
-      </div>
-    </div>
-    ${nivel('operador')?`<div class="row10" style="flex-wrap:wrap">
-      <button class="btn btn-te" onclick="gerarOSPreventivas()"><i class="fas fa-robot"></i> Gerar OS Preventivas</button>
-      <button class="btn btn-s" onclick="openModalOS('Pre-OS')"><i class="fas fa-file-alt"></i> Pré-OS</button>
-      <button class="btn btn-p" onclick="openModalOS()"><i class="fas fa-plus"></i> Nova OS</button>
-      <button class="btn" style="background:#6a1b9a;color:#fff" onclick="osFormularioBranco()"><i class="fas fa-file-download"></i> OS em Branco</button>
-      <button class="btn btn-g" onclick="osDownloadModelo()"><i class="fas fa-file-excel"></i> Modelo Excel</button>
-      ${_podeImportar()?`<button class="btn btn-i" onclick="osImportarPlanilha()"><i class="fas fa-file-import"></i> Importar Planilha</button>`:''}
-    </div>`:''}
-  </div>
-  <div class="card" style="padding:10px 16px;margin-bottom:8px">
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
-      <div class="fg" style="margin:0;min-width:120px">
-        <label style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase">Data abertura — de</label>
-        <input class="fi" type="date" id="osfiltDi" value="${window._osFiltDi||''}"
-          oninput="window._osFiltDi=this.value;loadPageAdiado('os')" onchange="window._osFiltDi=this.value;loadPage('os')">
-      </div>
-      <div class="fg" style="margin:0;min-width:120px">
-        <label style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase">até</label>
-        <input class="fi" type="date" id="osfiltDf" value="${window._osFiltDf||''}"
-          oninput="window._osFiltDf=this.value;loadPageAdiado('os')" onchange="window._osFiltDf=this.value;loadPage('os')">
-      </div>
-      <!-- ✅ NOVO FILTRO: EMPRESA -->
-      <div class="fg" style="margin:0;min-width:140px">
-        <label style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase">Empresa</label>
-        <select class="fs" id="osfiltEmp" onchange="window._osFiltEmp=this.value;loadPage('os')" style="font-size:13px">
-          <option value="">Todas</option>
-          ${_getEmpresasDoUsuario().map(e=>'<option value="'+e.id+'" '+(window._osFiltEmp===e.id?'selected':'')+'>'+esc(e.nome||'Sem nome')+'</option>').join('')}
-        </select>
-      </div>
-      <div class="fg" style="margin:0;flex:2;min-width:180px">
-        <label style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase">Buscar</label>
-        <div style="position:relative">
-          <i class="fas fa-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;color:#90a4ae"></i>
-          <input class="fi" style="padding-left:30px" id="osfiltQ" value="${window._osFiltQ||''}"
-            placeholder="Placa, OS#, descrição, responsável..."
-            oninput="window._osFiltQ=this.value;_osDebounceFilter()"
-            onkeydown="if(event.key==='Enter'){clearTimeout(window._osFilterTimer);_osAplicarFiltro();}">
-        </div>
-      </div>
-      ${(window._osFiltDi||window._osFiltDf||window._osFiltQ||window._osFiltEmp)?`
-        <button class="btn btn-o btn-sm" onclick="window._osFiltDi='';window._osFiltDf='';window._osFiltQ='';window._osFiltEmp='';loadPage('os')">
-          <i class="fas fa-times"></i> Limpar filtros
-        </button>`:''}    </div>
-  </div>
-  ${(window._osFiltDi||window._osFiltDf||window._osFiltQ||window._osFiltEmp)?(() => {
-    const _dOS2 = o => String(o.data_abertura||o.criado_em||o.data||'').replace('T',' ').slice(0,10);
-    let _cnt = _osVisiveis().slice();
-    if(window._osFiltDi){ const di=window._osFiltDi; _cnt=_cnt.filter(o=>{const d=_dOS2(o);return d&&d>=di;}); }
-    if(window._osFiltDf){ const df=window._osFiltDf; _cnt=_cnt.filter(o=>{const d=_dOS2(o);return d&&d<=df;}); }
-    if(window._osFiltQ&&window._osFiltQ.length>=2){ const q=window._osFiltQ.toLowerCase(); _cnt=_cnt.filter(o=>{const eq=db.equipamentos.find(e=>e.id===o.equipamento_id);return (eq?.placa||'').toLowerCase().includes(q)||(o.descricao||'').toLowerCase().includes(q)||String(o.numero||'').includes(q);}); }
-    if(window._osFiltEmp){ _cnt=_cnt.filter(o=>o.empresa_id==window._osFiltEmp); }
-    return `<div style="padding:6px 4px;font-size:12px;color:var(--text2)"><i class="fas fa-filter" style="color:var(--primary)"></i> <strong style="color:var(--primary)">${_cnt.length}</strong> OS encontrada${_cnt.length!==1?'s':''} com os filtros aplicados</div>`;
-  })():''}
-  ${(()=>{
-    const _thSort = function(campo,label){
-      return '<th style="cursor:pointer;user-select:none" onclick="_sortToggle(\'_sortOS\',\'' + campo + '\');loadPage(\'os\')">'
-        + label + ' ' + _sortIcon('_sortOS', campo) + '</th>';
-    };
-    const _cabecalho = '<thead><tr><th>OS#</th><th>Tipo</th><th>Equipamento</th>'
-      +_thSort('data_abertura','Abertura')
-      +'<th>Serviço / Desc.</th><th>Status</th><th style="text-align:center">Ações</th></tr></thead>';
-
-    let lista = osOrdenado.slice();
-    // Filtros de data e busca
-    // Filtros de data e busca — _dOS normaliza qualquer formato (date ou timestamp) para YYYY-MM-DD
-    const _dOS = o => String(o.data_abertura||o.criado_em||o.data||'').replace('T',' ').slice(0,10);
-    if(window._osFiltDi){ const di=window._osFiltDi; lista=lista.filter(o=>{ const d=_dOS(o); return d && d>=di; }); }
-    if(window._osFiltDf){ const df=window._osFiltDf; lista=lista.filter(o=>{ const d=_dOS(o); return d && d<=df; }); }
-    if(window._osFiltQ){ const q=(window._osFiltQ||'').toLowerCase().trim(); if(q.length>=2) lista=lista.filter(o=>{ const eq=db.equipamentos.find(e=>e.id===o.equipamento_id); const pl=(eq?.placa||'').toLowerCase(); const mod=(eq?.modelo||'').toLowerCase(); const desc=(o.descricao||'').toLowerCase(); const num=String(o.numero||''); const resp=(o.responsavel||'').toLowerCase(); const sol=(o.solicitante||'').toLowerCase(); const tp=(o.tipo||'').toLowerCase(); return pl.includes(q)||mod.includes(q)||desc.includes(q)||num.includes(q)||resp.includes(q)||sol.includes(q)||tp.includes(q); }); }
-    if(window._osFilt==='automatica') lista=lista.filter(o=>o.origem==='automatica');
-    else if(window._osFilt==='cancelada') lista=lista.filter(o=>['cancelada','cancelado','encerrada'].includes(String(o.status||'').toLowerCase()));
-    else if(window._osFilt) lista=lista.filter(o=>o.status===window._osFilt);
-    if(window._osTipoFilt==='pre_os') lista=lista.filter(o=>_isPreOS(o));
-    else if(window._osTipoFilt==='os') lista=lista.filter(o=>!_isPreOS(o));
-    if(window._osEqFilt){ lista=lista.filter(o=>o.equipamento_id==window._osEqFilt); window._osEqFilt=null; }
-    // ✅ Filtro de empresa
-    if(window._osFiltEmp){ lista=lista.filter(o=>o.empresa_id==window._osFiltEmp); }
-
-    // Quando filtro "Abertas" ativo: divide em sub-seções
-    if(window._osFilt==='aberta'){
-      const listaOS    = lista.filter(o=>!_isPreOS(o));
-      const listaPreOS = lista.filter(o=>_isPreOS(o));
-      const _secao = function(titulo, cor, icone, itens){
-        const linhas = itens.length===0
-          ? '<tr><td colspan="7"><div class="empty" style="padding:16px"><i class="fas '+icone+'" style="color:'+cor+'"></i><p style="font-size:12px">Nenhuma</p></div></td></tr>'
-          : itens.map(_renderOSLinha).join('');
-        return '<div style="margin-bottom:16px">'
-          +'<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:'+cor+'18;border-left:4px solid '+cor+';border-radius:0 8px 8px 0;margin-bottom:4px">'
-          +'<i class="fas '+icone+'" style="color:'+cor+'"></i>'
-          +'<span style="font-weight:800;font-size:13px;color:'+cor+'">'+titulo+'</span>'
-          +'<span style="background:'+cor+';color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700">'+itens.length+'</span>'
-          +'</div>'
-          +'<div class="card" style="margin:0"><div class="tbl-wrap"><table>'
-          +_cabecalho+'<tbody>'+linhas+'</tbody>'
-          +'</table></div></div></div>';
-      };
-      // Sem empresa ativa e múltiplas empresas: sub-agrupar por empresa dentro de cada seção
-      if(!_empresaAtiva && (db.empresas||[]).length > 1){
-        const eqIdPorEmp2 = {};
-        (db.equipamentos||[]).forEach(eq=>{ if(eq.empresa_id) eqIdPorEmp2[String(eq.id)]=String(eq.empresa_id); });
-        const _empDaOS2 = (o) => { if(o.empresa_id) return String(o.empresa_id); if(o.equipamento_id) return eqIdPorEmp2[String(o.equipamento_id)]||null; return null; };
-        const _secaoComEmp = function(titulo, cor, icone, itens){
-          if(!itens.length) return _secao(titulo, cor, icone, itens);
-          const empIds2 = [...new Set(itens.map(_empDaOS2).filter(Boolean))];
-          const secoesEmp = empIds2.map(eid=>{
-            const emp = (db.empresas||[]).find(e=>String(e.id)===eid);
-            const subItens = itens.filter(o=>_empDaOS2(o)===eid);
-            const nomeEmp = esc(emp?.nome||'Sem empresa');
-            const linhasSub = subItens.map(_renderOSLinha).join('');
-            return '<div style="margin-bottom:12px">'
-              +'<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#1a3c5e18;border-left:4px solid #1a3c5e;border-radius:0 8px 8px 0;margin-bottom:4px">'
-              +'<i class="fas fa-building" style="color:#1a3c5e;font-size:13px"></i>'
-              +'<span style="font-weight:800;font-size:12px;color:#1a3c5e">'+nomeEmp+'</span>'
-              +'<span style="background:#1a3c5e;color:#fff;border-radius:10px;padding:1px 8px;font-size:11px">'+subItens.length+'</span>'
-              +'</div>'
-              +'<div class="tbl-wrap"><table>'+_cabecalho+'<tbody>'+linhasSub+'</tbody></table></div></div>';
-          }).join('');
-          const semEmp2 = itens.filter(o=>!_empDaOS2(o));
-          const semEmpHtml = semEmp2.length ? '<div class="tbl-wrap"><table>'+_cabecalho+'<tbody>'+semEmp2.map(_renderOSLinha).join('')+'</tbody></table></div>' : '';
-          return '<div style="margin-bottom:16px">'
-            +'<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:'+cor+'18;border-left:4px solid '+cor+';border-radius:0 8px 8px 0;margin-bottom:8px">'
-            +'<i class="fas '+icone+'" style="color:'+cor+'"></i>'
-            +'<span style="font-weight:800;font-size:13px;color:'+cor+'">'+titulo+'</span>'
-            +'<span style="background:'+cor+';color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700">'+itens.length+'</span>'
-            +'</div>'
-            +'<div class="card" style="margin:0;padding:12px">'+secoesEmp+semEmpHtml+'</div></div>';
-        };
-        return _secaoComEmp('Ordens de Serviço Abertas','#e65100','fa-clipboard-list',listaOS)
-             + _secaoComEmp('Pré-OS Abertas','#6a1b9a','fa-file-alt',listaPreOS);
-      }
-      return _secao('Ordens de Serviço Abertas','#e65100','fa-clipboard-list',listaOS)
-           + _secao('Pré-OS Abertas','#6a1b9a','fa-file-alt',listaPreOS);
-    }
-
-    // Demais filtros: se não há empresa ativa e há múltiplas empresas → agrupar por empresa
-    if(!_empresaAtiva && (db.empresas||[]).length > 1){
-      const _secaoEmp = function(emp, itens){
-        const cor = '#1a3c5e';
-        const linhasEmp = itens.length===0
-          ? '<tr><td colspan="7"><div class="empty" style="padding:12px"><i class="fas fa-clipboard-list"></i><p style="font-size:12px">Nenhuma OS</p></div></td></tr>'
-          : itens.map(_renderOSLinha).join('');
-        const abertas  = itens.filter(o=>o.status==='aberta').length;
-        const andamento= itens.filter(o=>o.status==='em_andamento').length;
-        const concl    = itens.filter(o=>o.status==='concluida').length;
-        return `<div style="margin-bottom:20px">
-          <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:${cor}18;border-left:5px solid ${cor};border-radius:0 10px 10px 0;margin-bottom:6px;flex-wrap:wrap">
-            <i class="fas fa-building" style="color:${cor};font-size:16px"></i>
-            <span style="font-weight:900;font-size:14px;color:${cor}">${esc(emp?.nome||'Sem empresa')}</span>
-            ${emp?.codigo?`<span style="font-size:11px;color:#888">(${emp.codigo})</span>`:''}
-            <span style="background:${cor};color:#fff;border-radius:10px;padding:1px 10px;font-size:11px;font-weight:700">${itens.length} OS</span>
-            ${abertas?`<span style="background:#e65100;color:#fff;border-radius:10px;padding:1px 8px;font-size:11px">${abertas} abertas</span>`:''}
-            ${andamento?`<span style="background:#f57c00;color:#fff;border-radius:10px;padding:1px 8px;font-size:11px">${andamento} andamento</span>`:''}
-            ${concl?`<span style="background:#2e7d32;color:#fff;border-radius:10px;padding:1px 8px;font-size:11px">${concl} concluídas</span>`:''}
-          </div>
-          <div class="card" style="margin:0"><div class="tbl-wrap"><table>${_cabecalho}<tbody>${linhasEmp}</tbody></table></div></div>
-        </div>`;
-      };
-      // OS sem empresa_id identificável ficam numa seção "Sem empresa"
-      const eqIdPorEmpresa = {};
-      (db.equipamentos||[]).forEach(eq=>{ if(eq.empresa_id) eqIdPorEmpresa[String(eq.id)]=String(eq.empresa_id); });
-      const _empDaOS = (o) => {
-        if(o.empresa_id) return String(o.empresa_id);
-        if(o.equipamento_id) return eqIdPorEmpresa[String(o.equipamento_id)] || null;
-        return null;
-      };
-      const empresas = db.empresas||[];
-      // Empresas com OS na lista atual
-      const empIds = [...new Set(lista.map(_empDaOS).filter(Boolean))];
-      const semEmpresa = lista.filter(o=>!_empDaOS(o));
-      const secoesHtml = empIds.map(eid=>{
-        const emp = empresas.find(e=>String(e.id)===eid);
-        const itens = lista.filter(o=>_empDaOS(o)===eid);
-        return _secaoEmp(emp, itens);
-      }).join('');
-      const semEmpresaHtml = semEmpresa.length
-        ? _secaoEmp(null, semEmpresa) : '';
-      return secoesHtml + semEmpresaHtml || '<div class="card"><div class="empty"><i class="fas fa-clipboard-list"></i><p>Nenhuma OS</p></div></div>';
-    }
-
-    // Tabela única normal (empresa ativa selecionada ou apenas uma empresa)
-    const linhasUnicas = lista.length===0
-      ? '<tr><td colspan="7"><div class="empty"><i class="fas fa-clipboard-list"></i><p>Nenhuma OS</p></div></td></tr>'
-      : lista.map(_renderOSLinha).join('');
-    return '<div class="card"><div class="tbl-wrap"><table>'+_cabecalho+'<tbody id="os_tbody">'+linhasUnicas+'</tbody></table></div></div>';
-  })()}
-`}
+  ${alerta}
+  <details class="os-filtros" ${nFiltros?'open':''}><summary>Filtrar por data ou empresa${nFiltros?` (${nFiltros})`:''}</summary><div>
+    <label>De<input class="fi" type="date" id="osfiltDi" value="${window._osFiltDi||''}" oninput="window._osFiltDi=this.value;_osDebounceFilter()"></label>
+    <label>Até<input class="fi" type="date" id="osfiltDf" value="${window._osFiltDf||''}" oninput="window._osFiltDf=this.value;_osDebounceFilter()"></label>
+    <label>Empresa<select class="fs" id="osfiltEmp" onchange="window._osFiltEmp=this.value;_osAplicarFiltro()"><option value="">Todas</option>${_getEmpresasDoUsuario().map(e=>`<option value="${esc(e.id)}" ${window._osFiltEmp==e.id?'selected':''}>${esc(e.nome||'Sem nome')}</option>`).join('')}</select></label>
+  </div></details>
+  <div id="osLista">${_osListaHtml()}</div></div>`;
+}
 
 function openModalOS(tipo='OS', preenchido=null){
   const optsEq=_eqsParaOS().slice().sort((a,b)=>(a.placa||'').localeCompare(b.placa||'')).map(e=>`<option value="${e.id}" ${preenchido?.equipamento_id==e.id?'selected':''}>${esc(e.placa||"")} — ${esc(e.modelo||"")}</option>`).join('');
@@ -15394,7 +15092,7 @@ function verOS(i){
     </div>`;
   })()}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
-    ${[['Equipamento',eqDesc(os.equipamento_id)],['Tipo',os.tipo],['Abertura',fmtDt(os.data_abertura)],['Hora Início',os.hora_inicio||'—'],['Hora Fim',os.hora_fim||os.hora_fim_prevista||'—'],['Previsão',fmtDt(os.data_previsao)||'—'],['Solicitante',os.solicitante||'—'],['Custo',`R$ ${Number(os.custo||0).toFixed(2)}`],['KM Abertura',(os.km_abertura>0?fmt(os.km_abertura)+' km':os.hodometro>0&&(db.equipamentos||[]).find(e=>e.id==os.equipamento_id)?.tipo_medida==='km'?fmt(os.hodometro)+' km':'—')],['Horímetro Abertura',(os.horimetro_abertura>0?fmt(os.horimetro_abertura)+' h':os.hodometro>0&&(db.equipamentos||[]).find(e=>e.id==os.equipamento_id)?.tipo_medida!=='km'?fmt(os.hodometro)+' h':'—')],['KM Fechamento',(os.km_fechamento>0?fmt(os.km_fechamento)+' km':'—')],['Horímetro Fechamento',(os.horimetro_fechamento>0?fmt(os.horimetro_fechamento)+' h':'—')],
+    ${[['Equipamento',eqDesc(os.equipamento_id)],['Situação',esc(OS_STATUS_ROTULO[_osStatusCanon(os)]||os.status||'—')],['Tipo',os.tipo],['Abertura',fmtDt(os.data_abertura)],['Hora Início',os.hora_inicio||'—'],['Hora Fim',os.hora_fim||os.hora_fim_prevista||'—'],['Previsão',fmtDt(os.data_previsao)||'—'],['Solicitante',os.solicitante||'—'],['Custo',`R$ ${Number(os.custo||0).toFixed(2)}`],['KM Abertura',(os.km_abertura>0?fmt(os.km_abertura)+' km':os.hodometro>0&&(db.equipamentos||[]).find(e=>e.id==os.equipamento_id)?.tipo_medida==='km'?fmt(os.hodometro)+' km':'—')],['Horímetro Abertura',(os.horimetro_abertura>0?fmt(os.horimetro_abertura)+' h':os.hodometro>0&&(db.equipamentos||[]).find(e=>e.id==os.equipamento_id)?.tipo_medida!=='km'?fmt(os.hodometro)+' h':'—')],['KM Fechamento',(os.km_fechamento>0?fmt(os.km_fechamento)+' km':'—')],['Horímetro Fechamento',(os.horimetro_fechamento>0?fmt(os.horimetro_fechamento)+' h':'—')],
       ['Centro de Custo', os.centro_custo_id ? (db.centros_custo.find(c=>c.id==os.centro_custo_id)?.nome||'—') : '—'],
       ['Obra', os.obra_id ? (db.obras.find(o=>o.id==os.obra_id)?.nome||'—') : '—']
     ]
@@ -15496,9 +15194,8 @@ function verOS(i){
         ).join('')
       + '</div>';
   })()}
-  <div class="mf">
-    <button class="btn btn-o" onclick="closeModal()">Fechar</button>
-    <span class="badge ${sb[os.status]||'bi'}" style="font-size:13px;padding:7px 16px">${os.status.replace('_',' ')}</span>
+  <div class="mf os-acoes">
+    ${_osAcoes(i)}
   </div>`,'sm');
 }
 // ═══════════════════════════════════════════════
@@ -25476,15 +25173,15 @@ function _renderEmprestimosListaConteudo(){
 
   return `
   <div class="grid-stats" style="grid-template-columns:repeat(5,1fr);margin-bottom:16px">
-    <div class="stat"><label>📋 Total</label><div class="val">${total}</div></div>
-    <div class="stat" style="border-left:3px solid #f57c00"><label>🚗 Em Uso</label><div class="val" style="color:#f57c00">${emUso}</div></div>
-    <div class="stat" style="border-left:3px solid #3A3F42"><label>📋 Pendentes</label><div class="val" style="color:#3A3F42">${pendente}</div></div>
-    <div class="stat" style="border-left:3px solid #2e7d32;cursor:pointer" onclick="_empFiltrarStatus('aprovado')" title="Mostrar veículos aprovados aguardando saída"><label>🔑 Aguardando liberação</label><div class="val" style="color:#2e7d32">${aguardandoLiberacao}</div></div>
-    <div class="stat" style="border-left:3px solid #c62828"><label>⚠️ Atrasados</label><div class="val" style="color:#c62828">${atraso}</div></div>
+    <div class="stat"><label>Total</label><div class="val">${total}</div></div>
+    <div class="stat" style="border-left:3px solid #f57c00"><label>Em Uso</label><div class="val" style="color:#f57c00">${emUso}</div></div>
+    <div class="stat" style="border-left:3px solid #3A3F42"><label>Pendentes</label><div class="val" style="color:#3A3F42">${pendente}</div></div>
+    <div class="stat" style="border-left:3px solid #2e7d32;cursor:pointer" onclick="_empFiltrarStatus('aprovado')" title="Mostrar veículos aprovados aguardando saída"><label>Aguardando liberação</label><div class="val" style="color:#2e7d32">${aguardandoLiberacao}</div></div>
+    <div class="stat" style="border-left:3px solid #c62828"><label>Atrasados</label><div class="val" style="color:#c62828">${atraso}</div></div>
   </div>
 
   <div class="card" style="margin-bottom:14px">
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr auto;gap:10px;align-items:end">
+    <div class="fn-filtros">
       <div class="fg"><label>Status</label>
         <select class="fs" id="emp_fst"><option value="">Todos</option>${optsStatus}</select></div>
       <div class="fg"><label>Veículo</label>
@@ -26358,7 +26055,7 @@ function renderEmprestimosHistorico(){
   ${statsCards?`<div class="grid-stats" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:16px">${statsCards}</div>`:'<div class="al-i alert" style="margin-bottom:14px"><i class="fas fa-info-circle"></i> Nenhum empréstimo finalizado para exibir estatísticas.</div>'}
 
   <div class="card" style="margin-bottom:14px">
-    <div style="display:grid;grid-template-columns:2fr auto;gap:10px;align-items:end">
+    <div class="fn-filtros">
       <div class="fg"><label>Filtrar por Veículo</label>
         <select class="fs" id="emp_hfeq"><option value="">Todos os veículos</option>${optsEq}</select>
       </div>
@@ -35998,28 +35695,6 @@ function imprimirChecklistLista(){
 })();
 
 // ── MENU MOBILE ──
-function toggleMenu(){
-  const sb = document.querySelector('.sidebar');
-  const ov = document.getElementById('menuOverlay');
-  if(!sb) return;
-  const aberto = sb.classList.toggle('aberto');
-  if(ov) ov.classList.toggle('aberto', aberto);
-}
-function fecharMenu(){
-  const sb = document.querySelector('.sidebar');
-  const ov = document.getElementById('menuOverlay');
-  if(sb) sb.classList.remove('aberto');
-  if(ov) ov.classList.remove('aberto');
-}
-// Fechar menu ao clicar em link no mobile
-document.addEventListener('click', function(e){
-  if(e.target.closest && e.target.closest('.nav-link') && window.innerWidth <= 768){
-    setTimeout(fecharMenu, 150);
-  }
-});
-
-
-
 function exportExcel(titulo, headers, rows){
   if(typeof XLSX === 'undefined'){ showToast('Biblioteca Excel não carregada','danger'); return; }
   const wb = XLSX.utils.book_new();
@@ -36852,8 +36527,14 @@ function renderLavagem(){
     </tr>`).join('');
   const linhasEq = res.porEq.map(r=>`<tr><td><b>${esc(_lavEqNome(r.equipamento_id))}</b></td><td style="text-align:center">${r.qtd}</td><td style="text-align:right">${money(r.total)}</td><td>${r.ultima?fmtDt(r.ultima):'—'}</td></tr>`).join('');
   return `
+  <div class="pg-acoes">
+    <details class="fn-menu"><summary class="btn btn-o">Mais ações</summary><div class="fn-menu-lista">
+      <button type="button" onclick="imprimirLavagem()">Imprimir ou salvar PDF</button>
+      <button type="button" onclick="exportarLavagemExcel()">Baixar Excel</button>
+    </div></details>
+    ${canEdit?`<button class="btn btn-p" onclick="openModalLavagem()">Lançar lavagem</button>`:''}</div>
   <div class="card">
-    <div class="frow" style="align-items:end">
+    <div class="fn-filtros">
       <div class="fg"><label>De</label><input class="fi" type="date" value="${f.di}" onchange="window._lavFiltroDi=this.value;loadPage('lavagem')"></div>
       <div class="fg"><label>Até</label><input class="fi" type="date" value="${f.df}" onchange="window._lavFiltroDf=this.value;loadPage('lavagem')"></div>
       <div class="fg"><label>Equipamento</label><select class="fs" onchange="window._lavFiltroEq=this.value;loadPage('lavagem')"><option value="">Todos</option>${optsEq}</select></div>
@@ -36863,11 +36544,6 @@ function renderLavagem(){
         <button class="btn btn-o btn-sm" onclick="lavPeriodo('90d')">90 dias</button>
         <button class="btn btn-o btn-sm" onclick="lavPeriodo('ano')">Ano</button>
       </div></div>
-      <div class="row10">
-        ${canEdit?`<button class="btn btn-p" onclick="openModalLavagem()"><i class="fas fa-plus"></i> Lançar lavagem</button>`:''}
-        <button class="btn btn-i" onclick="imprimirLavagem()"><i class="fas fa-print"></i> Imprimir / PDF</button>
-        <button class="btn btn-g" onclick="exportarLavagemExcel()"><i class="fas fa-file-excel"></i> Excel</button>
-      </div>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
       <div class="stat"><label>Lavagens no período</label><div class="val">${res.qtd}</div></div>
@@ -39114,38 +38790,11 @@ function _mobNav(page){
   _mobUpdateActiveNav(page);
 }
 
-// Atualizar botão ativo na barra inferior
+// Atualizar botão ativo na barra inferior (página fora da barra acende "Mais")
 function _mobUpdateActiveNav(page){
-  if(!_isMobile()) return;
-  document.querySelectorAll('.mob-nav-btn').forEach(b => b.classList.remove('active'));
-  const map = {
-    planos: 'mnav-planos',
-    emprestimos_lista: 'mnav-emprestimos',
-    emprestimos_novo: 'mnav-emprestimos',
-    emprestimos_agenda: 'mnav-emprestimos',
-    emprestimos_historico: 'mnav-emprestimos',
-    dashboard_combustivel: 'mnav-combustivel',
-    combustivel: 'mnav-combustivel',
-    tanque: 'mnav-combustivel',
-    equipamentos: 'mnav-equipamentos',
-    operacoes: 'mnav-equipamentos',
-    disponibilidade: 'mnav-equipamentos',
-    os: 'mnav-os',
-    chamados: 'mnav-os',
-    manutencao: 'mnav-os',
-  };
-  const btnId = map[page];
-  if(btnId){
-    const btn = document.getElementById(btnId);
-    if(btn) btn.classList.add('active');
-  }
-  // Atualizar badge OS
-  const osAbertas = _osDaEmpresa().filter(o=>o.status==='aberta'||o.status==='em_andamento').length;
-  const badgeEl = document.getElementById('mnav-os-badge');
-  if(badgeEl){
-    badgeEl.style.display = osAbertas > 0 ? 'block' : 'none';
-    badgeEl.textContent = osAbertas > 9 ? '9+' : osAbertas;
-  }
+  const btns = [...document.querySelectorAll('.mob-nav-btn')];
+  const alvo = btns.find(b=>b.dataset.pg===page) || btns[btns.length-1];
+  btns.forEach(b=>b.classList.toggle('active', b===alvo));
 }
 
 // Abrir drawer de todos os módulos
@@ -39166,34 +38815,13 @@ function _mobBuildDrawer(){
   if(!container) return;
   let html = '';
   MENU.forEach(sec => {
-    const items = sec.items.filter(it => {
-      if(it.page === 'logout') return false;
-      if(_PAGINAS_SISTEMA.includes(it.page) && currentUser?.nivel !== 'super') return false;
-      if(it.page === 'painel') return _moduloLiberado('painel');
-      const mods = _getModulosLiberados();
-      if(mods !== null && currentUser?.nivel !== 'super' && currentUser?.nivel !== 'super' && currentUser?.nivel !== 'portaria'){
-        return Array.isArray(mods) ? mods.includes(it.page) : (it.page in mods);
-      }
-      return nivel(it.min) && _moduloLiberado(it.page);
-    });
+    const items = sec.items.filter(_menuPodeVer);
     if(!items.length) return;
-    if(sec.section) html += `<div class="drawer-section">${sec.section}</div>`;
-    html += '<div class="mob-drawer-grid">';
-    items.forEach(it => {
-      const isActive = window._currentPage === it.page;
-      html += `<button class="mob-drawer-item${isActive?' active':''}" onclick="_mobDrawerNav('${it.page}')">
-        <i class="fas ${it.icon}"></i>
-        <span>${it.label}</span>
-      </button>`;
-    });
-    html += '</div>';
+    html += `<div class="drawer-section">${sec.section}</div>` + items.map(it=>
+      `<button type="button" class="fn-gaveta-item${window._currentPage===it.page?' active':''}" onclick="_mobDrawerNav('${it.page}')">${it.label}</button>`).join('');
   });
-  // Logout
-  html += `<div style="padding:16px 20px 4px">
-    <button onclick="doLogout()" style="width:100%;background:#2a2a2a;border:none;color:#ef4444;padding:14px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
-      <i class="fas fa-sign-out-alt"></i> Sair
-    </button>
-  </div>`;
+  html += '<div class="drawer-section">Conta</div><button type="button" class="fn-gaveta-item" onclick="_mobDrawerClose();_abrirAlterarMinhaSenha()">Alterar minha senha</button>'
+    + '<button type="button" class="fn-gaveta-item" onclick="_mobDrawerClose();doLogout()">Sair do sistema</button>';
   container.innerHTML = html;
 }
 
@@ -40215,234 +39843,6 @@ Datas estão no formato YYYY-MM-DD.`;
   });
 })();
 </script>
-<script id="obra-3d-js">
-// ═══ OBRA 3D — cena do login (SUV moderno em estúdio) e profundidade dos cartões ═══
-(function(){
-  var reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Cartões de indicadores: inclinação leve acompanhando o mouse
-  var atual = null;
-  document.addEventListener('mousemove', function(e){
-    if(reduzir) return;
-    var k = e.target && e.target.closest ? e.target.closest('.stat, .kpi, .metric-card') : null;
-    if(atual && atual !== k){ atual.style.transform = ''; atual = null; }
-    if(!k) return;
-    atual = k;
-    var r = k.getBoundingClientRect();
-    var x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
-    k.style.transform = 'perspective(800px) translateY(-3px) rotateY(' + (x*10).toFixed(1) + 'deg) rotateX(' + (-y*10).toFixed(1) + 'deg)';
-  }, { passive:true });
-
-  function loginVisivel(){
-    var ls = document.getElementById('loginScreen');
-    return !!(ls && ls.style.display !== 'none' && ls.offsetParent !== null);
-  }
-
-  // Cartão de login: inclina em perspectiva
-  function ligarCartao(){
-    var ls = document.getElementById('loginScreen');
-    var cartao = ls && ls.querySelector('.login-card');
-    if(!ls || !cartao || cartao._obra) return;
-    cartao._obra = true;
-    var repouso = 'rotateY(-6deg) rotateX(3deg)';
-    cartao.style.transform = reduzir ? '' : repouso;
-    ls.addEventListener('mousemove', function(e){
-      if(reduzir) return;
-      var r = cartao.getBoundingClientRect();
-      var x = (e.clientX - (r.left + r.width/2)) / r.width, y = (e.clientY - (r.top + r.height/2)) / r.height;
-      x = Math.max(-1, Math.min(1, x)); y = Math.max(-1, Math.min(1, y));
-      cartao.style.transform = 'rotateY(' + (x*10).toFixed(2) + 'deg) rotateX(' + (-y*8).toFixed(2) + 'deg)';
-    });
-    ls.addEventListener('mouseleave', function(){ if(!reduzir) cartao.style.transform = repouso; });
-  }
-
-  // Cena 3D com three.js (carregado só quando o login aparece)
-  var cenaIniciada = false;
-  function carregarThree(pronto){
-    if(window.THREE) return pronto();
-    var s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-    s.onload = pronto; s.onerror = function(){ /* sem 3D: fica o fundo escuro */ };
-    document.head.appendChild(s);
-  }
-  function montarCena(){
-    var canvas = document.getElementById('loginCena');
-    if(!canvas || !window.THREE) return;
-    var T = window.THREE, renderer;
-    try { renderer = new T.WebGLRenderer({ canvas:canvas, antialias:true, alpha:true }); } catch(e){ return; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
-    renderer.shadowMap.enabled = true;
-    var scene = new T.Scene();
-    scene.fog = new T.Fog(0x0e1a2b, 14, 32);
-    var camera = new T.PerspectiveCamera(34, 1, .1, 100);
-    scene.add(new T.HemisphereLight(0xcfd8de, 0x1a1d20, .55));
-    var sol = new T.DirectionalLight(0xffffff, 1.05);
-    sol.position.set(6, 10, 6); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
-    sol.shadow.camera.left = -8; sol.shadow.camera.right = 8; sol.shadow.camera.top = 8; sol.shadow.camera.bottom = -8;
-    scene.add(sol);
-    var contra = new T.PointLight(0x2f6db5, .9, 20); contra.position.set(-5, 3, -4); scene.add(contra);
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
-
-    // reflexos: estúdio simples (céu em degradê + painéis de luz) vira mapa de ambiente
-    var ambienteRefl = null;
-    try {
-      var pm = new T.PMREMGenerator(renderer), estudio = new T.Scene();
-      var ceuG = new T.SphereGeometry(20, 32, 16), cores = [], pos = ceuG.attributes.position;
-      for(var vi=0; vi<pos.count; vi++){ var k = (pos.getY(vi)/20 + 1)/2; var c = new T.Color(0x0b0d10).lerp(new T.Color(0x6b7680), Math.pow(k, 1.6)); cores.push(c.r, c.g, c.b); }
-      ceuG.setAttribute('color', new T.Float32BufferAttribute(cores, 3));
-      estudio.add(new T.Mesh(ceuG, new T.MeshBasicMaterial({ vertexColors:true, side:T.BackSide })));
-      [[0, 12, 0, 16, 5], [12, 4, 6, 6, 3], [-12, 5, -4, 7, 3]].forEach(function(p){
-        var pl = new T.Mesh(new T.PlaneGeometry(p[3], p[4]), new T.MeshBasicMaterial({ color:0xffffff, side:T.DoubleSide }));
-        pl.position.set(p[0], p[1], p[2]); pl.lookAt(0, 0, 0); estudio.add(pl);
-      });
-      ambienteRefl = pm.fromScene(estudio, .04).texture;
-    } catch(e){ /* sem reflexo: segue só com as luzes */ }
-
-    function mat(c, o){ var p = { color:c, roughness:.55, metalness:.25 }; for(var k in (o||{})) p[k] = o[k]; return new T.MeshStandardMaterial(p); }
-    function fis(c, o){ var p = { color:c, roughness:.3, metalness:.5 }; for(var k in (o||{})) p[k] = o[k]; return new T.MeshPhysicalMaterial(p); }
-    var pintura = fis(0x2f6db5, { metalness:.45, roughness:.32, clearcoat:1, clearcoatRoughness:.04 });
-    var preto   = fis(0x0d0f12, { metalness:.4, roughness:.25, clearcoat:1, clearcoatRoughness:.1 });
-    var fosco   = mat(0x15181b, { roughness:.8, metalness:.1 });
-    var vidroM  = fis(0x0a1218, { metalness:.9, roughness:.05, clearcoat:1 });
-
-    // ═══ SUV moderno: carroceria em perfil suave + vidros + teto preto flutuante ═══
-    var carro = new T.Group();
-    // afunila a lateral conforme sobe (como a carroceria e os vidros de um carro de verdade)
-    function extrudar(forma, largura, chanfro, material, yIni, afunila){
-      var g = new T.ExtrudeGeometry(forma, { depth:largura, bevelEnabled:true, bevelThickness:chanfro, bevelSize:chanfro, bevelSegments:6, curveSegments:40 });
-      g.translate(0, 0, -largura/2);
-      if(afunila){
-        var pa = g.attributes.position;
-        // afunilamento linear: as faces continuam planas e o sombreado liso
-        for(var i=0; i<pa.count; i++){ pa.setZ(i, pa.getZ(i) * (1 - (pa.getY(i) - yIni)*afunila)); }
-        pa.needsUpdate = true;
-      }
-      var m = new T.Mesh(g, material); carro.add(m); return m;
-    }
-    var EX = 1.45, R_ARCO = .56, Y_EIXO = .48;   // posição dos eixos e caixa de roda
-    var corpo = new T.Shape();
-    corpo.moveTo(2.15, .42);
-    corpo.lineTo(EX + R_ARCO + .02, .42);
-    corpo.absarc(EX, Y_EIXO, R_ARCO, -0.1, Math.PI + 0.1, false);
-    corpo.lineTo(-EX + R_ARCO + .02, .42);
-    corpo.absarc(-EX, Y_EIXO, R_ARCO, -0.1, Math.PI + 0.1, false);
-    corpo.lineTo(-2.08, .42);
-    corpo.quadraticCurveTo(-2.32, .46, -2.33, .8);          // para-choque traseiro
-    corpo.quadraticCurveTo(-2.32, 1.12, -2.02, 1.18);        // tampa traseira com aerofólio
-    corpo.lineTo(.9, 1.1);                                   // linha de cintura subindo para trás
-    corpo.quadraticCurveTo(1.9, 1.04, 2.28, .92);           // capô
-    corpo.quadraticCurveTo(2.42, .84, 2.4, .62);            // frente
-    corpo.quadraticCurveTo(2.38, .44, 2.15, .42);
-    extrudar(corpo, 1.62, .16, pintura, .78, .22);
-
-    var vidro = new T.Shape();                               // área envidraçada (caída tipo cupê)
-    vidro.moveTo(-2.0, 1.14);
-    vidro.quadraticCurveTo(-1.6, 1.58, -1.12, 1.64);
-    vidro.lineTo(.02, 1.68);
-    vidro.quadraticCurveTo(.32, 1.66, .98, 1.1);
-    vidro.lineTo(-2.0, 1.14);
-    extrudar(vidro, 1.5, .1, vidroM, 1.05, .42);
-
-    var teto = new T.Shape();                                // teto preto "flutuante"
-    teto.moveTo(-1.22, 1.63); teto.lineTo(.04, 1.68); teto.quadraticCurveTo(.16, 1.71, .02, 1.72);
-    teto.lineTo(-1.16, 1.68); teto.quadraticCurveTo(-1.3, 1.67, -1.22, 1.63);
-    extrudar(teto, 1.12, .04, preto, 1.05, .42);
-
-    // colunas pretas e saias laterais
-    function caixa(w,h,d,m,x,y,z,ry){ var b = new T.Mesh(new T.BoxGeometry(w,h,d), m); b.position.set(x,y,z); if(ry) b.rotation.y = ry; carro.add(b); return b; }
-    [-1, 1].forEach(function(s){
-      caixa(.1, .5, .03, preto, -.5, 1.38, s*.74);                            // coluna B
-      caixa(1.7, .12, .04, fosco, 0, .5, s*1.03);                             // saia lateral
-      caixa(.22, .03, .02, mat(0x1b1e21, { metalness:.6, roughness:.3 }), .35, 1.0, s*.975);   // maçanetas embutidas
-      caixa(.22, .03, .02, mat(0x1b1e21, { metalness:.6, roughness:.3 }), -.85, 1.0, s*.975);
-      var esp = new T.Mesh(new T.BoxGeometry(.2, .12, .16), preto); esp.position.set(.82, 1.17, s*1.0); carro.add(esp);   // retrovisor
-    });
-    // assinatura de luz: faixa de LED na frente e barra traseira de ponta a ponta
-    var led = mat(0xffffff, { emissive:0xdff3ff, emissiveIntensity:2.2 });
-    var lanterna = mat(0x5a0000, { emissive:0xff1a1a, emissiveIntensity:1.6 });
-    caixa(.06, .045, 1.56, led, 2.37, .84, 0);
-    caixa(.08, .07, 1.7, lanterna, -2.36, 1.02, 0);
-    caixa(.05, .2, 1.3, fosco, 2.39, .58, 0);                                  // grade inferior
-    caixa(.05, .14, 1.4, fosco, -2.36, .55, 0);                                // difusor traseiro
-
-    // caixas de roda (forro escuro) e rodas aro 20 com 5 raios duplos
-    var rodas = [];
-    [EX, -EX].forEach(function(x){
-      var forro = new T.Mesh(new T.CylinderGeometry(R_ARCO+.01, R_ARCO+.01, 1.7, 28, 1, true, -Math.PI/2, Math.PI), fosco);
-      forro.rotation.x = Math.PI/2; forro.position.set(x, Y_EIXO, 0); forro.material.side = T.DoubleSide; carro.add(forro);
-      [-1, 1].forEach(function(s){
-        var r = new T.Group();
-        r.add(new T.Mesh(new T.TorusGeometry(.36, .12, 18, 48), mat(0x101214, { roughness:.85, metalness:0 })));      // pneu
-        var aroM = fis(0x2b3035, { metalness:.9, roughness:.22, clearcoat:.6 });
-        var aro = new T.Mesh(new T.CylinderGeometry(.34, .34, .18, 40), aroM); aro.rotation.x = Math.PI/2; r.add(aro);
-        var face = fis(0x24282c, { metalness:.7, roughness:.35 });
-        var miolo = new T.Mesh(new T.CylinderGeometry(.29, .29, .19, 40), face); miolo.rotation.x = Math.PI/2; r.add(miolo);
-        var raioM = fis(0xdfe3e7, { metalness:.55, roughness:.25, clearcoat:1 });
-        for(var i=0; i<5; i++){ for(var j=-1; j<=1; j+=2){
-          var raio = new T.Mesh(new T.BoxGeometry(.05, .3, .03), raioM);
-          var a = i*Math.PI*2/5 + j*.09;
-          raio.position.set(Math.sin(a)*.16, Math.cos(a)*.16, s*.1); raio.rotation.z = -a; r.add(raio);
-        } }
-        var cubo = new T.Mesh(new T.CylinderGeometry(.06, .06, .05, 20), raioM); cubo.rotation.x = Math.PI/2; cubo.position.z = s*.1; r.add(cubo);
-        var pinca = new T.Mesh(new T.BoxGeometry(.1, .16, .05), mat(0x2f6db5, { roughness:.4, metalness:.3 }));   // pinça de freio
-        pinca.position.set(.18, .14, s*.03); r.add(pinca);
-        r.position.set(x, Y_EIXO, s*.86); carro.add(r); rodas.push(r);
-      });
-    });
-    carro.traverse(function(o){ if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; if(ambienteRefl && o.material && !o.material.emissiveIntensity) o.material.envMap = ambienteRefl; } });
-
-    // sombra de contato suave sob o carro
-    var sc = document.createElement('canvas'); sc.width = sc.height = 128;
-    var cx = sc.getContext('2d'), gr = cx.createRadialGradient(64, 64, 4, 64, 64, 62);
-    gr.addColorStop(0, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128);
-    var sombra = new T.Mesh(new T.PlaneGeometry(6.2, 2.9), new T.MeshBasicMaterial({ map:new T.CanvasTexture(sc), transparent:true, depthWrite:false }));
-    sombra.rotation.x = -Math.PI/2; sombra.position.y = .015; carro.add(sombra);
-
-    carro.scale.setScalar(1.35);
-    scene.add(carro);
-    var caminhao = carro;   // nome usado na animação
-    var piso = new T.Mesh(new T.CylinderGeometry(6.5,6.8,.3,64), mat(0x2a2f33,{ roughness:.95, metalness:0 }));
-    piso.position.y = -.15; piso.receiveShadow = true; scene.add(piso);
-    var grid = new T.GridHelper(13, 26, 0x4a5359, 0x30363b); grid.position.y = .01; scene.add(grid);
-    var borda = new T.Mesh(new T.TorusGeometry(6.55,.04,6,96), mat(0x2f6db5,{ emissive:0x2f6db5, emissiveIntensity:.6 }));
-    borda.rotation.x = Math.PI/2; borda.position.y = .02; scene.add(borda);
-
-    var ls = document.getElementById('loginScreen'), alvoX = 0, alvoY = 0;
-    ls.addEventListener('mousemove', function(e){ var r = ls.getBoundingClientRect(); alvoX = (e.clientX-r.left)/r.width - .5; alvoY = (e.clientY-r.top)/r.height - .5; });
-    function tamanho(){ var w = canvas.clientWidth, h = canvas.clientHeight; if(!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
-    window.addEventListener('resize', tamanho);
-    var t = 0, ultimo = performance.now(), larguraAntes = 0;
-    function quadro(agora){
-      if(!loginVisivel()){ setTimeout(function(){ ultimo = performance.now(); requestAnimationFrame(quadro); }, 600); return; }
-      if(canvas.clientWidth !== larguraAntes){ larguraAntes = canvas.clientWidth; tamanho(); }
-      var dt = Math.min(.05, (agora-ultimo)/1000); ultimo = agora;
-      if(!reduzir){ t += dt; }
-      caminhao.rotation.y = -0.6 + t*.25;
-      var estreito = canvas.clientWidth < 860;
-      var base = estreito ? { x:0, y:5.5, z:15 } : { x:-2, y:8.5, z:20 };
-      camera.position.x += ((base.x + alvoX*2.5) - camera.position.x)*.05;
-      camera.position.y += ((base.y - alvoY*1.5) - camera.position.y)*.05;
-      camera.position.z = base.z;
-      camera.lookAt(estreito ? 0 : 3.4, estreito ? .4 : -2.4, 0);
-      renderer.render(scene, camera);
-      requestAnimationFrame(quadro);
-    }
-    requestAnimationFrame(quadro);
-  }
-  function iniciar(){
-    ligarCartao();
-    if(cenaIniciada || !loginVisivel()) return;
-    cenaIniciada = true;
-    carregarThree(montarCena);
-  }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
-  // o login pode aparecer depois (sessão expirada / sair)
-  setInterval(function(){ if(!cenaIniciada && loginVisivel()) iniciar(); }, 1500);
-})();
-</script>
 </body>
 </html>
-
-
-
