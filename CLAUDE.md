@@ -111,6 +111,8 @@ RAIMUNDO, FABRICIO (ajudantes); CASSIO (soldador).
   Vermelho, âmbar e verde só para situação. Mudança visual grande: mostrar prévia antes de programar.
 - Ordens de serviço: a tela abre na aba Abertas; a busca vale para a aba e avisa quantas achou nas outras.
 - Preventivas: uma linha por veículo; leitura impossível aparece como "Conferir leitura", não como vencida.
+  A leitura vem dos lançamentos com data (`leiturasPorVeiculo`, `leituraVeiculo`): abastecimento, OS, empréstimo e pneu; número fora do
+  padrão não entra na conta. OS que trocou óleo ou filtro sem registro na preventiva aparece com "Registrar troca" (`trocaSemRegistro`).
 - Editar OS (`editarItensOS` / `salvarEdicaoOS`): edita todos os campos, inclusive
   equipamento, empresa, datas de abertura/conclusão, centro de custo, obra, sistema,
   agente; OS concluída/cancelada só Admin edita. Trocas de equipamento/empresa vão para
