@@ -46,7 +46,7 @@ function cenario({ authErro = null, rpc = { data: true, error: null } } = {}) {
       async rpc(n, p) { log.push(`${n}:${p.p_tenant}:${p.p_senha_atual}:${p.p_nova_senha}`); return rpc; }
     }
   });
-  vm.runInContext(['_erroNovaSenha', '_salvarNovaSenha'].map(functionSource).join('\n'), ctx);
+  vm.runInContext(['_erroNovaSenha', '_guardarSenhaCadastro', '_salvarNovaSenha'].map(functionSource).join('\n'), ctx);
   return { ctx, el, log };
 }
 
