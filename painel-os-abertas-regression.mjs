@@ -22,11 +22,11 @@ function constante(nome) {
 }
 
 // ── registro da página ──
-assert.match(html, /\{ page:'painel_os_abertas', icon:'fa-display', label:'Painel da Oficina', min:'visualizador' \}/, 'menu');
+assert.doesNotMatch(html, /\{\s*page:'painel_os_abertas'/, 'fora do menu na versão Essencial');
 assert.match(html, /painel_os_abertas: renderPainelOSAbertas,/, 'rota');
 assert.match(html, /\["painel_os_abertas",\s+"Painel da Oficina"\]/, 'lista de permissões');
 assert.match(html, /paginas: \['os','manutencao','planos','painel_pcm','painel_os_abertas',/, 'grupo Manutenção / OS');
-assert.match(html, /ordens_servico: \['os','dashboard','painel_os_abertas'\]/, 'atualiza quando OS muda');
+assert.match(html, /ordens_servico: \['painel','os','dashboard','painel_os_abertas'\]/, 'atualiza quando OS muda');
 assert.match(extrair('_moduloLiberado'), /page==='painel_os_abertas'(?: \|\| page==='painel_frota'\))? \? 'os'/, 'quem tem OS liberado vê o painel');
 
 // ── lógica ──
@@ -88,8 +88,8 @@ assert.match(extrair('poaSairTV'), /clearInterval\(window\._poaTVTimer\)/);
 
 
 // ── preventivas e abastecimento no mesmo painel ──
-assert.match(html, /movimentos_combustivel: \['combustivel','dashboard','painel_os_abertas'\]/);
-assert.match(html, /planos_manutencao: \['planos','painel_os_abertas'\]/);
+assert.match(html, /movimentos_combustivel: \['painel','combustivel','dashboard','painel_os_abertas'\]/);
+assert.match(html, /planos_manutencao: \['painel','planos','painel_os_abertas'\]/);
 for (const fn of ['renderPainelOSAbertas', '_poaTVConteudo']) {
   const b = extrair(fn);
   assert.match(b, /_poaPreventivas\(f\)/, fn + ' usa preventivas');

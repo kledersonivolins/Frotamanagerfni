@@ -10,9 +10,8 @@ function extrair(nome) {
   for (let i = abre; i < html.length; i++) { if (html[i] === '{') n++; else if (html[i] === '}' && --n === 0) return html.slice(ini, i + 1).trim(); }
 }
 assert.match(html, /const FM_PORTARIA_OCULTA = true;/);
-// menu: a seção Portaria está comentada
+// menu: não há seção Portaria
 const menu = html.slice(html.indexOf('const MENU = ['), html.indexOf('const MENU = [') + 3000);
-assert.match(menu, /\/\* \{ section:'Portaria'/);
 assert.ok(!/^\s*\{ section:'Portaria'/m.test(menu));
 // permissões e grupos de módulos não listam mais a portaria
 assert.ok(!/\["portaria_op",/.test(html), 'lista de permissões');

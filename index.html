@@ -3059,7 +3059,7 @@ function _finalizarLogin(restaurado){
   fmRenderUserLabel(currentUser);
   _renderEmpresaBadge();
   buildSidebar();
-  if(currentUser.nivel === 'portaria') loadPage('portaria_op'); else loadPage('os');
+  if(currentUser.nivel === 'portaria') loadPage('portaria_op'); else loadPage(_fmEnxutoInicial());
   if(_sbMode === 'supabase' && !currentUser.__emergencyLocal) document.getElementById('btnSyncManual').style.display = 'flex';
   if(currentUser.nivel === 'super') document.getElementById('btnZerarTudo').style.display = 'flex';
 
@@ -4437,7 +4437,7 @@ const MENU = [
 const FM_ENXUTO_PAGINAS = ['painel','os','planos','combustivel','emprestimos_lista','emprestimos_novo',
   'emprestimos_agenda','emprestimos_historico','emprestimos_checklist','lavagem','pneus','modelos_pneus'];
 function _fmEnxutoInicial(){
-  const ordem = ['painel','os','planos','combustivel','emprestimos_lista','emprestimos_historico'];
+  const ordem = ['painel','os','planos','combustivel','emprestimos_lista','emprestimos_novo','emprestimos_agenda','emprestimos_historico','lavagem','pneus','modelos_pneus'];
   for(const p of ordem){ try{ if(!currentUser || _moduloLiberado(p)) return p; }catch(e){} }
   return 'os';
 }

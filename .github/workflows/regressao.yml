@@ -1,0 +1,30 @@
+name: Regressão do site
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  regressao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Testes de regressão
+        run: |
+          falhas=0
+          for f in *-regression.mjs; do
+            if saida=$(node "$f" 2>&1); then echo "OK $f"; else
+              falhas=$((falhas+1)); echo "::error file=$f::Teste de regressão falhou"
+              echo "$saida" | cut -c1-300 | head -40
+            fi
+          done
+          [ "$falhas" -eq 0 ]
+      - name: Sintaxe dos scripts do index.html
+        run: |
+          node -e "const h=require('fs').readFileSync('index.html','utf8');const re=/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g;let m,b=0;while((m=re.exec(h))){try{new Function(m[1])}catch(e){b++;console.log(e.message)}}console.log('erros',b);process.exit(b?1:0)"
