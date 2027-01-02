@@ -99,6 +99,7 @@ assert.deepEqual(ord, [3, 7, 4, 6, 5, 1, 2]);
 
 // ═════════════ Tela (renderPlanos) ═════════════
 const codigoTela = ['esc', '_eqTipoMedida', '_eqMedidas', '_ehFiltroTexto', 'calcPlanoStatus', '_planoSemRegistro', 'planoClasse', 'planoSituacao', 'planosOrdenados',
+  '_isOSExcluida', '_osStatusCanon', '_osJsonArr', '_leituraUnidade', 'leiturasPorVeiculo', 'leituraVeiculo', '_eqComLeitura', '_lancamentosLeitura', '_leituraDoVeiculo', 'trocaSemRegistro', '_leituraAConferir', '_pfrOsLink', '_pfrTrocaTxt', '_pfrLeituraHTML',
   'renderPlanos', 'abrirFormulario', 'setPlanoFiltro', 'togglePlanoSecao', 'togglePlanoDetalhe'].map(extrair).join('\n');
 
 function montarTela(db, win = {}) {
@@ -107,7 +108,7 @@ function montarTela(db, win = {}) {
   const api = new Function(
     'db', 'window', 'document', 'fmt', 'fmtDt', 'money', 'nivel', '_eqsDaEmpresa', 'loadPage',
     'PLANO_LIM_ATENCAO', 'PLANO_LIM_VENCENDO',
-    `${codigoTela}; return { renderPlanos, abrirFormulario, setPlanoFiltro, togglePlanoSecao, togglePlanoDetalhe };`
+    `const LEITURA_MAXIMA=2000000,LEITURA_MAXIMA_H=200000,LEITURA_MAX_DIA={km:1500,h:24},TROCA_FOLGA={km:500,h:20},LEITURA_FORA_DIAS=180,today=()=>'2026-12-31',_moduloLiberado=()=>true;${codigoTela}; return { renderPlanos, abrirFormulario, setPlanoFiltro, togglePlanoSecao, togglePlanoDetalhe };`
   )(db, win, doc, fmt, (d) => d, (v) => 'R$ ' + v, () => true,
     () => db.equipamentos, (pg) => chamadas.push(pg), PLANO_LIM_ATENCAO, PLANO_LIM_VENCENDO);
   return { ...api, chamadas, doc, win };
@@ -230,7 +231,7 @@ assert.equal(planoSituacao({ intervalo_km: 1000, ultimo_km: 100 }, { parametros:
 // faixa de leitura da tela mostra só horas para a S3
 const dbS3 = dbBase(); dbS3.equipamentos[0] = { ...EQ1, tipo_medida: 'horas', parametros: { km: 19809000, horas: 3116 } };
 out = montarTela(dbS3, { _filtPlanoEq: 1 }).renderPlanos();
-assert.ok(!out.includes('19.809.000') && out.includes('<strong>Horas:</strong> 3.116'));
+assert.ok(!out.includes('19.809.000') && out.includes('<b>Leitura atual: 3.116 h</b> (cadastro)'));
 
 // ── classe: filtro por marca mesmo com compartimento "MOTOR" (print da S3) ──
 for (const d of ['WEGA FCD2041', 'WEGA FCD2045B', 'FLEET LF3345', 'UNIFILTER UA13302P', 'DONALD P551329', 'FILTRO TELA', 'TECFIL PSL55']) {

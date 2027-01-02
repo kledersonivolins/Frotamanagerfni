@@ -2117,6 +2117,8 @@ tbody tr:hover{background:#f3f6fa!important}
 .fn-tab th{background:#1e3a5f!important;color:#fff!important;text-align:left;padding:11px 12px!important;font-size:13px!important;font-weight:700!important;text-transform:none!important;letter-spacing:0!important}
 .fn-tab td{padding:9px 12px!important;border-bottom:1px solid #e3e7eb!important;font-size:14px!important;color:#1c2430;vertical-align:middle}
 .fn-tab td small{display:block;color:#4b5663;font-size:12.5px;margin-top:2px}
+.fn-tab td small .fn-link,.pfr-leitura .fn-link{font-size:inherit;padding:0;min-height:0}
+.pfr-leitura{margin-top:12px;font-size:14px;color:#2b3947}.pfr-leitura p{margin:0 0 4px}.pfr-leitura summary{cursor:pointer;color:#1f5f99}.pfr-leitura ul{margin:6px 0 0;padding-left:20px}
 .fn-tab .n{text-align:right!important;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fn-tab tr[hidden]{display:none!important}
 .fn-link{font:inherit;font-weight:700;color:#23578f;background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
@@ -7298,10 +7300,11 @@ function gerarOSPreventivas(modoSilencioso=false){
   const hoje=today();
 
   // Agrupar planos vencidos/alerta por equipamento
-  const porEquipamento = {};
+  const porEquipamento = {}, atuais = new Map(); // leitura calculada uma vez por veículo
   db.planos_manutencao.forEach(p=>{
     if(!p.ativo) return;
-    const eq=(Array.isArray(db?.equipamentos)?db.equipamentos:[]).find(e=>e.id===p.equipamento_id);
+    if(!atuais.has(p.equipamento_id)) atuais.set(p.equipamento_id, _eqAtual((Array.isArray(db?.equipamentos)?db.equipamentos:[]).find(e=>e.id===p.equipamento_id)));
+    const eq=atuais.get(p.equipamento_id);
     if(!eq) return;
     const s=calcPlanoStatus(p,eq);
     if(!s.vencido && !s.alerta) return;
@@ -10809,31 +10812,108 @@ const LEITURA_MAXIMA = 2000000;        // km ou h: acima disso é erro de digita
 const COMB_PRECO_MAX_LITRO = 30;       // R$/litro
 const COMB_VALOR_MIN_CONFERIR = 1000;  // R$: itens pequenos e caros (aditivo, óleo) não são erro
 
-// Último abastecimento com leitura, por data (e não pela maior leitura, que pode ser a errada)
-function _ultimosAbastPorData(movs){
-  const mapa = new Map();
+// ── Leitura atual pelos lançamentos: abastecimento, OS (abertura e fechamento), empréstimo e pneu ──
+const LEITURA_MAX_DIA = { km:1500, h:24 };   // mais que isso por dia é erro de digitação
+const LEITURA_MAXIMA_H = 200000;
+// Leituras com data de cada veículo: Map(id → [{ d, v, origem, tipo, id }])
+function leiturasPorVeiculo(eqs, { movs, os, emprestimos, pneusMov }, hoje){
+  const unidade = new Map((eqs||[]).map(e=>[String(e.id), _leituraUnidade(e)])), mapa = new Map();
+  const junta = (eqId, data, valor, origem, tipo, id)=>{
+    const k = String(eqId), d = String(data||'').slice(0,10), v = Number(valor)||0, un = unidade.get(k);
+    if(!un || !/^20\d\d-\d\d-\d\d$/.test(d) || d>hoje || !(v>0)) return;
+    if(!mapa.has(k)) mapa.set(k, []);
+    mapa.get(k).push({ d, v, origem, tipo, id });
+  };
   (movs||[]).forEach(m=>{
-    if(!m || m.excluido || !(Number(m.hodometro)>0)) return;
-    const k = String(m.equipamento_id), a = mapa.get(k), d = String(m.data||'').slice(0,10);
-    if(!a || d > a.d || (d === a.d && Number(m.id) > Number(a.m.id))) mapa.set(k, { d, m });
+    if(m && !m.excluido && !['pendente','rejeitado'].includes(m.inconsistencia)) junta(m.equipamento_id, m.data, m.hodometro, 'abastecimento', 'comb', m.id);
+  });
+  (os||[]).forEach(o=>{
+    if(!o || _isOSExcluida(o) || _osStatusCanon(o)==='cancelada') return;
+    const km = unidade.get(String(o.equipamento_id))==='km';
+    junta(o.equipamento_id, o.data_abertura, Number(km?o.km_abertura:o.horimetro_abertura) || o.hodometro || (km?o.km_atual_agendamento:0), `OS ${o.numero||''}`, 'os', o.id);
+    if(o.status==='concluida') junta(o.equipamento_id, o.data_conclusao||o.data_fechamento, km?o.km_fechamento:(Number(o.horimetro_fechamento)||o.km_fechamento), `OS ${o.numero||''}`, 'os', o.id);
+  });
+  (emprestimos||[]).forEach(e=>{
+    if(!e || e.excluido || unidade.get(String(e.veiculo_id))!=='km') return;
+    junta(e.veiculo_id, e.data_saida, e.km_saida, 'empréstimo', 'emp', e.id);
+    junta(e.veiculo_id, e.data_retorno, e.km_retorno, 'empréstimo', 'emp', e.id);
+  });
+  (pneusMov||[]).forEach(p=>{
+    if(p && !p.excluido && unidade.get(String(p.equipamento_id))==='km') junta(p.equipamento_id, p.data, p.km, 'pneu', 'pneu', p.id);
   });
   return mapa;
 }
-// Motivo para conferir a leitura do veículo antes de confiar na situação das preventivas ('' = leitura boa)
-function _leituraAConferir(eq, planos, ultAbast){
+function _leituraUnidade(eq){
   const med = _eqMedidas(eq);
-  const usaKm = med.km && (Number(eq?.parametros?.km)>0 || !med.horas);
-  const un = usaKm ? 'km' : 'h';
-  const leitura = Number(usaKm ? eq?.parametros?.km : eq?.parametros?.horas) || 0;
-  const abast = Number(ultAbast?.hodometro) || 0;
-  if(abast>0 && abast < leitura/2) return `Último abastecimento marca ${fmt(abast)} ${un}`;
-  if(leitura > LEITURA_MAXIMA) return 'Leitura alta demais para ser real';
-  const ultima = Math.max(0, ...(planos||[]).map(p=>Number(usaKm ? p.ultimo_km : p.ultimo_horas)||0));
-  if(ultima > leitura) return `Última troca foi com ${fmt(ultima)} ${un}, acima da leitura atual`;
+  return med.km && (Number(eq?.parametros?.km)>0 || !med.horas) ? 'km' : 'h';
+}
+// Leitura de hoje: o fim da maior sequência coerente (não diminui e não salta mais que o possível por dia).
+// Um número digitado errado fica de fora da sequência e não trava a preventiva.
+// fora = lançamentos que não batem com a leitura; duvida = os últimos lançamentos estão todos fora
+function leituraVeiculo(eq, leituras, hoje){
+  const un = _leituraUnidade(eq), maxDia = LEITURA_MAX_DIA[un], teto = un==='km' ? LEITURA_MAXIMA : LEITURA_MAXIMA_H;
+  const cadastro = Number(un==='km' ? eq?.parametros?.km : eq?.parametros?.horas) || 0;
+  const dias = (a,b)=> Math.max(1, (Date.parse(b)-Date.parse(a))/86400000);
+  const todas = [...(leituras||[])].sort((a,b)=> a.d.localeCompare(b.d) || a.v-b.v);
+  // valor desmentido: duas ou mais leituras diferentes, lançadas depois, são menores. Vale também para as repetições dele
+  const desmentidos = new Set(todas.filter(x=> new Set(todas.filter(y=>y.d>x.d && y.v<x.v-maxDia && y.v>=x.v/2).map(y=>y.v)).size>=2).map(x=>x.v));
+  const l = todas.filter(x=> x.v<=teto && !desmentidos.has(x.v));
+  const n = l.map(()=>1), ant = l.map(()=>-1);
+  let fim = -1;
+  l.forEach((x,i)=>{
+    for(let j=0;j<i;j++) if(l[j].v<=x.v && x.v-l[j].v<=maxDia*dias(l[j].d,x.d) && n[j]+1>=n[i]){ n[i]=n[j]+1; ant[i]=j; }
+    if(fim<0 || n[i]>n[fim] || (n[i]===n[fim] && x.v>=l[fim].v)) fim = i;
+  });
+  const boas = new Set();
+  for(let i=fim;i>=0;i=ant[i]) boas.add(l[i]);
+  const u = l[fim], r = { valor:cadastro, un, d:'', origem:'cadastro', fora:[], duvida:null };
+  const ultimas = todas.slice(-3), ultimasFora = ultimas.length===3 && ultimas.every(x=>!boas.has(x));
+  // o cadastro só vale quando não há lançamento em que confiar ou quando foi atualizado à mão depois do último
+  const cadastroVale = !u || (ultimasFora && boas.size<3) || (cadastro>u.v && cadastro<=teto && cadastro-u.v<=maxDia*dias(u.d,hoje) && !todas.some(x=>x.v===cadastro && !boas.has(x)));
+  if(!cadastroVale) Object.assign(r, { valor:u.v, d:u.d, origem:u.origem });
+  r.fora = todas.filter(x=> !boas.has(x) && (x.v>r.valor || x.v<r.valor/2));
+  if(ultimasFora && ultimas.every(x=>r.fora.includes(x))) r.duvida = ultimas[ultimas.length-1];
+  return r;
+}
+// Veículo com a leitura calculada no lugar da que está no cadastro (cópia: não altera nem grava o cadastro)
+function _eqComLeitura(eq, leitura){
+  return { ...eq, parametros:{ ...(eq.parametros||{}), [leitura.un==='km'?'km':'horas']:leitura.valor } };
+}
+function _lancamentosLeitura(){
+  return { movs:db.movimentos_combustivel, os:db.ordens_servico, emprestimos:db.emprestimos_veiculos, pneusMov:db.pneus_movimentos };
+}
+function _leituraDoVeiculo(eq){
+  return leituraVeiculo(eq, leiturasPorVeiculo([eq], _lancamentosLeitura(), today()).get(String(eq.id)), today());
+}
+function _eqAtual(eq){ return eq ? _eqComLeitura(eq, _leituraDoVeiculo(eq)) : eq; }
+// Motivo para conferir a leitura do veículo antes de confiar na situação das preventivas ('' = leitura boa)
+function _leituraAConferir(leitura, planos){
+  const { valor, un, duvida } = leitura;
+  if(valor > (un==='km' ? LEITURA_MAXIMA : LEITURA_MAXIMA_H)) return 'Leitura alta demais para ser real';
+  if(duvida) return `Último lançamento (${duvida.origem}) marca ${fmt(duvida.v)} ${un}, fora do padrão`;
+  const ultima = Math.max(0, ...(planos||[]).map(p=>Number(un==='km' ? p.ultimo_km : p.ultimo_horas)||0));
+  if(ultima > valor) return `Última troca foi com ${fmt(ultima)} ${un}, acima da leitura atual`;
   return '';
 }
+// OS concluída que trocou óleo ou filtro depois da última troca registrada na preventiva do veículo
+const TROCA_FOLGA = { km:500, h:20 };
+function trocaSemRegistro(planos, os, leitura){
+  const norm = (v)=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+  const ehTroca = (v)=>{ const x = norm(v); return /TROC|SUBSTITU/.test(x) && /OLEO|FILTRO/.test(x) && !/VERIFICAR|COMPLET|REMONT|CABINE|CONDICIONADO|ADITIVO/.test(x); };
+  const km = leitura.un==='km', ultima = Math.max(0, ...planos.map(p=>Number(km ? p.ultimo_km : p.ultimo_horas)||0));
+  let achada = null;
+  (os||[]).forEach(o=>{
+    if(o.status!=='concluida' || _isOSExcluida(o)) return;
+    const v = Number(km ? o.km_fechamento||o.km_abertura : o.horimetro_fechamento||o.horimetro_abertura) || Number(o.hodometro) || 0;
+    if(v <= ultima+TROCA_FOLGA[leitura.un] || v > leitura.valor || leitura.fora.some(x=>x.tipo==='os' && x.id===o.id)) return;
+    const itens = _osJsonArr(o.itens);
+    const textos = itens.length ? itens.filter(i=>i && !['nao_executado','pendente'].includes(i.status_exec)).map(i=>i.descricao) : String(o.descricao||'').split('/');
+    if(textos.some(ehTroca) && (!achada || v>achada.v)) achada = { os:o, v };
+  });
+  return achada;
+}
 // Uma linha por veículo, do mais urgente ao menos urgente
-function planosFrota(eqs, planos, movs){
+function planosFrota(eqs, planos, lancamentos, hoje){
   const porEq = new Map();
   (planos||[]).forEach(p=>{
     if(!p || p.excluido || p.ativo===false) return;
@@ -10841,18 +10921,23 @@ function planosFrota(eqs, planos, movs){
     if(!porEq.has(k)) porEq.set(k, []);
     porEq.get(k).push(p);
   });
-  const abast = _ultimosAbastPorData(movs);
+  const leituras = leiturasPorVeiculo(eqs, lancamentos, hoje), osPorEq = new Map();
+  (lancamentos.os||[]).forEach(o=>{
+    if(!o || _isOSExcluida(o)) return;
+    const k = String(o.equipamento_id);
+    if(!osPorEq.has(k)) osPorEq.set(k, []);
+    osPorEq.get(k).push(o);
+  });
   const ordemItem = { vencido:0, vencendo:1, atencao:2, ok:3, sem_registro:4, sem_dados:5 };
   const ordem = { vencida:0, proxima:1, conferir:2, em_dia:3, sem_registro:4, sem_plano:5 };
-  return (eqs||[]).filter(e=>e && !e.excluido && e.ativo!==false && e.status!=='inativo').map(eq=>{
-    const lista = porEq.get(String(eq.id)) || [];
-    const med = _eqMedidas(eq);
-    const usaKm = med.km && (Number(eq.parametros?.km)>0 || !med.horas);
+  return (eqs||[]).filter(e=>e && !e.excluido && e.ativo!==false && e.status!=='inativo').map(e=>{
+    const k = String(e.id), lista = porEq.get(k) || [], osEq = osPorEq.get(k) || [];
+    const leitura = leituraVeiculo(e, leituras.get(k), hoje), eq = _eqComLeitura(e, leitura);
     const itens = lista.map(p=>({ p, s:planoSituacao(p, eq) }))
       .sort((a,b)=> ordemItem[a.s.estado]-ordemItem[b.s.estado] || (b.s.razao||0)-(a.s.razao||0));
     const item = itens[0] || null;
     const semRegistro = itens.filter(x=>x.s.estado==='sem_registro' || x.s.estado==='sem_dados').length;
-    const motivo = lista.length ? _leituraAConferir(eq, lista, abast.get(String(eq.id))?.m) : '';
+    const motivo = lista.length ? _leituraAConferir(leitura, lista) : '';
     const estado = !item ? 'sem_plano' : motivo ? 'conferir'
       : item.s.estado==='vencido' ? 'vencida'
       : (item.s.estado==='vencendo' || item.s.estado==='atencao') ? 'proxima'
@@ -10860,7 +10945,9 @@ function planosFrota(eqs, planos, movs){
     const temSaldo = ['vencida','proxima','em_dia'].includes(estado) && Number.isFinite(item.s.saldo);
     return { eq, estado, item, motivo, semRegistro, total:itens.length,
       vencidos: motivo ? 0 : itens.filter(x=>x.s.estado==='vencido').length,
-      leitura: Number(usaKm ? eq.parametros?.km : eq.parametros?.horas) || 0, un: usaKm ? 'km' : 'h',
+      leitura: leitura.valor, un: leitura.un, origem: leitura.origem, data: leitura.d,
+      osAbertas: osEq.filter(o=>!_isPreOS(o) && ['aberta','em_andamento','oficina_externa'].includes(_osStatusCanon(o))),
+      troca: lista.length ? trocaSemRegistro(lista, osEq, leitura) : null,
       faltam: temSaldo ? `${item.s.saldo<0?'−':''}${fmt(Math.abs(item.s.saldo))} ${item.s.un}` : '—' };
   }).sort((a,b)=> ordem[a.estado]-ordem[b.estado] || (b.item?.s.razao||0)-(a.item?.s.razao||0)
     || String(a.eq.placa||'').localeCompare(String(b.eq.placa||'')));
@@ -10897,7 +10984,7 @@ function painelCombustivel(movs, hojeISO){
 }
 
 const PF_ESTADOS = { vencida:'Vencida', proxima:'Próxima', conferir:'Conferir leitura', sem_registro:'Sem registro', em_dia:'Em dia', sem_plano:'Sem plano' };
-function _pfrLinhas(){ return planosFrota(_eqsDaEmpresa(), db.planos_manutencao, db.movimentos_combustivel); }
+function _pfrLinhas(){ return planosFrota(_eqsDaEmpresa(), db.planos_manutencao, _lancamentosLeitura(), today()); }
 function _pfrContar(linhas){
   const c = { todos:0, vencida:0, proxima:0, conferir:0, sem_registro:0, em_dia:0, sem_plano:0 };
   linhas.forEach(l=>{ c[l.estado]++; if(l.estado!=='sem_plano') c.todos++; });
@@ -10930,6 +11017,16 @@ function abrirPreventivas(estado){ window._filtPlanoEq = null; window._pfrFiltro
 function abrirPlanoVeiculo(eqId){ window._filtPlanoEq = Number(eqId)||eqId; window._planoBusca = ''; window._planoFiltroEstado = ''; loadPage('planos'); }
 function voltarPlanosFrota(){ window._filtPlanoEq = null; loadPage('planos'); }
 
+// Textos da OS na preventiva: o número só vira atalho para quem pode abrir OS
+function _pfrOsLink(o){
+  const rot = `OS ${esc(o.numero||'')}`;
+  return _moduloLiberado('os') ? `<button type="button" class="fn-link" onclick="poaVerOS('${esc(String(o.id))}')">${rot}</button>` : rot;
+}
+function _pfrTrocaTxt(troca, un){
+  if(!troca) return '';
+  const botao = nivel('operador') ? ` <button type="button" class="fn-link" onclick="_osSugerirExecucaoPlano('${esc(String(troca.os.id))}', true)">Registrar troca</button>` : '';
+  return `Troca feita na ${_pfrOsLink(troca.os)} com ${fmt(troca.v)} ${un}, sem registro aqui.${botao}`;
+}
 function renderPlanosFrota(){
   const linhas = _pfrLinhas(), c = _pfrContar(linhas);
   const itemTxt = (l)=>{
@@ -10944,16 +11041,16 @@ function renderPlanosFrota(){
     return `<tr data-estado="${l.estado}" data-q="${esc(texto)}" ${_pfrVisivel(l.estado, texto)?'':'hidden'}>
       <td data-r="Placa"><button type="button" class="fn-link" onclick="abrirPlanoVeiculo('${esc(String(l.eq.id))}')">${esc(placa)}</button></td>
       <td data-r="Veículo">${esc(modelo)||'—'}</td>
-      <td data-r="Item">${itemTxt(l)}</td>
-      <td data-r="Leitura" class="n">${l.leitura>0?`${fmt(l.leitura)} ${l.un}`:'—'}</td>
+      <td data-r="Item">${itemTxt(l)}${l.troca?`<small class="pfr-troca">${_pfrTrocaTxt(l.troca, l.un)}</small>`:''}</td>
+      <td data-r="Leitura" class="n">${l.leitura>0?`${fmt(l.leitura)} ${l.un}<small>${esc(l.origem)}${l.data?`, ${fmtDt(l.data)}`:''}</small>`:'—'}</td>
       <td data-r="Faltam" class="n${l.estado==='vencida'?' fn-ruim':''}">${esc(l.faltam)}</td>
       <td data-r="Vencidos" class="n">${['vencida','proxima','em_dia'].includes(l.estado)?l.vencidos:'—'}</td>
-      <td data-r="Situação"><span class="fn-sit ${l.estado}">${PF_ESTADOS[l.estado]}</span></td>
+      <td data-r="Situação"><span class="fn-sit ${l.estado}">${PF_ESTADOS[l.estado]}</span>${l.osAbertas.length?`<small>${l.osAbertas.map(_pfrOsLink).join(', ')} ${l.osAbertas.length===1?'aberta':'abertas'}</small>`:''}</td>
     </tr>`;
   };
   const filtro = (k, rot)=> `<button type="button" data-f="${k}" aria-pressed="${(window._pfrFiltro||'todos')===k}" onclick="filtrarPlanosFrota('${k}')">${rot} <b>${c[k]}</b></button>`;
   return `${nivel('operador')?`<div class="pg-acoes"><button class="btn btn-o" onclick="openModalImportarFicha()">Importar ficha</button><button class="btn btn-p" onclick="openModalPlano()">Novo item</button></div>`:''}<div class="fn-pag">
-    <p class="fn-sub">Uma linha por veículo, com o item mais urgente. Clique na placa para ver todos os itens.</p>
+    <p class="fn-sub">Uma linha por veículo, com o item mais urgente. A leitura vem do último lançamento: abastecimento, OS, empréstimo ou pneu. Clique na placa para ver todos os itens.</p>
     <div class="fn-barra">
       <div class="pfr-filtros" role="group" aria-label="Filtrar por situação">
         ${filtro('todos','Todos')}${filtro('vencida','Vencida')}${filtro('proxima','Próxima')}${filtro('conferir','Conferir leitura')}${filtro('sem_registro','Sem registro')}${filtro('em_dia','Em dia')}${c.sem_plano?filtro('sem_plano','Sem plano'):''}
@@ -11076,20 +11173,38 @@ function renderPainelInicio(){
 // ═══════════════════════════════════════════════
 //  PLANOS DE MANUTENÇÃO ()
 // ═══════════════════════════════════════════════
+// Faixa do veículo: leitura atual, de onde veio, troca sem registro e lançamentos que não batem
+const LEITURA_FORA_DIAS = 180; // erros mais antigos que isso não aparecem
+function _pfrLeituraHTML(leitura, planos, os){
+  const { un } = leitura, motivo = planos.length ? _leituraAConferir(leitura, planos) : '', troca = trocaSemRegistro(planos, os, leitura);
+  const corte = Date.parse(today()) - LEITURA_FORA_DIAS*86400000, vistos = new Set();
+  const fora = leitura.fora.filter(x=>{
+    const k = `${x.tipo}:${x.id}:${x.v}`;
+    return Date.parse(x.d)>=corte && !vistos.has(k) && vistos.add(k);
+  }).reverse();
+  const quem = (x)=> x.tipo==='os' ? _pfrOsLink({ id:x.id, numero:x.origem.replace(/^OS /,'') }) : esc(x.origem);
+  return `<div class="pfr-leitura">
+    <p><b>Leitura atual: ${fmt(leitura.valor)} ${un}</b> (${esc(leitura.origem)}${leitura.d?`, ${fmtDt(leitura.d)}`:''})</p>
+    ${motivo?`<p>${esc(motivo)}.</p>`:''}
+    ${troca?`<p>${_pfrTrocaTxt(troca, un)}</p>`:''}
+    ${fora.length?`<details><summary>${fora.length} ${fora.length===1?'lançamento fora do padrão, que não entrou':'lançamentos fora do padrão, que não entraram'} na conta</summary><ul>${fora.slice(0,10).map(x=>`<li>${quem(x)}, ${fmtDt(x.d)}: ${fmt(x.v)} ${un}</li>`).join('')}</ul></details>`:''}
+  </div>`;
+}
+
 function renderPlanos(){
   if(!window._filtPlanoEq) return renderPlanosFrota();
   const norm = (v)=>String(v ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
   const canEdit = nivel('operador');
   const eqId = db.equipamentos[0]?.id || null;
   const filtEq = window._filtPlanoEq || eqId;
-  const eq = (Array.isArray(db?.equipamentos)?db.equipamentos:[]).find(e=>e.id==filtEq);
+  const eqCad = (Array.isArray(db?.equipamentos)?db.equipamentos:[]).find(e=>e.id==filtEq);
+  const leitura = eqCad ? _leituraDoVeiculo(eqCad) : null;
+  const eq = eqCad ? _eqComLeitura(eqCad, leitura) : null;
   // Itens desativados (ex.: substituídos na importação da ficha) não entram na situação
   const planosEq = (db.planos_manutencao||[]).filter(p => p.equipamento_id == filtEq && p.ativo!==false && !p.excluido);
   const optsEq = _eqsDaEmpresa().map(e=>`<option value="${e.id}" ${filtEq==e.id?'selected':''}>${esc(e.placa||"")} — ${esc(e.modelo||"")}</option>`).join('');
   const termo = norm(window._planoBusca || '');
   const filtroEstado = window._planoFiltroEstado || '';
-  const eqKm = Number(eq?.parametros?.km||0);
-  const eqH = Number(eq?.parametros?.horas||0);
   const indice = (p)=> db.planos_manutencao.findIndex(x=>x.id===p.id);
   const secKey = (k)=> `${filtEq}:${k}`;
   const secAberta = (k)=> (window._planoSecoes||{})[secKey(k)] ?? (k!=='historico');
@@ -11244,7 +11359,7 @@ function renderPlanos(){
       <div class="fg"><label>Buscar item</label><input class="fi" placeholder="Código, filtro, óleo, compartimento..." value="${esc(window._planoBusca||'')}" oninput="window._planoBusca=this.value;loadPageAdiado('planos')"></div>
       <div class="row10"><button class="btn btn-sm btn-o" onclick="window._planoBusca='';window._planoFiltroEstado='';loadPage('planos')"><i class="fas fa-eraser"></i> Limpar</button>${eq?`<button class="btn btn-sm btn-i" title="Abrir o formulário de manutenção deste equipamento para imprimir" onclick="abrirFormulario('${esc(String(eq.id))}')"><i class="fas fa-print"></i> Formulário</button>`:''}${canEdit?`<button class="btn btn-p" onclick="openModalPlano()"><i class="fas fa-plus"></i> Inserir</button><button class="btn btn-s" onclick="openModalRegistrarPlano()"><i class="fas fa-check-double"></i> Registrar execução</button><button class="btn btn-g" onclick="openModalImportarFicha()"><i class="fas fa-file-import"></i> Importar ficha</button>`:''}</div>
     </div>
-    ${eq?`<div style="margin-top:10px;background:var(--primary-light);padding:8px 14px;border-radius:10px;font-size:13px">${[_eqMedidas(eq).km?`<strong>KM Atual:</strong> ${fmt(eqKm)}`:'', _eqMedidas(eq).horas?`<strong>Horas:</strong> ${fmt(eqH)}`:''].filter(Boolean).join(' &nbsp;|&nbsp; ')}</div>`:''}
+    ${eq?_pfrLeituraHTML(leitura, planosEq, (db.ordens_servico||[]).filter(o=>String(o.equipamento_id)===String(filtEq))):''}
     <div class="pm-resumo">${resumoBtn('vencido','vencidos','vencido')}${resumoBtn('vencendo','vencendo','vencendo')}${resumoBtn('atencao','atenção','atencao')}${resumoBtn('sem_registro','sem registro','sem_registro')}${resumoBtn('ok','em dia','ok')}</div>
   </div>
   ${corpoPrincipal}
@@ -11405,7 +11520,7 @@ function salvarPlano(idx){
 
 function openModalExecPlano(idx){
   const p = db.planos_manutencao[idx];
-  const eq = (Array.isArray(db?.equipamentos)?db.equipamentos:[]).find(e=>e.id===p.equipamento_id);
+  const eq = _eqAtual((Array.isArray(db?.equipamentos)?db.equipamentos:[]).find(e=>e.id===p.equipamento_id));
   openModal(`<i class="fas fa-check-circle" style="color:var(--success)"></i> Registrar Execução — ${esc(p.descricao||"")}`,`
   <div class="al-s alert"><i class="fas fa-info-circle"></i> KM Atual: <strong>${fmt(eq?.parametros?.km)}</strong> &nbsp;|&nbsp; Horas Atual: <strong>${fmt(eq?.parametros?.horas)}</strong></div>
   <div class="frow">
@@ -11457,7 +11572,7 @@ function openModalRegistrarPlano(){
   // Modal rápido: selecionar item e registrar execução em batch
   const eqId = window._filtPlanoEq || db.equipamentos[0]?.id;
   const planos = db.planos_manutencao.filter(p=>p.equipamento_id==eqId);
-  const eq = (Array.isArray(db?.equipamentos)?db.equipamentos:[]).find(e=>e.id==eqId);
+  const eq = _eqAtual((Array.isArray(db?.equipamentos)?db.equipamentos:[]).find(e=>e.id==eqId));
   openModal('<i class="fas fa-check-double" style="color:var(--success)"></i> Registrar Execução em Lote',`
   <div class="al-i alert"><i class="fas fa-info-circle"></i> Selecione os itens executados e informe KM e horas da execução.</div>
   <div class="frow">
@@ -15863,7 +15978,8 @@ function _osAplicarExecPlano(os, eq, planos, ids, leitura, data){
   return { ehKm, atualizados, registros, ignorados };
 }
 
-function _osSugerirExecucaoPlano(osId){
+// pedido = a pessoa clicou em "Registrar troca" na preventiva: mostra todos os itens, mesmo sem achar correspondência
+function _osSugerirExecucaoPlano(osId, pedido){
   const os = (db.ordens_servico||[]).find(o=>String(o.id)===String(osId));
   if(!os || os.status!=='concluida') return;
   const eq = (db.equipamentos||[]).find(e=>String(e.id)===String(os.equipamento_id));
@@ -15872,11 +15988,11 @@ function _osSugerirExecucaoPlano(osId){
   if(!rel.length) return;
   const ehPrev = String(os.tipo||'').toLowerCase()==='preventiva';
   const algum = rel.some(r=>r.match);
-  if(!ehPrev && !algum) return;            // corretiva que não mexeu em item do plano: não pergunta
+  if(!pedido && !ehPrev && !algum) return;            // corretiva que não mexeu em item do plano: não pergunta
   const ehKm = String(eq.tipo_medida||'horas').toLowerCase()==='km';
   const un = ehKm?'km':'h';
   const leitura = _osLeituraExec(os, eq);
-  const visiveis = ehPrev ? rel : rel.filter(r=>r.match);
+  const visiveis = ehPrev||pedido ? rel : rel.filter(r=>r.match);
   const linhas = visiveis.map(({p,match,motivo})=>{
     const ult = Number(ehKm?p.ultimo_km:p.ultimo_horas)||0;
     return `<label class="list-row" style="gap:10px;align-items:center;cursor:pointer;${match?'background:#f1f8e9':''}">
@@ -15887,6 +16003,7 @@ function _osSugerirExecucaoPlano(osId){
   openModal(`<i class="fas fa-calendar-check" style="color:var(--success)"></i> Registrar no plano preventivo — OS #${esc(os.numero||'')}`,`
     <div class="al-i alert" style="margin-bottom:12px"><i class="fas fa-info-circle"></i><div>
       ${ehPrev ? 'OS <b>preventiva</b> concluída. Marque os itens do plano que foram executados: o contador deles é zerado com a leitura abaixo e a execução fica no histórico apontando para esta OS.'
+               : pedido ? 'Marque os itens que foram trocados nesta OS: o contador deles recomeça na leitura abaixo.'
                : 'Esta OS <b>corretiva</b> trocou itens que também fazem parte do plano preventivo. Quer zerar o contador desses itens?'}
       <br><span style="font-size:11px;color:#555">Itens em verde foram encontrados na OS. Se não quiser alterar o plano, clique em <b>Pular</b>.</span></div></div>
     <div class="frow">

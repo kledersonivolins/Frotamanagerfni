@@ -13,9 +13,9 @@ function extrair(nome) {
   throw new Error(`chaves desbalanceadas em ${nome}`);
 }
 const constante = (n) => { const m = html.match(new RegExp(`const ${n}\\s*=\\s*(\\d+)`)); assert.ok(m, n); return `const ${n}=${m[1]};`; };
-const codigo = ['PLANO_LIM_ATENCAO', 'PLANO_LIM_VENCENDO', 'LEITURA_MAXIMA', 'COMB_PRECO_MAX_LITRO', 'COMB_VALOR_MIN_CONFERIR'].map(constante).join('')
+const codigo = ['PLANO_LIM_ATENCAO', 'PLANO_LIM_VENCENDO', 'LEITURA_MAXIMA', 'LEITURA_MAXIMA_H', 'COMB_PRECO_MAX_LITRO', 'COMB_VALOR_MIN_CONFERIR'].map(constante).join('') + ['LEITURA_MAX_DIA', 'TROCA_FOLGA'].map((n) => html.match(new RegExp(`const ${n} = .*`))[0]).join('\n') + '\n'
   + ['fmt', 'esc', '_eqTipoMedida', '_eqMedidas', 'calcPlanoStatus', '_planoSemRegistro', 'planoSituacao',
-    '_ultimosAbastPorData', '_leituraAConferir', 'planosFrota', '_combAConferir', 'painelCombustivel'].map(extrair).join('\n');
+    '_isOSExcluida', '_osStatusCanon', '_isPreOS', '_osJsonArr', '_leituraUnidade', 'leiturasPorVeiculo', 'leituraVeiculo', '_eqComLeitura', 'trocaSemRegistro', '_leituraAConferir', 'planosFrota', '_combAConferir', 'painelCombustivel'].map(extrair).join('\n');
 const f = new Function(`${codigo}; return { planosFrota, _combAConferir, painelCombustivel };`)();
 
 // ── situação do veículo ──
@@ -43,7 +43,7 @@ const movs = [
   { id: 4, equipamento_id: 4, data: '2026-07-21', hodometro: 99000 },
   { id: 5, equipamento_id: 4, data: '2026-07-22', hodometro: 10, excluido: true },
 ];
-const r = Object.fromEntries(f.planosFrota(eqs, planos, movs).map((x) => [x.eq.id, x]));
+const r = Object.fromEntries(f.planosFrota(eqs, planos, { movs }, '2026-12-31').map((x) => [x.eq.id, x]));
 assert.equal(r[1].estado, 'vencida');
 assert.equal(r[1].vencidos, 2);
 assert.equal(r[1].item.p.ultimo_km, 406700, 'item mais atrasado primeiro');
@@ -55,13 +55,14 @@ assert.equal(r[4].estado, 'em_dia');
 assert.equal(r[4].semRegistro, 1);
 assert.equal(r[5].estado, 'sem_registro');
 assert.equal(r[6].estado, 'sem_plano', 'plano excluído ou inativo não conta');
-assert.equal(r[7].estado, 'conferir');
-assert.match(r[7].motivo, /3\.080 h/);
+assert.equal(r[7].leitura, 3080, 'cadastro digitado errado (31.088) perde para o abastecimento');
+assert.equal(r[7].origem, 'abastecimento');
+assert.equal(r[7].estado, 'em_dia');
 assert.equal(r[8].estado, 'conferir');
 assert.equal(r[9].estado, 'vencida', 'abastecimento digitado errado não derruba a leitura do veículo');
 assert.equal(r[10].estado, 'sem_plano');
-assert.deepEqual(f.planosFrota(eqs, planos, movs).slice(0, 2).map((x) => x.eq.id), [1, 9], 'mais atrasado no topo');
-assert.deepEqual(f.planosFrota([], [], []), []);
+assert.deepEqual(f.planosFrota(eqs, planos, { movs }, '2026-12-31').slice(0, 2).map((x) => x.eq.id), [1, 9], 'mais atrasado no topo');
+assert.deepEqual(f.planosFrota([], [], {}, '2026-12-31'), []);
 
 // ── combustível ──
 assert.equal(f._combAConferir({ litros: 115, valor: 124596.75 }), true);
