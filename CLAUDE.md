@@ -104,6 +104,9 @@ RAIMUNDO, FABRICIO (ajudantes); CASSIO (soldador).
 
 - Tela inicial: depois do login abre o Painel ou, para quem não tem acesso a ele, a primeira página
   liberada (`_fmEnxutoInicial`). Cada bloco do Painel só aparece para quem tem o módulo.
+- Painel, "Resolver hoje" (`painelResolver`): devoluções de empréstimo, preventivas e previsões de OS
+  vencidas, pneus instalados com sulco abaixo de 3 mm e Pré-OS paradas há mais de 7 dias. Três por área
+  e um atalho para o resto.
 - Visual: tema azul-marinho, listas limpas (classes `fn-*`), faixa no topo e barra embaixo no celular.
   Vermelho, âmbar e verde só para situação. Mudança visual grande: mostrar prévia antes de programar.
 - Preventivas: uma linha por veículo; leitura impossível aparece como "Conferir leitura", não como vencida.

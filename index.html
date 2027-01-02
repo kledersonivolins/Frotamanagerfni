@@ -2212,7 +2212,7 @@ thead{background:none!important;border-bottom:1px solid #cfd6de!important}
 .fn-kpi b{margin:0!important;font-size:38px;line-height:1.15}.fn-kpi span{font-size:15px}.fn-kpi:hover span{color:#23578f;text-decoration:underline}
 .fn-duo{grid-template-columns:1.25fr 1fr;gap:56px;margin-top:26px}
 .fn-lista button{border-radius:0!important;display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:12px 0;font:inherit;text-align:left;color:inherit;background:none;border:0;border-top:1px solid #e8ecf0;cursor:pointer}
-.fn-lista button:hover{background:#f5f8fb}.fn-lista small{margin-left:8px;font-size:14px;color:#4b5663}.fn-lista .fn-ruim{white-space:nowrap}
+.fn-lista button:hover{background:#f5f8fb}.fn-lista small{margin-left:8px;font-size:14px;color:#4b5663}.fn-lista .fn-ruim,.fn-lista .fn-prazo{white-space:nowrap}.fn-resolver{margin-top:26px}.fn-lista .fn-resto{color:#23578f;font-weight:600}
 .fn-barras>div{display:flex;align-items:center;gap:8px;margin:11px 0}.fn-barras span{width:40px}.fn-barras i{flex:none;height:20px;background:#2f6db5;border-radius:0 4px 4px 0}
 .fn-tab{font-size:15px}.fn-tab thead,.fn-tab th{background:none!important}
 .fn-tab td{font-size:15px!important;padding:12px 12px 12px 0!important}.fn-tab td small{font-size:14px}
@@ -3805,14 +3805,15 @@ function _realtimeAtualizarTela(table, eventType){
     motoristas: ['motoristas'],
     planos_manutencao: ['painel','planos','painel_os_abertas'],
     planos_manutencao_historico: ['planos','manutencao'],
-    pneus: ['pneus'],
+    pneus: ['painel','pneus'],
+    pneus_sulcos: ['painel','pneus'],
     documentos_veiculos: ['documentos'],
     mecanicos: ['mecanicos'],
     receitas: ['centro_custo'],
     custos_extras: ['centro_custo','lavagem'],
     solicitacoes_pagamento: ['solicitacoes_pagamento'],
     rastreio_veiculos: ['rastreio_painel','rastreio_cadastro','rastreio_relatorio'],
-    emprestimos_veiculos: ['emprestimos_lista','emprestimos_historico'],
+    emprestimos_veiculos: ['painel','emprestimos_lista','emprestimos_historico'],
     portaria_qrcodes: ['portaria_qrcodes','portaria_op'],
     portaria_movimentacoes: ['portaria_op','portaria_historico','portaria_relatorios'],
     portaria_veiculos: ['portaria_veiculos','portaria_op'],
@@ -10969,19 +10970,88 @@ function _painelGraficoMeses(meses){
   const max = Math.max(...meses.map(m=>m.valor), 0);
   return `<div class="fn-barras">${meses.map(m=>`<div><span>${m.rot}</span><i style="width:${max>0?(m.valor/max*72).toFixed(1):0}%"></i><b>${fmt(Math.round(m.valor))}</b></div>`).join('')}</div>`;
 }
+// "Resolver hoje": o que já passou do prazo em cada área, do mais atrasado para o menos.
+const RESOLVER_POR_AREA = 3;   // linhas por área; o restante vira um atalho
+const RESOLVER_PREOS_DIAS = 7; // Pré-OS parada há mais dias que isso
+const PNEU_SULCO_MIN_MM = 3;
+// Pneus instalados nos veículos informados com a última medição de sulco abaixo do mínimo
+function pneusSulcoBaixo(pneus, sulcos, eqs){
+  const ultimo = new Map(), vistos = new Set((eqs||[]).map(e=>String(e.id)));
+  (sulcos||[]).forEach(s=>{
+    if(!s || s.excluido) return;
+    const k = String(s.pneu_id), a = ultimo.get(k);
+    if(!a || String(s.data||'') > String(a.data||'')) ultimo.set(k, s);
+  });
+  return (pneus||[]).filter(p=>p && !p.excluido && p.status==='instalado' && vistos.has(String(p.equipamento_id)))
+    .map(p=>({ pneu:p, sulco:parseFloat(ultimo.get(String(p.id))?.sulco_mm) }))
+    .filter(x=>x.sulco < PNEU_SULCO_MIN_MM).sort((a,b)=>a.sulco-b.sulco);
+}
+// Recebe só as listas que a pessoa pode ver; área não informada não aparece
+function painelResolver({ hoje, eqs, emprestimos, preventivas, os, pneus }){
+  const porId = new Map((eqs||[]).map(e=>[String(e.id), e]));
+  const placa = (id)=> porId.get(String(id))?.placa || 'Sem placa';
+  const dias = (n)=> `${n} ${n===1?'dia':'dias'}`;
+  const atraso = (data)=> data ? _poaDiasEntre(data, hoje) : 0;
+  const maisAtrasado = (a,b)=> b.n-a.n;
+  const dataCurta = (d)=> String(d).slice(8,10)+'/'+String(d).slice(5,7);
+  const areas = [
+    { area:'emprestimos', ruim:true, itens:(emprestimos||[]).filter(e=>e.status==='em_uso')
+      .map(e=>({ id:e.id, n:atraso(e.data_prevista_retorno), placa:placa(e.veiculo_id), texto:`Empréstimo, devolução prevista para ${dataCurta(e.data_prevista_retorno)}` }))
+      .filter(i=>i.n>0).sort(maisAtrasado).map(i=>({ ...i, prazo:`${dias(i.n)} atrasado` })) },
+    { area:'preventivas', ruim:true, itens:(preventivas||[]).filter(l=>l.estado==='vencida')
+      .map(l=>({ id:l.eq.id, placa:l.eq.placa||'Sem placa', texto:`Preventiva, ${l.item.p.descricao||'item sem nome'}`, prazo:String(l.item.s.texto).replace('vencido','vencida') })) },
+    { area:'os', ruim:true, itens:(os||[]).filter(o=>!_isPreOS(o) && ['aberta','em_andamento','oficina_externa'].includes(o.status))
+      .map(o=>({ id:o.id, n:atraso(o.data_previsao), placa:placa(o.equipamento_id), texto:`OS ${o.numero||''}, previsão vencida` }))
+      .filter(i=>i.n>0).sort(maisAtrasado).map(i=>({ ...i, prazo:`${dias(i.n)} atrasada` })) },
+    { area:'pneus', ruim:true, itens:(pneus||[])
+      .map(x=>({ id:x.pneu.id, placa:placa(x.pneu.equipamento_id), texto:`Pneu ${x.pneu.numero||''}${x.pneu.posicao?` (${x.pneu.posicao})`:''}, sulco de ${String(x.sulco).replace('.',',')} mm`, prazo:'conferir troca' })) },
+    { area:'pre_os', itens:(os||[]).filter(o=>o.status==='pre_os')
+      .map(o=>({ id:o.id, n:atraso(o.data_abertura), placa:placa(o.equipamento_id), texto:`Pré-OS ${o.numero||''} aguardando abertura` }))
+      .filter(i=>i.n>RESOLVER_PREOS_DIAS).sort(maisAtrasado).map(i=>({ ...i, prazo:`há ${dias(i.n)}` })) },
+  ];
+  return areas.filter(a=>a.itens.length);
+}
+function _painelResolverHTML(areas){
+  // [ação da linha, ação do atalho, nome no singular, nome no plural]
+  const acoes = {
+    emprestimos:["painelVerEmprestimo", "painelVerEmprestimos()", 'devolução atrasada', 'devoluções atrasadas'],
+    preventivas:["abrirPlanoVeiculo", "abrirPreventivas('vencida')", 'preventiva vencida', 'preventivas vencidas'],
+    os:["poaVerOS", "abrirListaOS('')", 'OS atrasada', 'OS atrasadas'],
+    pneus:["painelVerPneus", "painelVerPneus()", 'pneu com sulco baixo', 'pneus com sulco baixo'],
+    pre_os:["poaVerOS", "abrirListaOS('pre_os')", 'Pré-OS parada', 'Pré-OS paradas'],
+  };
+  const linhas = areas.map(({ area, ruim, itens })=>{
+    const [abrir, todos, um, varios] = acoes[area], resto = itens.length-RESOLVER_POR_AREA;
+    return itens.slice(0, RESOLVER_POR_AREA).map(i=>`<button type="button" onclick="${abrir}('${esc(String(i.id))}')"><span><b>${esc(i.placa)}</b><small>${esc(i.texto)}</small></span><b class="${ruim?'fn-ruim':'fn-prazo'}">${esc(i.prazo)}</b></button>`).join('')
+      + (resto>0 ? `<button type="button" class="fn-resto" onclick="${todos}">Mais ${resto} ${resto===1?um:varios}</button>` : '');
+  }).join('');
+  return `<section class="fn-resolver"><h2>Resolver hoje</h2>${linhas?`<div class="fn-lista">${linhas}</div>`:'<p class="fn-vazio">Nada atrasado.</p>'}</section>`;
+}
+function painelVerEmprestimo(id){
+  const i = (db.emprestimos_veiculos||[]).findIndex(e=>String(e.id)===String(id));
+  if(i>=0) _empVerDetalhes(i);
+}
+function painelVerEmprestimos(){
+  window._empFSt = 'em_uso'; window._empFEq = ''; window._empFMot = ''; window._empFDe = ''; window._empFAte = '';
+  loadPage('emprestimos_lista');
+}
+function painelVerPneus(){ window._pneuAba = 'alertas'; loadPage('pneus'); }
+
 // Tela inicial. Cada bloco só aparece para quem tem o módulo correspondente.
 function renderPainelInicio(){
+  const veEmp = _moduloLiberado('emprestimos_lista'), vePneus = _moduloLiberado('pneus');
+  const resolver = { hoje:_pcmIso(new Date()), eqs:db.equipamentos };
   const vePlanos = _moduloLiberado('planos'), veOS = _moduloLiberado('os'), veComb = _moduloLiberado('combustivel');
   const cartao = (valor, rot, acao, ruim)=> `<button type="button" class="fn-kpi" onclick="${acao}"><b class="${ruim?'fn-ruim':''}">${valor}</b><span>${rot}</span></button>`;
   let cartoes = '', blocos = '', nota = '';
   if(vePlanos){
-    const linhas = _pfrLinhas(), c = _pfrContar(linhas), venc = linhas.filter(l=>l.estado==='vencida').slice(0,6);
+    const linhas = resolver.preventivas = _pfrLinhas(), c = _pfrContar(linhas), venc = linhas.filter(l=>l.estado==='vencida').slice(0,6);
     cartoes += cartao(c.vencida, c.vencida===1?'preventiva vencida':'preventivas vencidas', "abrirPreventivas('vencida')", c.vencida>0)
       + cartao(c.conferir, c.conferir===1?'leitura a conferir':'leituras a conferir', "abrirPreventivas('conferir')");
     blocos += `<section><h2>Preventivas mais atrasadas</h2>${venc.length?`<div class="fn-lista">${venc.map(l=>`<button type="button" onclick="abrirPlanoVeiculo('${esc(String(l.eq.id))}')"><span><b>${esc(l.eq.placa||'Sem placa')}</b><small>${esc(_pfrModelo(l.eq))}</small></span><b class="fn-ruim">${esc(l.faltam)}</b></button>`).join('')}</div>`:'<p class="fn-vazio">Nenhuma preventiva vencida.</p>'}</section>`;
   }
   if(veOS){
-    const os = _osVisiveis();
+    const os = resolver.os = _osVisiveis();
     const abertas = os.filter(o=>!_isPreOS(o) && ['aberta','em_andamento','oficina_externa'].includes(o.status)).length;
     cartoes += cartao(abertas, abertas===1?'OS aberta':'OS abertas', "abrirListaOS('aberta')") + cartao(os.filter(o=>o.status==='pre_os').length, 'Pré-OS aguardando', "abrirListaOS('pre_os')");
   }
@@ -10991,8 +11061,16 @@ function renderPainelInicio(){
     blocos += `<section><h2>Combustível por mês (R$)</h2>${_painelGraficoMeses(k.meses)}</section>`;
     if(k.conferir.length) nota = `<p class="fn-nota"><b>Fora da soma até ser conferido:</b> ${k.conferir.map(m=>`${esc(eqDe(m.equipamento_id)?.placa||'sem placa')} em ${fmtDt(String(m.data).slice(0,10))}, R$ ${Number(m.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}`).join('; ')}.</p>`;
   }
+  if(veEmp){
+    const emp = resolver.emprestimos = _empRegistrosAtivos(), uso = emp.filter(e=>e.status==='em_uso').length;
+    cartoes += cartao(uso, uso===1?'veículo emprestado':'veículos emprestados', 'painelVerEmprestimos()');
+  }
+  if(vePneus){
+    const n = (resolver.pneus = pneusSulcoBaixo(db.pneus, db.pneus_sulcos, _eqsDaEmpresa())).length;
+    cartoes += cartao(n, n===1?'pneu com sulco baixo':'pneus com sulco baixo', 'painelVerPneus()', n>0);
+  }
   const novaOS = veOS && nivel('operador') && !_moduloSoLeitura('os') ? '<div class="pg-acoes"><button class="btn btn-p" onclick="openModalOS()">Nova OS</button></div>' : '';
-  return `${novaOS}<div class="fn-pag"><div class="fn-kpis">${cartoes}</div>${blocos?`<div class="fn-duo">${blocos}</div>`:''}${nota}</div>`;
+  return `${novaOS}<div class="fn-pag"><div class="fn-kpis">${cartoes}</div>${vePlanos||veOS||veEmp||vePneus ? _painelResolverHTML(painelResolver(resolver)) : ''}${blocos?`<div class="fn-duo">${blocos}</div>`:''}${nota}</div>`;
 }
 
 // ═══════════════════════════════════════════════
