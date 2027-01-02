@@ -1,0 +1,15 @@
+# Bloqueia o acesso público à pasta relatorios/ (planilhas internas com dados
+# financeiros). O arquivo continua no repositório, mas o site devolve 404.
+# Sem seção [build]: a pasta publicada continua a configurada no painel do Netlify.
+
+[[redirects]]
+  from = "/relatorios/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/relatorios"
+  to = "/404.html"
+  status = 404
+  force = true
