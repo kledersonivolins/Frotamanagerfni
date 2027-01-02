@@ -70,6 +70,11 @@ assert.deepEqual(nums({ _osFiltDi: '2026-12-10', _osFiltDf: '2026-12-10' }), ['0
 assert.deepEqual(nums({ _osFiltQ: 'mangueira' }), ['0001']);
 assert.deepEqual(nums({ _osFiltQ: 'bbb2' , _osFilt: 'concluida' }), ['0003']);
 assert.deepEqual(nums({ _osEqAtivo: 2 }), ['0002', '0003']);
+// abre nas OS abertas, e a busca avisa o que ficou nas outras abas
+assert.match(html, /\nwindow\._osFilt\s*= window\._osFilt\s*\?\? 'aberta';/);
+assert.match(lista({ _osFilt: 'aberta', _osFiltQ: 'bbb2' }), /<b>0<\/b> OS encontradas.*abrirListaOS\(''\)">Ver 2 em outras situações/);
+assert.ok(!lista({ _osFilt: 'aberta' }).includes('em outra'), 'sem filtro não há aviso');
+assert.ok(!lista({ _osFiltQ: 'bbb2' }).includes('em outra'), 'na aba Todas não há aviso');
 assert.match(lista({ _osFiltQ: 'zzz' }), /Nenhuma ordem de serviço/);
 assert.equal(lista({}).split('6 OS no ano').length, 2, 'selo só para quem passou de 5 OS no ano');
 assert.ok(!lista({}).includes('5 OS no ano') && !lista({}).includes('<b>x'));
