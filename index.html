@@ -2200,6 +2200,12 @@ thead{background:none!important;border-bottom:1px solid #cfd6de!important}
 .page-body .fg label,.modal .fg label{font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:#1c2430!important}
 .fi,.fs,.fta{border-radius:6px!important;border-color:#b9c3ce!important;box-shadow:none!important;font-size:15px!important;background:#fff!important}
 .modal{border-radius:10px!important}.modal .mh h2{font-size:19px!important}.modal .mh h2>i{display:none}
+/* janelas da tela de login: pedir link, criar senha e solicitar acesso */
+.modal-box{background:#fff;border-radius:10px;width:100%;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-box .modal-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;font-size:17px;font-weight:700;border-radius:10px 10px 0 0}
+.modal-box .modal-header .modal-close{background:none;border:0;width:40px;height:40px;margin:-8px -10px -8px 0;font-size:24px;line-height:1;color:#4b5663;cursor:pointer}
+.modal-box .modal-body{padding:18px 20px 8px}
+.modal-box .modal-footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:12px 20px 20px}
 .modal .mf{flex-wrap:wrap}.os-acoes .fn-perigo{margin-right:auto}
 .sync-bar:has(.sync-dot:not(.error):not(.offline):not(.syncing)):not(:has(#fmPendentesBadge:not([style*="display:none"]):not([style*="display: none"]))){display:none!important}
 
@@ -3564,6 +3570,12 @@ async function sbInit(url, key, tenant){
     _sbTenant = tenant;
     _sbMode = 'supabase';
 
+    // Link de "esqueci a senha" recebido por e-mail: vale mais que a sessão salva neste navegador.
+    const _linkSenha = _linkSenhaLer(window.location.search, window.location.hash);
+    const _recuperando = !!_linkSenha && _linkSenha.tipo === 'recuperar';
+    if(_linkSenha) _linkSenhaLimparEndereco();
+    if(_recuperando) localStorage.removeItem('fm_session');
+
     // Verificar sessão salva (usuário atualizou a página via F5/refresh)
     const _fmSJson = localStorage.getItem('fm_session');
     if(_fmSJson){
@@ -3602,7 +3614,7 @@ async function sbInit(url, key, tenant){
       localStorage.removeItem('usuarioLogado');
       localStorage.removeItem('login_time');
       sessionStorage.clear();
-      await _sb.auth.signOut();
+      if(!_recuperando) await _sb.auth.signOut();
     }catch(e){}
 
     // Carrega apenas a licença. O restante carrega só depois do login.
@@ -3616,6 +3628,7 @@ async function sbInit(url, key, tenant){
     if(_lic.diasRestantes !== undefined && _lic.diasRestantes <= 30){
       showToast('⚠️ Licença vence em ' + _lic.diasRestantes + ' dia(s)!','warning');
     }
+    if(_linkSenha) await _linkSenhaAbrir(_linkSenha);
   } catch(err){
     _sbSetStatus('error','Erro de conexão: '+err.message);
     showToast('Erro ao conectar: '+err.message,'danger');
@@ -5907,9 +5920,84 @@ function _aptSalvar(){
 function abrirEsqueciSenha(){var ov=document.getElementById('ovEsqueciSenha');if(!ov)return;document.getElementById('esq_email').value='';document.getElementById('esq_erro').style.display='none';document.getElementById('esq_ok').style.display='none';var ft=document.getElementById('esqueciSenhaFooter');if(ft)ft.style.display='flex';ov.style.display='flex';}
 function fecharEsqueciSenha(){var ov=document.getElementById('ovEsqueciSenha');if(ov)ov.style.display='none';}
 async function enviarLinkSenha(){var email=(document.getElementById('esq_email').value||'').trim().toLowerCase();var erroEl=document.getElementById('esq_erro'),okEl=document.getElementById('esq_ok');erroEl.style.display='none';okEl.style.display='none';if(!email||!email.includes('@')){erroEl.textContent='\u26a0\ufe0f E-mail inv\u00e1lido.';erroEl.style.display='block';return;}if(!_sb||_sbMode!=='supabase'){erroEl.textContent='\u26a0\ufe0f Sem conex\u00e3o.';erroEl.style.display='block';return;}var uR=await _sb.rpc('fm_login_info',{p_tenant:_sbTenant,p_login:email});if(uR.error&&_fmRpcAusente(uR.error)){uR=await _sb.from('usuarios').select('id,ativo').eq('tenant',_sbTenant).eq('email',email).limit(1);}if(uR.data&&uR.data.length&&(uR.data[0].excluido||uR.data[0].pendente_aprovacao)){uR.data[0].ativo=false;}if(!uR.data||uR.data.length===0){okEl.textContent='\u2705 Se o e-mail estiver cadastrado, voc\u00ea receber\u00e1 o link.';okEl.style.display='block';var ft=document.getElementById('esqueciSenhaFooter');if(ft)ft.style.display='none';return;}if(!uR.data[0].ativo){erroEl.textContent='\u26a0\ufe0f Conta n\u00e3o aprovada.';erroEl.style.display='block';return;}var rR=await _sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname+'?reset=1'});if(rR.error&&!rR.error.message.includes('not found')){erroEl.textContent='\u26a0\ufe0f '+rR.error.message;erroEl.style.display='block';return;}okEl.textContent='\u2705 Link enviado!';okEl.style.display='block';var ft=document.getElementById('esqueciSenhaFooter');if(ft)ft.style.display='none';}
-(function(){if(new URLSearchParams(window.location.search).get('reset')==='1'){window.addEventListener('load',function(){setTimeout(function(){if(_sb)_sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY')_abrirModalNovaSenha();});},800);});}})();
-function _abrirModalNovaSenha(){var ex=document.getElementById('ovNovaSenha');if(ex)ex.remove();var div=document.createElement('div');div.id='ovNovaSenha';div.style.cssText='display:flex;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center';div.innerHTML='<div class="modal-box" style="max-width:380px"><div class="modal-header"><span><i class="fas fa-key"></i> Nova Senha</span></div><div class="modal-body"><div class="fg"><label style="font-weight:700;font-size:13px">Nova Senha *</label><input class="fi" type="password" id="nova_senha1"></div><div class="fg"><label style="font-weight:700;font-size:13px">Confirmar *</label><input class="fi" type="password" id="nova_senha2"></div><div id="nova_senha_erro" style="display:none;color:#c62828;font-size:12px;margin-top:8px;padding:8px;background:#fef2f2;border-radius:6px"></div></div><div class="modal-footer"><button class="btn btn-p" onclick="_salvarNovaSenha()" style="width:100%;justify-content:center">Salvar</button></div></div>';document.body.appendChild(div);}
-async function _salvarNovaSenha(){var s1=document.getElementById('nova_senha1').value;var s2=document.getElementById('nova_senha2').value;var er=document.getElementById('nova_senha_erro');er.style.display='none';if(!s1||s1.length<6){er.textContent='\u26a0\ufe0f M\u00ednimo 6.';er.style.display='block';return;}if(s1!==s2){er.textContent='\u26a0\ufe0f Senhas n\u00e3o coincidem.';er.style.display='block';return;}var r=await _sb.auth.updateUser({password:s1});if(r.error){er.textContent='\u26a0\ufe0f '+r.error.message;er.style.display='block';return;}var ad=await _sb.auth.getUser();if(ad.data&&ad.data.user&&ad.data.user.email)await _sb.from('usuarios').update({password:s1}).eq('email',ad.data.user.email).eq('tenant',_sbTenant);document.getElementById('ovNovaSenha').remove();showToastLogin('\u2705 Senha atualizada!','success');window.history.replaceState({},'',window.location.pathname);}
+// O link do e-mail volta com a sessão (ou o erro) depois do "#" do endereço.
+function _linkSenhaLer(search, hash){
+  const h = new URLSearchParams(String(hash||'').replace(/^#/,''));
+  if(h.get('type') === 'recovery' && h.get('access_token') && h.get('refresh_token')){
+    return { tipo:'recuperar', access_token:h.get('access_token'), refresh_token:h.get('refresh_token') };
+  }
+  if(h.get('error_code') === 'otp_expired' || (h.get('error') && new URLSearchParams(search||'').get('reset') === '1')) return { tipo:'vencido' };
+  return null;
+}
+// Tira do endereço o acesso que veio no link, para não ficar no histórico do navegador.
+function _linkSenhaLimparEndereco(){
+  const u = new URL(window.location.href);
+  u.searchParams.delete('reset');
+  u.hash = '';
+  window.history.replaceState({}, '', u.pathname + u.search);
+}
+function _linkSenhaVencido(){
+  abrirEsqueciSenha();
+  const er = document.getElementById('esq_erro');
+  if(er){ er.textContent = '⚠️ Este link já foi usado ou venceu. Informe seu e-mail para receber outro.'; er.style.display = 'block'; }
+}
+async function _linkSenhaAbrir(link){
+  if(link.tipo !== 'recuperar'){ _linkSenhaVencido(); return; }
+  let r;
+  try{ r = await _sb.auth.setSession({ access_token:link.access_token, refresh_token:link.refresh_token }); }
+  catch(e){ r = { error:e }; }
+  if(r.error || !r.data?.session){ _linkSenhaVencido(); return; }
+  _abrirModalNovaSenha(r.data.user?.email || '');
+}
+function _abrirModalNovaSenha(email){
+  document.getElementById('ovNovaSenha')?.remove();
+  const div = document.createElement('div');
+  div.id = 'ovNovaSenha';
+  div.className = 'modal-ov';
+  div.style.cssText = 'display:flex;z-index:9999';
+  div.innerHTML = `<div class="modal-box" style="max-width:400px"><div class="modal-header"><span><i class="fas fa-key"></i> Criar senha nova</span></div><div class="modal-body"><div class="al-i alert" style="margin-bottom:16px;font-size:12px"><i class="fas fa-info-circle"></i> <span>Conta: <b id="nova_senha_conta"></b></span></div><div class="fg"><label for="nova_senha1" style="font-weight:700;font-size:13px">Senha nova *</label><input class="fi" type="password" id="nova_senha1" autocomplete="new-password" placeholder="Mínimo de 6 caracteres"></div><div class="fg"><label for="nova_senha2" style="font-weight:700;font-size:13px">Repita a senha nova *</label><input class="fi" type="password" id="nova_senha2" autocomplete="new-password"></div><div id="nova_senha_erro" role="alert" style="display:none;color:#c62828;font-size:12px;margin-top:8px;padding:8px;background:#fef2f2;border-radius:6px"></div></div><div class="modal-footer"><button class="btn" onclick="_cancelarNovaSenha()">Cancelar</button><button class="btn btn-p" id="btnNovaSenha" onclick="_salvarNovaSenha()"><i class="fas fa-save"></i> Salvar senha</button></div></div>`;
+  document.body.appendChild(div);
+  document.getElementById('nova_senha_conta').textContent = email || '—';
+  document.getElementById('nova_senha1').focus();
+}
+async function _cancelarNovaSenha(){
+  try{ await _sb.auth.signOut(); }catch(e){}
+  document.getElementById('ovNovaSenha')?.remove();
+}
+function _erroNovaSenha(msg){
+  const m = String(msg||'');
+  if(/different from the old/i.test(m)) return 'A senha nova precisa ser diferente da antiga.';
+  if(/weak|at least|should contain/i.test(m)) return 'Senha fraca. Use mais caracteres, com letras e números.';
+  if(/session|jwt|expired/i.test(m)) return 'O link venceu. Feche esta tela e peça outro em "Esqueci a senha".';
+  return 'Não foi possível salvar a senha. Confira a internet e tente de novo.';
+}
+async function _salvarNovaSenha(){
+  const s1 = document.getElementById('nova_senha1').value;
+  const s2 = document.getElementById('nova_senha2').value;
+  const er = document.getElementById('nova_senha_erro');
+  const btn = document.getElementById('btnNovaSenha');
+  const erro = m => { er.textContent = '⚠️ ' + m; er.style.display = 'block'; btn.disabled = false; };
+  er.style.display = 'none';
+  if(!s1 || s1.length < 6) return erro('A senha deve ter no mínimo 6 caracteres.');
+  if(s1 !== s2) return erro('As senhas não são iguais.');
+  btn.disabled = true;
+  let r;
+  try{ r = await _sb.auth.updateUser({ password:s1 }); }catch(e){ r = { error:e }; }
+  if(r.error) return erro(_erroNovaSenha(r.error.message));
+  // O cadastro também guarda a senha (usada em "Alterar minha senha"). A função do banco troca
+  // o texto pela versão protegida; se ela falhar, o texto é apagado.
+  try{
+    const gravar = v => _sb.from('usuarios').update({ password:v }).eq('tenant', _sbTenant).eq('auth_user_id', r.data.user.id);
+    const g = await gravar(s1);
+    if(!g.error){
+      const p = await _sb.rpc('fm_alterar_minha_senha', { p_tenant:_sbTenant, p_login:'', p_senha_atual:s1, p_nova_senha:s1 });
+      if(p.error || p.data !== true) await gravar('');
+    }
+  }catch(e){ console.warn('[senha] cadastro não atualizado:', e && e.message); }
+  try{ await _sb.auth.signOut(); }catch(e){}
+  document.getElementById('ovNovaSenha').remove();
+  showToastLogin('✅ Senha criada. Entre com a senha nova.', 'success');
+}
 
 function _validarTrocaSenha(senhaAtual,novaSenha,confirmacao){
   if(!senhaAtual) return 'Informe sua senha atual.';

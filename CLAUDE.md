@@ -49,8 +49,9 @@ Dentro de template strings que geram HTML com `<script>`, escreva `<\/script>`.
 ## Deploy
 
 - Push na `main` publica. Commits em português, prefixo `feat:` / `fix:` / `docs:`.
-- Produção: **industriafni.netlify.app** (site Netlify `industriafni`, publica a `main`
-  deste repo). `frotamanager.netlify.app` é de outro repo (`frotamanager`).
+- Produção: **oficina.ktsolucoes.cloud** e **industriafni.netlify.app**, os dois no ar (site Netlify
+  `industriafni`, publica a `main` deste repo; DNS do domínio na Hostinger). Endereço novo também precisa
+  entrar em Authentication > URL Configuration no Supabase, senão o "esqueci a senha" não volta para ele. `frotamanager.netlify.app` é de outro repo (`frotamanager`).
 
 ## Banco (Supabase)
 
@@ -104,6 +105,8 @@ RAIMUNDO, FABRICIO (ajudantes); CASSIO (soldador).
 
 - Tela inicial: depois do login abre o Painel ou, para quem não tem acesso a ele, a primeira página
   liberada (`_fmEnxutoInicial`). Cada bloco do Painel só aparece para quem tem o módulo.
+- Esqueci a senha: o link do e-mail é lido no começo de `sbInit` (`_linkSenhaLer`), antes da sessão salva, e abre
+  "Criar senha nova"; link vencido abre o pedido de outro. Nesse caminho o início não pode chamar `signOut`.
 - Painel (`renderPainelInicio`, `painelListas`): faixa azul com as OS abertas da mais antiga para a mais nova (ponto vermelho = previsão
   vencida). Embaixo, preventivas vencidas, Pré-OS (em destaque após 7 dias), Conferir (devoluções de empréstimo atrasadas, pneus instalados
   com sulco abaixo de 3 mm e leituras) e combustível por mês. Seis linhas por lista e "Ver todas". A placa usa `_painelPlaca`.
