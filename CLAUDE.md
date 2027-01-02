@@ -1,27 +1,39 @@
 # FrotaManager FNI
 
-Sistema de gestão de frota e oficina da Ferro Norte (FNI) — ordens de serviço, Pré-OS,
-agendamento de manutenção, empréstimos de veículos, abastecimento e cadastros.
+Sistema de gestão de frota e oficina da Ferro Norte (FNI) — preventivas, ordens de serviço,
+Pré-OS, abastecimento, empréstimos de veículos, lavagem e pneus.
 Usuário/dono: Klederson (K Soluções). Responder sempre em português.
 
 ## Estrutura
 
-- `index.html` — **o app web inteiro** (~36 mil linhas, HTML + CSS + JS inline, sem build,
+- `index.html` — **o app web inteiro** (~40 mil linhas, HTML + CSS + JS inline, sem build,
   sem framework). Toda mudança de tela/regra é aqui. Localize funções com grep
   (`function salvarOS`, `function renderOS`, etc.) antes de editar.
 - `apps/mobile/` — app Android (React 19 + Vite + Capacitor). CI em
   `.github/workflows/mobile-android.yml` gera o APK a cada push em `apps/mobile/**`.
+- `apps/sistema-android/` — APK do sistema completo. CI em `.github/workflows/sistema-android.yml`.
 - `supabase/migrations/` — migrations SQL (triggers de Pré-OS automática, fila de mecânicos,
   limite de vagas da oficina, diário de execução, documentos de fechamento).
 - `supabase/functions/` — edge functions `fm-user-admin` e `mobile-sync`.
 - `docs/superpowers/` — specs e planos (app móvel offline, bot de agendamento WhatsApp).
 - `*-regression.mjs` (raiz) — testes de regressão que extraem funções do `index.html`.
+- `.claude/agents/` — revisores do projeto: `revisor-dados`, `testador` e `revisor-banco`.
+  Usar nas mudanças maiores (dados, permissões, migrations); em ajuste pequeno, não precisa.
+
+## Versão Essencial (o que aparece no site)
+
+- O menu (`MENU`) tem só Painel, Preventivas, OS, Lavagem, Pneus, Modelos de Pneus, Abastecimentos
+  e Empréstimos. `FM_ENXUTO_PAGINAS` é a lista de páginas que abrem; as outras caem na página inicial.
+- Agendar Manutenção, Painel PCM, Painel da Frota (fichas), Painel da Oficina e Portaria continuam no
+  código, mas fora do menu **de propósito**. Não religar sem o usuário pedir.
+- Ao tirar ou religar uma página, atualizar no mesmo commit: `MENU`, `FM_ENXUTO_PAGINAS`,
+  `_fmEnxutoInicial` e os testes.
 
 ## Testes e validação
 
 ```bash
-# todos os testes de regressão (devem passar antes de qualquer push)
-for f in *-regression.mjs; do node "$f" >/dev/null && echo "OK $f" || echo "FALHA $f"; done
+# todos os testes de regressão, 4 por vez (devem passar antes de qualquer push)
+ls *-regression.mjs | xargs -P4 -I{} sh -c 'node {} >/dev/null 2>&1 && echo "OK {}" || echo "FALHA {}"' | sort
 
 # checagem de sintaxe de todos os <script> inline do index.html
 node -e "const h=require('fs').readFileSync('index.html','utf8');const re=/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g;let m,b=0;while((m=re.exec(h))){try{new Function(m[1])}catch(e){b++;console.log(e.message)}}console.log('erros',b)"
@@ -29,6 +41,8 @@ node -e "const h=require('fs').readFileSync('index.html','utf8');const re=/<scri
 # app mobile
 cd apps/mobile && npm test -- --run
 ```
+
+As duas primeiras checagens também rodam em todo PR (`.github/workflows/regressao.yml`).
 
 Dentro de template strings que geram HTML com `<script>`, escreva `<\/script>`.
 
@@ -42,6 +56,9 @@ Dentro de template strings que geram HTML com `<script>`, escreva `<\/script>`.
 
 - Projeto: `gocdyfhzqezpqyebixid`. Todas as tabelas são multi-tenant pela coluna `tenant`;
   o tenant desta operação é **`oficinafni`**. Sempre filtrar por `tenant`.
+- O banco também separa por cliente: RLS com as regras `fm_tenant_*` e a função `fm_user_tenant()`.
+  Tabela ou view nova precisa da mesma proteção; `anon` só entra por função com código
+  (`fm_pub_token_tenant`).
 - Exclusão é lógica: `excluido = true` (nunca apagar linhas).
 - IDs são `bigint` no formato timestamp em ms (`Date.now()` / `uid()` no front).
 - **Escrever no banco é produção** — mostrar o que vai ser inserido/alterado e pedir
@@ -85,6 +102,11 @@ RAIMUNDO, FABRICIO (ajudantes); CASSIO (soldador).
 
 ### Comportamentos de tela já implementados (não regredir)
 
+- Tela inicial: depois do login abre o Painel ou, para quem não tem acesso a ele, a primeira página
+  liberada (`_fmEnxutoInicial`). Cada bloco do Painel só aparece para quem tem o módulo.
+- Visual: tema azul-marinho, listas limpas (classes `fn-*`), faixa no topo e barra embaixo no celular.
+  Vermelho, âmbar e verde só para situação. Mudança visual grande: mostrar prévia antes de programar.
+- Preventivas: uma linha por veículo; leitura impossível aparece como "Conferir leitura", não como vencida.
 - Editar OS (`editarItensOS` / `salvarEdicaoOS`): edita todos os campos, inclusive
   equipamento, empresa, datas de abertura/conclusão, centro de custo, obra, sistema,
   agente; OS concluída/cancelada só Admin edita. Trocas de equipamento/empresa vão para
