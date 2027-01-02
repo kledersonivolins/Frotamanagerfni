@@ -5971,6 +5971,17 @@ function _erroNovaSenha(msg){
   if(/session|jwt|expired/i.test(m)) return 'O link venceu. Feche esta tela e peça outro em "Esqueci a senha".';
   return 'Não foi possível salvar a senha. Confira a internet e tente de novo.';
 }
+// O cadastro também guarda uma cópia da senha. A função do banco troca o texto pela versão
+// protegida; se ela falhar, o texto é apagado. Quem decide o login é sempre o acesso seguro.
+async function _guardarSenhaCadastro(uid, senha){
+  try{
+    const gravar = v => _sb.from('usuarios').update({ password:v }).eq('tenant', _sbTenant).eq('auth_user_id', uid);
+    const g = await gravar(senha);
+    if(g.error) return;
+    const p = await _sb.rpc('fm_alterar_minha_senha', { p_tenant:_sbTenant, p_login:'', p_senha_atual:senha, p_nova_senha:senha });
+    if(p.error || p.data !== true) await gravar('');
+  }catch(e){ console.warn('[senha] cadastro não atualizado:', e && e.message); }
+}
 async function _salvarNovaSenha(){
   const s1 = document.getElementById('nova_senha1').value;
   const s2 = document.getElementById('nova_senha2').value;
@@ -5984,16 +5995,7 @@ async function _salvarNovaSenha(){
   let r;
   try{ r = await _sb.auth.updateUser({ password:s1 }); }catch(e){ r = { error:e }; }
   if(r.error) return erro(_erroNovaSenha(r.error.message));
-  // O cadastro também guarda a senha (usada em "Alterar minha senha"). A função do banco troca
-  // o texto pela versão protegida; se ela falhar, o texto é apagado.
-  try{
-    const gravar = v => _sb.from('usuarios').update({ password:v }).eq('tenant', _sbTenant).eq('auth_user_id', r.data.user.id);
-    const g = await gravar(s1);
-    if(!g.error){
-      const p = await _sb.rpc('fm_alterar_minha_senha', { p_tenant:_sbTenant, p_login:'', p_senha_atual:s1, p_nova_senha:s1 });
-      if(p.error || p.data !== true) await gravar('');
-    }
-  }catch(e){ console.warn('[senha] cadastro não atualizado:', e && e.message); }
+  await _guardarSenhaCadastro(r.data.user.id, s1);
   try{ await _sb.auth.signOut(); }catch(e){}
   document.getElementById('ovNovaSenha').remove();
   showToastLogin('✅ Senha criada. Entre com a senha nova.', 'success');
@@ -6009,31 +6011,33 @@ function _validarTrocaSenha(senhaAtual,novaSenha,confirmacao){
 
 async function _trocarSenhaLogado(senhaAtual,novaSenha){
   if(!_sb||_sbMode!=='supabase'||!currentUser) return {ok:false,mensagem:'Supabase não conectado.'};
-  const params={
+
+  // Conta com acesso seguro: é ele que confere a senha atual (a cópia do cadastro pode nem existir).
+  if(currentUser.auth_user_id&&currentUser.email){
+    try{
+      const login=await _sb.auth.signInWithPassword({email:currentUser.email,password:senhaAtual});
+      if(login.error) return {ok:false,mensagem:_erroSenhaAtual(login.error)};
+      const auth=await _sb.auth.updateUser({password:novaSenha});
+      if(auth.error) return {ok:false,mensagem:_erroNovaSenha(auth.error.message)};
+      await _guardarSenhaCadastro(login.data.user.id,novaSenha);
+      return {ok:true,mensagem:'Senha alterada com sucesso.'};
+    }catch(e){ return {ok:false,mensagem:_erroNovaSenha('')}; }
+  }
+
+  const legado=await _sb.rpc('fm_alterar_minha_senha',{
     p_tenant:_sbTenant,
     p_login:currentUser.username||currentUser.email||'',
     p_senha_atual:senhaAtual,
     p_nova_senha:novaSenha
-  };
-  const possuiAuth=!!(currentUser.auth_user_id&&currentUser.email);
-
-  if(possuiAuth){
-    const login=await _sb.auth.signInWithPassword({email:currentUser.email,password:senhaAtual});
-    if(login.error) return {ok:false,mensagem:'Senha atual incorreta.'};
-  }
-
-  const legado=await _sb.rpc('fm_alterar_minha_senha',params);
+  });
   if(legado.error) return {ok:false,mensagem:legado.error.message||'Não foi possível atualizar a senha.'};
   if(legado.data!==true) return {ok:false,mensagem:'Senha atual incorreta.'};
-
-  if(possuiAuth){
-    const auth=await _sb.auth.updateUser({password:novaSenha});
-    if(auth.error){
-      await _sb.rpc('fm_alterar_minha_senha',{...params,p_senha_atual:novaSenha,p_nova_senha:senhaAtual});
-      return {ok:false,mensagem:auth.error.message||'Não foi possível atualizar a senha.'};
-    }
-  }
   return {ok:true,mensagem:'Senha alterada com sucesso.'};
+}
+function _erroSenhaAtual(e){
+  if(e.code==='invalid_credentials'||/invalid login/i.test(e.message||'')) return 'Senha atual incorreta.';
+  if(e.status===429) return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
+  return 'Não foi possível conferir a senha atual. Confira a internet e tente de novo.';
 }
 
 function _abrirAlterarMinhaSenha(){
