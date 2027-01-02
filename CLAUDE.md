@@ -109,6 +109,7 @@ RAIMUNDO, FABRICIO (ajudantes); CASSIO (soldador).
   e um atalho para o resto.
 - Visual: tema azul-marinho, listas limpas (classes `fn-*`), faixa no topo e barra embaixo no celular.
   Vermelho, âmbar e verde só para situação. Mudança visual grande: mostrar prévia antes de programar.
+- Ordens de serviço: a tela abre na aba Abertas; a busca vale para a aba e avisa quantas achou nas outras.
 - Preventivas: uma linha por veículo; leitura impossível aparece como "Conferir leitura", não como vencida.
 - Editar OS (`editarItensOS` / `salvarEdicaoOS`): edita todos os campos, inclusive
   equipamento, empresa, datas de abertura/conclusão, centro de custo, obra, sistema,

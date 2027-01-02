@@ -5963,7 +5963,7 @@ async function _salvarMinhaSenha(){
 }
 
 // ---- CUSTO POR PLACA
-function _filtrarOSPorPlaca(placa){window._osFiltQ=placa;loadPage('os');}
+function _filtrarOSPorPlaca(placa){window._osFiltQ=placa;abrirListaOS('');}
 function _calcCustoPorPlaca(di,df){
   var porEq={};
   var _add=function(eqId,campo,valor){if(!eqId)return;var k=String(eqId);if(!porEq[k])porEq[k]={equipamento_id:eqId,os:0,combustivel:0,manutencao:0,total:0};porEq[k][campo]+=Number(valor)||0;porEq[k].total+=Number(valor)||0;};
@@ -14024,6 +14024,7 @@ window._sortOS    = { campo:'data_abertura', dir:'desc' };
 window._osFiltDi  = window._osFiltDi  || '';
 window._osFiltDf  = window._osFiltDf  || '';
 window._osFiltQ   = window._osFiltQ   || '';
+window._osFilt    = window._osFilt    ?? 'aberta'; // a tela abre nas OS abertas; '' é a aba Todas
 window._osFiltEmp = window._osFiltEmp || ''; // ✅ Novo: filtro por empresa
 window._sortComb  = { campo:'data_abastecimento', dir:'desc' };
 window._sortManut = { campo:'data', dir:'desc' };
@@ -14224,7 +14225,7 @@ function _osDaAba(lista, aba){
 function _osAbaAtual(){ return window._osFilt || (window._osTipoFilt==='pre_os' ? 'pre_os' : ''); }
 
 function _osListaHtml(){
-  let lista = _osDaAba(_sortLista(_osVisiveis(),'_sortOS').slice(), _osAbaAtual());
+  let lista = _sortLista(_osVisiveis(),'_sortOS').slice();
   if(window._osTipoFilt==='pre_os') lista = lista.filter(o=>_isPreOS(o));
   else if(window._osTipoFilt==='os') lista = lista.filter(o=>!_isPreOS(o));
   // normaliza qualquer formato (date ou timestamp) para YYYY-MM-DD
@@ -14239,8 +14240,11 @@ function _osListaHtml(){
     const eq = eqs.get(String(o.equipamento_id));
     return [eq?.placa, eq?.modelo, o.descricao, o.numero, o.responsavel, o.solicitante, o.tipo].some(v=>String(v||'').toLowerCase().includes(q));
   });
+  const achadas = lista.length;
+  lista = _osDaAba(lista, _osAbaAtual());
+  const fora = achadas-lista.length; // encontradas pelo filtro, mas em outra aba
   const filtrado = window._osFiltDi||window._osFiltDf||window._osFiltEmp||window._osEqAtivo||q.length>=2;
-  const conta = filtrado ? `<p class="fn-nota os-conta"><b>${lista.length}</b> OS ${lista.length===1?'encontrada':'encontradas'} <button type="button" class="fn-link" onclick="limparFiltrosOS()">Limpar filtros</button></p>` : '';
+  const conta = filtrado ? `<p class="fn-nota os-conta"><b>${lista.length}</b> OS ${lista.length===1?'encontrada':'encontradas'} <button type="button" class="fn-link" onclick="limparFiltrosOS()">Limpar filtros</button>${fora?` <button type="button" class="fn-link" onclick="abrirListaOS('')">Ver ${fora} em ${fora===1?'outra situação':'outras situações'}</button>`:''}</p>` : '';
   if(!lista.length) return conta + '<p class="fn-vazio">Nenhuma ordem de serviço aqui.</p>';
   const s = window._sortOS;
   const tabela = (itens)=> `<table class="fn-tab os-tab"><thead><tr><th>OS</th><th>Veículo</th><th>Tipo</th><th aria-sort="${s?.campo==='data_abertura'?(s.dir==='asc'?'ascending':'descending'):'none'}"><button type="button" onclick="_sortToggle('_sortOS','data_abertura');loadPage('os')">Abertura ${_sortIcon('_sortOS','data_abertura')}</button></th><th>Situação</th></tr></thead><tbody>${itens.map(_renderOSLinha).join('')}</tbody></table>`;
