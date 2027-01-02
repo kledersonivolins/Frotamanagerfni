@@ -2093,8 +2093,6 @@ tbody tr:hover{background:#f3f6fa!important}
 .fn-kpi{display:flex;flex-direction:column;align-items:flex-start;font-weight:400!important}
 .fn-kpi span,.fn-kpi small{display:block;color:#4b5663;font-size:13px}
 .fn-kpi b{display:block;margin-top:auto!important;font-size:26px;line-height:1.25;margin:5px 0 2px;white-space:nowrap}
-.fn-duo{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;margin-top:28px}
-.fn-duo>section{min-width:0}
 .fn-pag h2{font-size:16px;font-weight:700;margin:0 0 12px;color:#1c2430}
 .fn-graf{display:block;width:100%}
 .fn-graf text{font-size:12px;fill:#4b5663}.fn-graf .g{stroke:#e6e9ed}.fn-graf .b{stroke:#9aa3ad}.fn-graf path{fill:#2f6db5}
@@ -2127,7 +2125,6 @@ tbody tr:hover{background:#f3f6fa!important}
 .fn-sit.vencida{color:#a3241b;background:#fbe9e7}.fn-sit.proxima{color:#7a4b00;background:#fdf1da}.fn-sit.conferir{color:#4a3a8c;background:#eeebf9}.fn-sit.em_dia{color:#1c6b3f;background:#e6f4ec}
 .fn-vazio{margin:18px 0 0;color:#4b5663}
 .fn-pag :focus-visible{outline:2px solid #2f6db5;outline-offset:2px}
-@media(max-width:1000px){.fn-duo{grid-template-columns:1fr}}
 @media(max-width:768px){
   .fn-pag{padding:16px 14px}
   .fn-kpis{grid-template-columns:1fr 1fr}.fn-kpi b{font-size:23px}
@@ -2212,9 +2209,26 @@ thead{background:none!important;border-bottom:1px solid #cfd6de!important}
 .fn-kpis{display:flex;flex-wrap:wrap;gap:16px 56px;padding-bottom:28px;border-bottom:1px solid #dfe5eb}
 .fn-kpi{padding:0;border:0;border-radius:4px;background:none}
 .fn-kpi b{margin:0!important;font-size:38px;line-height:1.15}.fn-kpi span{font-size:15px}.fn-kpi:hover span{color:#23578f;text-decoration:underline}
-.fn-duo{grid-template-columns:1.25fr 1fr;gap:56px;margin-top:26px}
+/* tela inicial: faixa com as OS abertas e as listas embaixo */
+body:has(.fn-faixa) .topbar{display:none!important}
+.fn-faixa{padding:30px 0 34px;color:#fff;background:#16263b;box-shadow:0 0 0 100vmax #16263b;clip-path:inset(0 -100vmax)}
+.page-body:has(.fn-faixa){padding-top:0!important}
+.fn-faixa-cab{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.fn-faixa-cab .btn{flex:none;white-space:nowrap}
+.fn-faixa h1{margin:0;font-size:28px;line-height:1.25;font-weight:700;color:#fff}.fn-faixa p{margin:4px 0 0;color:#c3cfdd}.fn-faixa p .fn-link{color:#8fbdf0;padding:0}
+.fn-oficina{display:grid;grid-template-columns:repeat(7,minmax(136px,1fr));gap:22px;margin:-4px;padding:4px;overflow-x:auto;scrollbar-width:none}
+.fn-oficina button{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:0;font:inherit;font-weight:400!important;text-align:left;color:#fff;background:none;border:0;cursor:pointer}
+.fn-oficina b{margin-top:12px;font-size:17px;font-weight:700}.fn-oficina .fn-atrasada::before{content:"";display:inline-block;width:9px;height:9px;margin:0 7px 1px 0;border-radius:50%;background:#ff7b6e}
+.fn-oficina small{display:-webkit-box;margin-top:3px;font-size:14px;line-height:1.4;color:#c3cfdd;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fn-oficina button:hover small{color:#fff;text-decoration:underline}.fn-pag .fn-faixa :focus-visible{outline-color:#8fbdf0}
+.fn-placa{flex:none;box-sizing:border-box;width:94px;padding:0 4px;border:1.5px solid #1c2430;border-top:0;border-radius:5px;background:linear-gradient(#1f4fa3 0 6px,#fff 6px);color:#14202e;font-size:15px;font-weight:800;line-height:22px;padding-top:6px;letter-spacing:.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn-oficina .fn-placa{width:100%;max-width:150px;padding-top:8px;border:0;background:linear-gradient(#1f4fa3 0 8px,#fff 8px);font-size:21px;line-height:34px;letter-spacing:1px}
+.fn-colunas{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:34px 48px;margin-top:30px}.fn-colunas>*{min-width:0}.fn-colunas>div>section+section{margin-top:28px}
+.fn-tit{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:2px solid #16263b}.fn-pag .fn-tit h2{margin:0}.fn-tit .fn-link{padding:0;min-height:0;white-space:nowrap}
+.fn-inicio .fn-lista button{justify-content:flex-start;padding:10px 0;border-top:0;border-bottom:1px solid #e8ecf0;font-weight:400!important}
+.fn-txt{flex:1;min-width:0}.fn-txt span,.fn-txt small{display:block;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fn-inicio .fn-lista .fn-atalho{color:#23578f;font-weight:600!important}.fn-inicio .fn-prazo{color:#7a4b00;font-weight:700}.fn-dias{color:#4b5663}
 .fn-lista button{border-radius:0!important;display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:12px 0;font:inherit;text-align:left;color:inherit;background:none;border:0;border-top:1px solid #e8ecf0;cursor:pointer}
-.fn-lista button:hover{background:#f5f8fb}.fn-lista small{margin-left:8px;font-size:14px;color:#4b5663}.fn-lista .fn-ruim,.fn-lista .fn-prazo{white-space:nowrap}.fn-resolver{margin-top:26px}.fn-lista .fn-resto{color:#23578f;font-weight:600}
+.fn-lista button:hover{background:#f5f8fb}.fn-lista small{margin-left:8px;font-size:14px;color:#4b5663}.fn-lista .fn-ruim,.fn-lista .fn-prazo{white-space:nowrap}.fn-lista .fn-dias{white-space:nowrap}
 .fn-barras>div{display:flex;align-items:center;gap:8px;margin:11px 0}.fn-barras span{width:40px}.fn-barras i{flex:none;height:20px;background:#2f6db5;border-radius:0 4px 4px 0}
 .fn-tab{font-size:15px}.fn-tab thead,.fn-tab th{background:none!important}
 .fn-tab td{font-size:15px!important;padding:12px 12px 12px 0!important}.fn-tab td small{font-size:14px}
@@ -2260,7 +2274,6 @@ thead{background:none!important;border-bottom:1px solid #cfd6de!important}
 #mobileNavBar{display:none}
 
 @media(max-width:1180px){.fn-topo{gap:14px;padding:0 20px}.fn-topo .fn-nav>.nav-link,.fn-topo .fn-mais>summary{padding:3px 9px 0!important;font-size:14px!important}.fn-conta>summary span{display:none}}
-@media(max-width:1000px){.fn-duo{grid-template-columns:1fr;gap:30px}}
 @media(max-width:768px){
   .fn-topo{height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0 18px}
   .fn-nav{display:none}
@@ -2274,6 +2287,7 @@ thead{background:none!important;border-bottom:1px solid #cfd6de!important}
   .page-body .stat .val{font-size:26px!important}
   .fn-kpis{display:grid;grid-template-columns:1fr 1fr;gap:18px}.fn-kpi b{font-size:28px;white-space:nowrap}
   .fn-lista small{display:block;margin:0}
+  .fn-faixa{padding:20px 0 24px}.fn-faixa h1{font-size:22px}.fn-faixa-cab{align-items:flex-start;margin-bottom:18px}.fn-oficina{gap:16px;margin-right:-18px}.fn-oficina .fn-placa{font-size:19px}.fn-colunas{grid-template-columns:minmax(0,1fr);margin-top:22px}
   .fn-abas{display:block;border:0}.fn-abas>div{gap:20px;margin:0 -18px;padding:0 18px;border-bottom:1px solid #dfe5eb}.fn-abas button{min-height:44px}
   .fn-abas .fi{width:100%!important;margin:12px 0 0}
   .fn-barra{flex-wrap:wrap}.pfr-filtros{gap:20px;margin:0 -18px;padding:0 18px;max-width:none;border-bottom:1px solid #dfe5eb}.fn-barra{border:0}
@@ -11065,11 +11079,11 @@ function renderPlanosFrota(){
 
 function _painelGraficoMeses(meses){
   const max = Math.max(...meses.map(m=>m.valor), 0);
-  return `<div class="fn-barras">${meses.map(m=>`<div><span>${m.rot}</span><i style="width:${max>0?(m.valor/max*72).toFixed(1):0}%"></i><b>${fmt(Math.round(m.valor))}</b></div>`).join('')}</div>`;
+  return `<div class="fn-barras">${meses.map(m=>`<div><span>${m.rot}</span><i style="width:${max>0?(m.valor/max*60).toFixed(1):0}%"></i><b>${fmt(Math.round(m.valor))}</b></div>`).join('')}</div>`;
 }
-// "Resolver hoje": o que já passou do prazo em cada área, do mais atrasado para o menos.
-const RESOLVER_POR_AREA = 3;   // linhas por área; o restante vira um atalho
-const RESOLVER_PREOS_DIAS = 7; // Pré-OS parada há mais dias que isso
+const PAINEL_LINHAS = 6;      // linhas por lista na tela inicial; o "Ver todas" leva ao resto
+const PAINEL_OS = 7;          // placas na faixa de OS abertas
+const PAINEL_PREOS_DIAS = 7;  // Pré-OS parada há mais dias que isso fica em destaque
 const PNEU_SULCO_MIN_MM = 3;
 // Pneus instalados nos veículos informados com a última medição de sulco abaixo do mínimo
 function pneusSulcoBaixo(pneus, sulcos, eqs){
@@ -11083,46 +11097,50 @@ function pneusSulcoBaixo(pneus, sulcos, eqs){
     .map(p=>({ pneu:p, sulco:parseFloat(ultimo.get(String(p.id))?.sulco_mm) }))
     .filter(x=>x.sulco < PNEU_SULCO_MIN_MM).sort((a,b)=>a.sulco-b.sulco);
 }
-// Recebe só as listas que a pessoa pode ver; área não informada não aparece
-function painelResolver({ hoje, eqs, emprestimos, preventivas, os, pneus }){
+// Listas da tela inicial. Recebe só o que a pessoa pode ver; área não informada fica vazia.
+function painelListas({ hoje, eqs, emprestimos, preventivas, os, pneus }){
   const porId = new Map((eqs||[]).map(e=>[String(e.id), e]));
-  const placa = (id)=> porId.get(String(id))?.placa || 'Sem placa';
-  const dias = (n)=> `${n} ${n===1?'dia':'dias'}`;
+  const eqDe = (id)=> porId.get(String(id)) || {};
   const atraso = (data)=> data ? _poaDiasEntre(data, hoje) : 0;
-  const maisAtrasado = (a,b)=> b.n-a.n;
-  const dataCurta = (d)=> String(d).slice(8,10)+'/'+String(d).slice(5,7);
-  const areas = [
-    { area:'emprestimos', ruim:true, itens:(emprestimos||[]).filter(e=>e.status==='em_uso')
-      .map(e=>({ id:e.id, n:atraso(e.data_prevista_retorno), placa:placa(e.veiculo_id), texto:`Empréstimo, devolução prevista para ${dataCurta(e.data_prevista_retorno)}` }))
-      .filter(i=>i.n>0).sort(maisAtrasado).map(i=>({ ...i, prazo:`${dias(i.n)} atrasado` })) },
-    { area:'preventivas', ruim:true, itens:(preventivas||[]).filter(l=>l.estado==='vencida')
-      .map(l=>({ id:l.eq.id, placa:l.eq.placa||'Sem placa', texto:`Preventiva, ${l.item.p.descricao||'item sem nome'}`, prazo:String(l.item.s.texto).replace('vencido','vencida') })) },
-    { area:'os', ruim:true, itens:(os||[]).filter(o=>!_isPreOS(o) && ['aberta','em_andamento','oficina_externa'].includes(o.status))
-      .map(o=>({ id:o.id, n:atraso(o.data_previsao), placa:placa(o.equipamento_id), texto:`OS ${o.numero||''}, previsão vencida` }))
-      .filter(i=>i.n>0).sort(maisAtrasado).map(i=>({ ...i, prazo:`${dias(i.n)} atrasada` })) },
-    { area:'pneus', ruim:true, itens:(pneus||[])
-      .map(x=>({ id:x.pneu.id, placa:placa(x.pneu.equipamento_id), texto:`Pneu ${x.pneu.numero||''}${x.pneu.posicao?` (${x.pneu.posicao})`:''}, sulco de ${String(x.sulco).replace('.',',')} mm`, prazo:'conferir troca' })) },
-    { area:'pre_os', itens:(os||[]).filter(o=>o.status==='pre_os')
-      .map(o=>({ id:o.id, n:atraso(o.data_abertura), placa:placa(o.equipamento_id), texto:`Pré-OS ${o.numero||''} aguardando abertura` }))
-      .filter(i=>i.n>RESOLVER_PREOS_DIAS).sort(maisAtrasado).map(i=>({ ...i, prazo:`há ${dias(i.n)}` })) },
-  ];
-  return areas.filter(a=>a.itens.length);
-}
-function _painelResolverHTML(areas){
-  // [ação da linha, ação do atalho, nome no singular, nome no plural]
-  const acoes = {
-    emprestimos:["painelVerEmprestimo", "painelVerEmprestimos()", 'devolução atrasada', 'devoluções atrasadas'],
-    preventivas:["abrirPlanoVeiculo", "abrirPreventivas('vencida')", 'preventiva vencida', 'preventivas vencidas'],
-    os:["poaVerOS", "abrirListaOS('')", 'OS atrasada', 'OS atrasadas'],
-    pneus:["painelVerPneus", "painelVerPneus()", 'pneu com sulco baixo', 'pneus com sulco baixo'],
-    pre_os:["poaVerOS", "abrirListaOS('pre_os')", 'Pré-OS parada', 'Pré-OS paradas'],
+  const maisDias = (a,b)=> b.dias-a.dias;
+  const daOS = (o)=>({ id:o.id, placa:eqDe(o.equipamento_id).placa, modelo:_pfrModelo(eqDe(o.equipamento_id)), texto:_painelServico(o), dias:Math.max(0, atraso(o.data_abertura)), atrasada:atraso(o.data_previsao)>0 });
+  return {
+    abertas:(os||[]).filter(o=>!_isPreOS(o) && ['aberta','em_andamento','oficina_externa'].includes(o.status)).map(daOS).sort(maisDias),
+    preOS:(os||[]).filter(o=>o.status==='pre_os').map(daOS).sort(maisDias),
+    vencidas:(preventivas||[]).filter(l=>l.estado==='vencida')
+      .map(l=>({ id:l.eq.id, placa:l.eq.placa, modelo:_pfrModelo(l.eq), texto:_painelFrase(l.item.p.descricao)||'Item sem nome', atraso:String(l.faltam).replace(/^[−-]/,'') })),
+    devolucoes:(emprestimos||[]).filter(e=>e.status==='em_uso')
+      .map(e=>({ id:e.id, placa:eqDe(e.veiculo_id).placa || e.veiculo_placa, quem:String(e.motorista_nome||'').trim().toLowerCase().replace(/(^|\s)\S/g, x=>x.toUpperCase()), dias:atraso(e.data_prevista_retorno) })).filter(e=>e.dias>0).sort(maisDias),
+    pneus:(pneus||[]).map(x=>({ id:x.pneu.id, placa:eqDe(x.pneu.equipamento_id).placa, texto:`Pneu ${x.pneu.numero||''}${x.pneu.posicao?` (${x.pneu.posicao})`:''}`, sulco:`${String(x.sulco).replace('.',',')} mm` })),
   };
-  const linhas = areas.map(({ area, ruim, itens })=>{
-    const [abrir, todos, um, varios] = acoes[area], resto = itens.length-RESOLVER_POR_AREA;
-    return itens.slice(0, RESOLVER_POR_AREA).map(i=>`<button type="button" onclick="${abrir}('${esc(String(i.id))}')"><span><b>${esc(i.placa)}</b><small>${esc(i.texto)}</small></span><b class="${ruim?'fn-ruim':'fn-prazo'}">${esc(i.prazo)}</b></button>`).join('')
-      + (resto>0 ? `<button type="button" class="fn-resto" onclick="${todos}">Mais ${resto} ${resto===1?um:varios}</button>` : '');
-  }).join('');
-  return `<section class="fn-resolver"><h2>Resolver hoje</h2>${linhas?`<div class="fn-lista">${linhas}</div>`:'<p class="fn-vazio">Nada atrasado.</p>'}</section>`;
+}
+// Textos gravados em maiúsculas viram frase; códigos de peça ficam como estão
+function _painelFrase(txt){
+  const f = String(txt||'').trim().split(/\s+/).map(p=>/\d/.test(p) ? p : p.toLowerCase()).join(' ');
+  return f.charAt(0).toUpperCase()+f.slice(1);
+}
+// Primeiro serviço da OS: a descrição separa os serviços com barra
+function _painelServico(o){ return _painelFrase(String(o.descricao||'').split('/').map(x=>x.trim()).find(Boolean)) || 'Sem descrição'; }
+function _painelPlaca(placa){
+  const txt = String(placa||'Sem placa').trim().toUpperCase().replace(/^([A-Z]{3})[- ](\d[A-Z0-9]\d{2})$/, '$1$2');
+  return `<span class="fn-placa" title="${esc(txt)}">${esc(txt)}</span>`;
+}
+function _painelDias(n){ return `${n} ${n===1?'dia':'dias'}`; }
+// Linha com placa, duas linhas de texto e o prazo à direita
+function _painelLinha({ acao, id, placa, titulo, texto, prazo, classe }){
+  return `<button type="button" onclick="${acao}('${esc(String(id))}')">${_painelPlaca(placa)}<span class="fn-txt"><span>${esc(titulo)}</span><small>${esc(texto)}</small></span><span class="${classe||'fn-dias'}">${esc(prazo)}</span></button>`;
+}
+function _painelAtalho(texto, acao){ return `<button type="button" class="fn-atalho" onclick="${acao}">${texto}</button>`; }
+function _painelBloco(titulo, todas, linhas, vazio){
+  return `<section><div class="fn-tit"><h2>${titulo}</h2>${todas?`<button type="button" class="fn-link" onclick="${todas}">Ver todas</button>`:''}</div>${linhas?`<div class="fn-lista">${linhas}</div>`:`<p class="fn-vazio">${vazio}</p>`}</section>`;
+}
+// Faixa do alto: as OS abertas, da mais antiga para a mais nova
+function _painelFaixaOS(abertas, podeCriar){
+  const n = abertas.length, atr = abertas.filter(o=>o.atrasada).length;
+  const prazo = !atr ? 'Nenhuma com a previsão vencida.' : atr===n ? (n===1?'Está com a previsão vencida.':'Todas com a previsão vencida.') : `${atr} com a previsão vencida, com o ponto vermelho.`;
+  return `<section class="fn-faixa"><div class="fn-faixa-cab"><div><h1>${n===1?'1 OS aberta':`${n||'Nenhuma'} OS ${n?'abertas':'aberta'}`}</h1>${n?`
+    <p>${prazo}${n>1?' A mais antiga vem primeiro.':''}${n>PAINEL_OS?` <button type="button" class="fn-link" onclick="abrirListaOS('aberta')">Ver todas</button>`:''}</p>`:''}</div>${podeCriar?'<button class="btn btn-p" onclick="openModalOS()">Nova OS</button>':''}</div>
+    ${n?`<div class="fn-oficina">${abertas.slice(0,PAINEL_OS).map(o=>`<button type="button" onclick="poaVerOS('${esc(String(o.id))}')">${_painelPlaca(o.placa)}<b class="${o.atrasada?'fn-atrasada':''}"${o.atrasada?' title="Previsão vencida"':''}>${o.dias?`Há ${_painelDias(o.dias)}`:'Aberta hoje'}</b><small>${esc(o.texto)}</small></button>`).join('')}</div>`:''}</section>`;
 }
 function painelVerEmprestimo(id){
   const i = (db.emprestimos_veiculos||[]).findIndex(e=>String(e.id)===String(id));
@@ -11136,38 +11154,37 @@ function painelVerPneus(){ window._pneuAba = 'alertas'; loadPage('pneus'); }
 
 // Tela inicial. Cada bloco só aparece para quem tem o módulo correspondente.
 function renderPainelInicio(){
-  const veEmp = _moduloLiberado('emprestimos_lista'), vePneus = _moduloLiberado('pneus');
-  const resolver = { hoje:_pcmIso(new Date()), eqs:db.equipamentos };
   const vePlanos = _moduloLiberado('planos'), veOS = _moduloLiberado('os'), veComb = _moduloLiberado('combustivel');
-  const cartao = (valor, rot, acao, ruim)=> `<button type="button" class="fn-kpi" onclick="${acao}"><b class="${ruim?'fn-ruim':''}">${valor}</b><span>${rot}</span></button>`;
-  let cartoes = '', blocos = '', nota = '';
+  const veEmp = _moduloLiberado('emprestimos_lista'), vePneus = _moduloLiberado('pneus');
+  const planos = vePlanos ? _pfrLinhas() : [];
+  const L = painelListas({ hoje:_pcmIso(new Date()), eqs:db.equipamentos, preventivas:planos, os:veOS?_osVisiveis():[],
+    emprestimos:veEmp?_empRegistrosAtivos():[], pneus:vePneus?pneusSulcoBaixo(db.pneus, db.pneus_sulcos, _eqsDaEmpresa()):[] });
+  let blocos = '', lateral = '';
   if(vePlanos){
-    const linhas = resolver.preventivas = _pfrLinhas(), c = _pfrContar(linhas), venc = linhas.filter(l=>l.estado==='vencida').slice(0,6);
-    cartoes += cartao(c.vencida, c.vencida===1?'preventiva vencida':'preventivas vencidas', "abrirPreventivas('vencida')", c.vencida>0)
-      + cartao(c.conferir, c.conferir===1?'leitura a conferir':'leituras a conferir', "abrirPreventivas('conferir')");
-    blocos += `<section><h2>Preventivas mais atrasadas</h2>${venc.length?`<div class="fn-lista">${venc.map(l=>`<button type="button" onclick="abrirPlanoVeiculo('${esc(String(l.eq.id))}')"><span><b>${esc(l.eq.placa||'Sem placa')}</b><small>${esc(_pfrModelo(l.eq))}</small></span><b class="fn-ruim">${esc(l.faltam)}</b></button>`).join('')}</div>`:'<p class="fn-vazio">Nenhuma preventiva vencida.</p>'}</section>`;
+    const n = L.vencidas.length;
+    blocos += _painelBloco(n?`${n} ${n===1?'preventiva vencida':'preventivas vencidas'}`:'Preventivas', n?"abrirPreventivas('vencida')":'',
+      L.vencidas.slice(0,PAINEL_LINHAS).map(l=>_painelLinha({ acao:'abrirPlanoVeiculo', id:l.id, placa:l.placa, titulo:l.modelo||'Sem modelo', texto:l.texto, prazo:l.atraso, classe:'fn-ruim' })).join(''), 'Nenhuma preventiva vencida.');
   }
   if(veOS){
-    const os = resolver.os = _osVisiveis();
-    const abertas = os.filter(o=>!_isPreOS(o) && ['aberta','em_andamento','oficina_externa'].includes(o.status)).length;
-    cartoes += cartao(abertas, abertas===1?'OS aberta':'OS abertas', "abrirListaOS('aberta')") + cartao(os.filter(o=>o.status==='pre_os').length, 'Pré-OS aguardando', "abrirListaOS('pre_os')");
+    const n = L.preOS.length;
+    blocos += _painelBloco(n?`${n} Pré-OS para abrir`:'Pré-OS', n?"abrirListaOS('pre_os')":'',
+      L.preOS.slice(0,PAINEL_LINHAS).map(o=>_painelLinha({ acao:'poaVerOS', id:o.id, placa:o.placa, titulo:o.modelo||'Sem modelo', texto:o.texto, prazo:o.dias?_painelDias(o.dias):'hoje', classe:o.dias>PAINEL_PREOS_DIAS?'fn-prazo':'' })).join(''), 'Nenhuma Pré-OS esperando.');
+  }
+  if(vePlanos||veEmp||vePneus){
+    const POR_TIPO = 3, conferir = _pfrContar(planos).conferir, resto = (n, um, varios, acao)=> n>POR_TIPO ? _painelAtalho(`Mais ${n-POR_TIPO} ${n-POR_TIPO===1?um:varios}`, acao) : '';
+    lateral += _painelBloco('Conferir', '',
+      L.devolucoes.slice(0,POR_TIPO).map(e=>_painelLinha({ acao:'painelVerEmprestimo', id:e.id, placa:e.placa, titulo:'Devolução atrasada', texto:e.quem?`Com ${e.quem}`:'Empréstimo', prazo:_painelDias(e.dias), classe:'fn-ruim' })).join('')
+      + resto(L.devolucoes.length, 'devolução atrasada', 'devoluções atrasadas', 'painelVerEmprestimos()')
+      + L.pneus.slice(0,POR_TIPO).map(x=>_painelLinha({ acao:'painelVerPneus', id:x.id, placa:x.placa, titulo:'Sulco baixo', texto:x.texto, prazo:x.sulco, classe:'fn-ruim' })).join('')
+      + resto(L.pneus.length, 'pneu com sulco baixo', 'pneus com sulco baixo', 'painelVerPneus()')
+      + (conferir ? _painelAtalho(`${conferir} ${conferir===1?'leitura':'leituras'} de km ou horas`, "abrirPreventivas('conferir')") : ''), 'Nada para conferir.');
   }
   if(veComb){
     const k = painelCombustivel(_combDaEmpresa(), today());
     const eqDe = (id)=> (db.equipamentos||[]).find(e=>String(e.id)===String(id));
-    blocos += `<section><h2>Combustível por mês (R$)</h2>${_painelGraficoMeses(k.meses)}</section>`;
-    if(k.conferir.length) nota = `<p class="fn-nota"><b>Fora da soma até ser conferido:</b> ${k.conferir.map(m=>`${esc(eqDe(m.equipamento_id)?.placa||'sem placa')} em ${fmtDt(String(m.data).slice(0,10))}, R$ ${Number(m.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}`).join('; ')}.</p>`;
+    lateral += `<section><div class="fn-tit"><h2>Combustível por mês (R$)</h2></div>${_painelGraficoMeses(k.meses)}${k.conferir.length?`<p class="fn-nota"><b>Fora da soma até ser conferido:</b> ${k.conferir.map(m=>`${esc(eqDe(m.equipamento_id)?.placa||'sem placa')} em ${fmtDt(String(m.data).slice(0,10))}, R$ ${Number(m.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}`).join('; ')}.</p>`:''}</section>`;
   }
-  if(veEmp){
-    const emp = resolver.emprestimos = _empRegistrosAtivos(), uso = emp.filter(e=>e.status==='em_uso').length;
-    cartoes += cartao(uso, uso===1?'veículo emprestado':'veículos emprestados', 'painelVerEmprestimos()');
-  }
-  if(vePneus){
-    const n = (resolver.pneus = pneusSulcoBaixo(db.pneus, db.pneus_sulcos, _eqsDaEmpresa())).length;
-    cartoes += cartao(n, n===1?'pneu com sulco baixo':'pneus com sulco baixo', 'painelVerPneus()', n>0);
-  }
-  const novaOS = veOS && nivel('operador') && !_moduloSoLeitura('os') ? '<div class="pg-acoes"><button class="btn btn-p" onclick="openModalOS()">Nova OS</button></div>' : '';
-  return `${novaOS}<div class="fn-pag"><div class="fn-kpis">${cartoes}</div>${vePlanos||veOS||veEmp||vePneus ? _painelResolverHTML(painelResolver(resolver)) : ''}${blocos?`<div class="fn-duo">${blocos}</div>`:''}${nota}</div>`;
+  return `<div class="fn-pag fn-inicio">${veOS?_painelFaixaOS(L.abertas, nivel('operador') && !_moduloSoLeitura('os')):''}<div class="fn-colunas">${blocos}${lateral?`<div>${lateral}</div>`:''}</div></div>`;
 }
 
 // ═══════════════════════════════════════════════
